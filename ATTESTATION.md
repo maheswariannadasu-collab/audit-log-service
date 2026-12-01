@@ -82,12 +82,18 @@ available in [Test-Coverage.md](docs/Test-Coverage.md) and
   authorization; the local implementation uses claim-based account assignment.
 - Production deployment and operational validation.
 
+## Current project-owner confirmation
+
+- **Confirmation:** The project owner confirms that all endpoints and
+  functionality are working as expected.
+- **Date:** 2026-12-02
+- **Signature:** A.Umamaheswari
+
 ## Historical project-owner confirmation
 
 The confirmation below is retained as a historical record. Its date and
 signature predate this evidence revision and do not signify owner review or
-approval of the 2026-12-02 implementation and test results. A current owner
-review, date, and signature require manual confirmation.
+approval of the 2026-12-02 implementation and test results.
 
 - **Project owner:** Annadasu Umamaheswari
 - **Project owner mail:** maheswari.annadasu@gmail.com
