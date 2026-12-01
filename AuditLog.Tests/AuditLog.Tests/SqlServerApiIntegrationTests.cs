@@ -9,6 +9,7 @@ using System.Security.Claims;
 using System.IdentityModel.Tokens.Jwt;
 using System.Text;
 using AuditLog.BLL.Interfaces;
+using AuditLog.BLL.Models;
 using AuditLog.BLL.Services;
 using AuditLog.DAL.Data;
 using AuditLog.DAL.Repositories;
@@ -471,6 +472,120 @@ public sealed class SqlServerApiIntegrationTests
         Assert.Equal(
             HttpStatusCode.Conflict,
             conflictResponse.StatusCode);
+    }
+
+    [SqlServerIntegrationFact]
+    public async Task ConcurrentWriters_PreserveAccountOwnershipAndHashChain()
+    {
+        const int writeCount = 8;
+        var accountA = NewIdentifier("concurrent-account-a");
+        var accountB = NewIdentifier("concurrent-account-b");
+        var events = Enumerable.Range(0, writeCount)
+            .Select(index => CreateRepositoryEvent(
+                index % 2 == 0 ? accountA : accountB,
+                $"concurrent-writer-{index}",
+                index))
+            .ToArray();
+        var repository = new AuditEventRepository(
+            _fixture.TestConnectionString,
+            new AuditHashingService());
+        var startGate = new TaskCompletionSource<bool>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+
+        var writeTasks = events.Select(async auditEvent =>
+        {
+            await startGate.Task;
+            return await repository.InsertAsync(auditEvent);
+        }).ToArray();
+
+        startGate.SetResult(true);
+        var results = await Task.WhenAll(writeTasks);
+
+        Assert.All(results, result => Assert.False(result.IsReplay));
+        Assert.Equal(
+            writeCount,
+            results.Select(result => result.Id).Distinct().Count());
+        Assert.Equal(writeCount, await CountAuditEventsAsync());
+        Assert.Equal(writeCount / 2, await CountAuditEventsAsync(accountA));
+        Assert.Equal(writeCount / 2, await CountAuditEventsAsync(accountB));
+
+        for (var index = 0; index < results.Length; index++)
+        {
+            Assert.Equal(
+                events[index].AccountId,
+                await _fixture.GetEventAccountIdAsync(results[index].Id));
+        }
+
+        var accountAEventIds = results
+            .Where((_, index) => index % 2 == 0)
+            .Select(result => result.Id)
+            .Order()
+            .ToArray();
+        var accountBEventIds = results
+            .Where((_, index) => index % 2 != 0)
+            .Select(result => result.Id)
+            .Order()
+            .ToArray();
+
+        Assert.Equal(accountAEventIds, await GetVisibleEventIdsAsync(accountA));
+        Assert.Equal(accountBEventIds, await GetVisibleEventIdsAsync(accountB));
+
+        var integrity = await new AuditIntegrityService(
+            new AuditIntegrityRepository(_fixture.TestConnectionString),
+            new AuditHashingService()).VerifyAsync();
+
+        Assert.True(integrity.IsValid, integrity.Message);
+        Assert.True(integrity.OriginalEventChainValid);
+        Assert.Equal(writeCount, integrity.TotalRecords);
+        Assert.Equal(writeCount, integrity.VerifiedRecords);
+    }
+
+    [SqlServerIntegrationFact]
+    public async Task FailedIdempotencyInsert_RollsBackAuditEvent()
+    {
+        const string triggerName = "TR_IntegrationFailIdempotencyInsert";
+        await ExecuteTestDatabaseSqlAsync(
+            $"IF OBJECT_ID('dbo.{triggerName}', 'TR') IS NOT NULL " +
+            $"DROP TRIGGER dbo.{triggerName};");
+        await ExecuteTestDatabaseSqlAsync(
+            $"""
+            CREATE TRIGGER dbo.{triggerName}
+            ON dbo.AuditEventIdempotency
+            AFTER INSERT
+            AS
+            BEGIN
+                THROW 51000, 'Intentional integration-test failure.', 1;
+            END;
+            """);
+
+        try
+        {
+            var repository = new AuditEventRepository(
+                _fixture.TestConnectionString,
+                new AuditHashingService());
+            var auditEvent = CreateRepositoryEvent(
+                NewIdentifier("rollback-account"),
+                NewIdentifier("rollback-writer"),
+                1,
+                NewIdentifier("rollback-key"));
+
+            await Assert.ThrowsAsync<SqlException>(
+                () => repository.InsertAsync(auditEvent));
+
+            Assert.Equal(0, await CountAuditEventsAsync());
+            Assert.Equal(0, await CountIdempotencyRecordsAsync());
+
+            var integrity = await new AuditIntegrityService(
+                new AuditIntegrityRepository(_fixture.TestConnectionString),
+                new AuditHashingService()).VerifyAsync();
+            Assert.True(integrity.IsValid, integrity.Message);
+            Assert.Equal(0, integrity.TotalRecords);
+        }
+        finally
+        {
+            await ExecuteTestDatabaseSqlAsync(
+                $"DROP TRIGGER dbo.{triggerName};");
+        }
     }
 
     [SqlServerIntegrationFact]
@@ -1291,6 +1406,84 @@ public sealed class SqlServerApiIntegrationTests
 
         using var document = JsonDocument.Parse(body);
         return GetProperty(document.RootElement, "id").GetInt64();
+    }
+
+    private static AuditEventData CreateRepositoryEvent(
+        string accountId,
+        string subject,
+        int requestNumber,
+        string? idempotencyKey = null)
+    {
+        return new AuditEventData
+        {
+            AccountId = accountId,
+            EventType = "CONCURRENCY_TEST",
+            ActorId = subject,
+            CreatedBySubject = subject,
+            CreatedByDisplayName = subject,
+            IdempotencyKey = idempotencyKey,
+            ResourceType = "ACCOUNT",
+            ResourceId = accountId,
+            Payload = JsonSerializer.SerializeToElement(
+                new { requestNumber }),
+            EventTimestampUtc = DateTimeOffset.UtcNow
+        };
+    }
+
+    private async Task<long> CountAuditEventsAsync(
+        string? accountId = null)
+    {
+        const string sql = """
+            SELECT COUNT_BIG(*)
+            FROM dbo.AuditEvents
+            WHERE @AccountId IS NULL OR AccountId = @AccountId;
+            """;
+
+        await using var connection =
+            new SqlConnection(_fixture.TestConnectionString);
+        await connection.OpenAsync();
+        await using var command = new SqlCommand(sql, connection);
+        command.Parameters.Add("@AccountId", System.Data.SqlDbType.NVarChar, 150)
+            .Value = (object?)accountId ?? DBNull.Value;
+        return Convert.ToInt64(await command.ExecuteScalarAsync());
+    }
+
+    private async Task<long> CountIdempotencyRecordsAsync()
+    {
+        await using var connection =
+            new SqlConnection(_fixture.TestConnectionString);
+        await connection.OpenAsync();
+        await using var command = new SqlCommand(
+            "SELECT COUNT_BIG(*) FROM dbo.AuditEventIdempotency;",
+            connection);
+        return Convert.ToInt64(await command.ExecuteScalarAsync());
+    }
+
+    private async Task ExecuteTestDatabaseSqlAsync(string sql)
+    {
+        await using var connection =
+            new SqlConnection(_fixture.TestConnectionString);
+        await connection.OpenAsync();
+        await using var command = new SqlCommand(sql, connection);
+        await command.ExecuteNonQueryAsync();
+    }
+
+    private async Task<long[]> GetVisibleEventIdsAsync(string accountId)
+    {
+        using var request = CreateAuthorizedRequest(
+            HttpMethod.Get,
+            "/api/audit-events",
+            JwtAuthorizationApiFactory.CreateToken("Auditor", accountId));
+        using var response = await _client.SendAsync(request);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        using var document = JsonDocument.Parse(
+            await response.Content.ReadAsStringAsync());
+        return GetProperty(document.RootElement, "items")
+            .EnumerateArray()
+            .Select(item => GetProperty(item, "id").GetInt64())
+            .Order()
+            .ToArray();
     }
 
     private static string NewIdentifier(string prefix)
