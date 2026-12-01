@@ -2,12 +2,14 @@
 
 ## Evidence baseline
 
-Latest full .NET 10 test run: **214 passed, 0 failed, 0 skipped**. This run
-included all 14 opt-in SQL Server integration tests against the fixture's
-temporary `AuditLogIntegration_<id>` database.
+Latest full .NET 10 test run: **215 passed, 0 failed, 0 skipped**. It included
+all 15 opt-in SQL Server integration tests against disposable LocalDB
+databases. The historical migration test uses a separate database built
+through migration `007` before applying `008`.
 
-- TRX: [AuditLog.Tests-20261201-traceability.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/AuditLog.Tests-20261201-traceability.trx)
-- Cobertura: [coverage.cobertura.xml](../AuditLog.Tests/AuditLog.Tests/TestResults/479ad7af-1833-4e9d-8fd0-5557e5e32bc7/coverage.cobertura.xml)
+- TRX: [AuditLog.Tests-20261201-historical-migration-full-retry.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/20261201-historical-migration-full-retry/AuditLog.Tests-20261201-historical-migration-full-retry.trx)
+- Cobertura: [coverage.cobertura.xml](../AuditLog.Tests/AuditLog.Tests/TestResults/20261201-historical-migration-full-retry/a028b52b-3e64-4679-ad29-c001da3616ff/coverage.cobertura.xml)
+- Initial full-suite attempt: [AuditLog.Tests-20261201-historical-migration-full.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/20261201-historical-migration-full/AuditLog.Tests-20261201-historical-migration-full.trx) records 214 passed and one SQL command timeout; the full suite was rerun successfully.
 - SQL integration implementation and test methods: [SqlServerApiIntegrationTests.cs](../AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs)
 
 Cobertura reports assembly-level line/branch coverage only; these figures do
@@ -31,17 +33,17 @@ not prove coverage of an individual requirement.
 | REDACT-RET-01 | Redaction and retention behavior, ownership, and persistence | [AuditScenarioBServiceTests.cs](../AuditLog.Tests/AuditLog.Tests/AuditScenarioBServiceTests.cs): `ApplyRedactionAsync_RemovesSelectedValueAndReturnsReplacement`, `ArchiveExpiredEventsAsync_UsesConfiguredRetentionWindow`, `ArchiveExpiredEventsAsync_ForwardsAccountScope`; [SqlServerApiIntegrationTests.cs](../AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs): `RedactionEndpoint_OverwritesStoredPayloadAndRetainsChainValidity`, `RetentionEndpoint_ArchivesOnlyExpiredEventsAndIsIdempotent`, `RetentionEndpoint_ArchivesOnlyTheClaimedAccountForNonAdmin` | Passed in full run | BLL 99.71% / 97.01%; DAL 91.98% / 82.02% | **Covered** for exercised service and SQL paths. |
 | INTEGRITY-01 | Hash-chain verification and tamper detection, including redacted content | [AuditIntegrityServiceTests.cs](../AuditLog.Tests/AuditLog.Tests/AuditIntegrityServiceTests.cs): `VerifyAsync_AcceptsIntactChain`, `VerifyAsync_ReportsFirstRecordWithChangedPayload`, `VerifyAsync_ReportsPreviousHashMismatch`, `VerifyAsync_ReportsRecordHashMismatch`, `VerifyAsync_AcceptsRedactedPayloadWithOriginalChainHash`, `VerifyAsync_DetectsChangedRedactedPayload`; [SqlServerApiIntegrationTests.cs](../AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs): `BothIntegrityRoutes_VerifySqlServerChain`, `IntegrityEndpoint_DetectsSqlServerPayloadTampering`, `IntegrityEndpoint_DetectsTamperingWithRedactedSqlPayload` | Passed in full run | API 64.69% / 39.04%; BLL 99.71% / 97.01%; DAL 91.98% / 82.02% | **Covered** for tested intact, tampered, and redacted-chain cases. |
 | COMPLY-01 | Account-scoped compliance reporting, date filtering, pagination | [ComplianceReportServiceTests.cs](../AuditLog.Tests/AuditLog.Tests/ComplianceReportServiceTests.cs): `GetAccountAccessReportAsync_FiltersByAccountAndMapsResults`, `GetAccountAccessReportAsync_MapsEmptyPageAndNormalizesDateBounds`; [ApiControllerTests.cs](../AuditLog.Tests/AuditLog.Tests/ApiControllerTests.cs): `GetAccountAccessReport_ReturnsReport`; [SqlServerApiIntegrationTests.cs](../AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs): `ComplianceReport_FiltersAccountDateRangeAndPagination` | Passed in full run | API 64.69% / 39.04%; BLL 99.71% / 97.01%; DAL 91.98% / 82.02% | **Covered** for tested SQL-backed report filters and paging. |
-| DB-01 | SQL persistence and schema migrations | [SqlServerApiIntegrationTests.cs](../AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs): `CreateReadAndFilterEvents_PersistThroughSqlServer`, `OwnershipMigration_IsIdempotentAndBackfillsOnlyDefinitiveOwnership`; fixture applies scripts `001`, `002`, `003`, `004`, `006`, `007`, and `008` to a new disposable database | Passed in full run | DAL 91.98% / 82.02% | **Partially Covered**: fresh-database migration application and migration `008` reapplication are tested; upgrades from historical production database snapshots are not. |
-| TEST-01 | Unit/integration suite execution and coverage evidence | [SqlServerApiIntegrationTests.cs](../AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs) (14 SQL integration methods); complete run recorded in the TRX linked above | Passed: 214/214, no skips | Overall: 79.26% / 59.60% | **Covered** for this recorded run; this is one execution, not evidence of concurrency or production-scale behavior. |
-| EVID-01 | Owner attestation and AI-use evidence | No automated test applies. Documentary evidence: [ATTESTATION.md](../ATTESTATION.md) and [AI-Usage-Log.md](AI-Usage-Log.md) | No test; documents reviewed | Not applicable | **Partially Covered**: both records exist, but the attestation revision is dated 2026-11-28 with an owner signature dated 2026-11-25, and the AI log does not record this 2026-12-01 full-suite run. |
+| DB-01 | SQL persistence and schema migrations | [SqlServerApiIntegrationTests.cs](../AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs): `CreateReadAndFilterEvents_PersistThroughSqlServer`, `OwnershipMigration_IsIdempotentAndBackfillsOnlyDefinitiveOwnership`, `OwnershipMigration_UpgradesHistoricalDatabaseWithoutLosingEvents`; fixture applies `001`, `002`, `003`, `004`, `006`, `007`, and `008` to disposable databases | Passed in full run; historical upgrade test passed | DAL 91.98% / 82.02% | **Partially Covered**: the new test upgrades a synthetic populated schema through `007` to `008` and verifies preservation, definitive ownership backfill, and account-scoped reads. The assignment explicitly requires the ownership schema migration; this historical-upgrade regression is additional quality assurance. It does not establish compatibility with production snapshots or other schema frontiers. |
+| TEST-01 | Unit/integration suite execution and coverage evidence | [SqlServerApiIntegrationTests.cs](../AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs) (15 SQL integration methods); complete run recorded in the TRX linked above | Passed: 215/215, no skips; SQL: 15/15 | Overall: 79.26% / 59.60% | **Covered** for this recorded run; this is one execution, not evidence of concurrency or production-scale behavior. |
+| EVID-01 | Owner attestation and AI-use evidence | No automated test applies. Documentary evidence: [ATTESTATION.md](../ATTESTATION.md) and [AI-Usage-Log.md](AI-Usage-Log.md) | No test; AI log updated with current test evidence | Not applicable | **Partially Covered**: the AI log records the current work and evidence; the attestation was not changed and still requires owner review/confirmation for the current revision. |
 
 ## Remaining gaps
 
-- The attestation has not been refreshed or re-signed for the latest
-  implementation and test results; the AI usage log also needs a current-run
-  entry if it is intended to document this validation.
-- Historical production-database migration upgrades, concurrent SQL writers,
-  production identity-provider integration, and production account-directory
-  mapping are not verified by this run.
+- The new migration test uses synthetic rows in a disposable database; it does
+  not verify an actual historical production snapshot or upgrade paths from
+  other schema frontiers. Concurrent SQL writers, production identity-provider
+  integration, and production account-directory mapping are also unverified.
+- The AI usage log records this run. The attestation was not modified and
+  remains subject to project-owner review and confirmation.
 - Coverage figures are assembly aggregates. They should not be interpreted as
   per-requirement proof or as validation of untested edge cases.

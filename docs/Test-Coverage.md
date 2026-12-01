@@ -4,18 +4,29 @@
 
 - Run: 2026-12-01
 - Target framework: .NET 10
-- Discovered: **214**
-- Passed: **214**
+- Discovered: **215**
+- Passed: **215**
 - Failed: **0**
 - Skipped: **0**
-- SQL Server integration tests: **14 passed, 0 failed, 0 skipped**.
-- Full-suite TRX: [AuditLog.Tests-20261201-traceability.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/AuditLog.Tests-20261201-traceability.trx)
-- Cobertura report: [coverage.cobertura.xml](../AuditLog.Tests/AuditLog.Tests/TestResults/479ad7af-1833-4e9d-8fd0-5557e5e32bc7/coverage.cobertura.xml)
+- SQL Server integration tests: **15 passed, 0 failed, 0 skipped**.
+- Full-suite TRX: [AuditLog.Tests-20261201-historical-migration-full-retry.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/20261201-historical-migration-full-retry/AuditLog.Tests-20261201-historical-migration-full-retry.trx)
+- Cobertura report: [coverage.cobertura.xml](../AuditLog.Tests/AuditLog.Tests/TestResults/20261201-historical-migration-full-retry/a028b52b-3e64-4679-ad29-c001da3616ff/coverage.cobertura.xml)
+
+The first coverage-enabled full-suite attempt passed 214 tests and failed one
+SQL integration test on a SQL command timeout (`SqlException`, error -2) while
+creating an event in `AccountAuthorization_ScopesReadsExportsAndRedactionInSqlServer`.
+The complete suite was rerun; the linked latest TRX records 215/215 passing.
+The first attempt is preserved in
+[AuditLog.Tests-20261201-historical-migration-full.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/20261201-historical-migration-full/AuditLog.Tests-20261201-historical-migration-full.trx).
 
 The integration tests use a real SQL Server database. The fixture creates a
 uniquely named disposable database (`AuditLogIntegration_<id>`), applies
 scripts `001`, `002`, `003`, `004`, `006`, `007`, and `008`, runs the tests,
 and drops the database afterward.
+The historical ownership migration test also creates and drops its own
+disposable `AuditLogUpgrade_<id>` database. It applies scripts through `007`,
+inserts three synthetic pre-008 audit records, applies `008`, and verifies
+record preservation, ownership backfill, and account-scoped reads.
 The admin connection's initial catalog is `master` only so the fixture can
 create and drop databases. Tests do not run against `master` or the
 application's `AuditLogDB` database.
@@ -32,8 +43,8 @@ dotnet test AuditLog.Tests\AuditLog.Tests\AuditLog.Tests.csproj
 
 Both variables are required to run the SQL Server integration tests. Do not
 point the admin connection at a production or shared development instance.
-The latest full-suite run used the opt-in configuration; all 14 SQL integration
-tests passed.
+The latest full-suite run used the opt-in configuration against LocalDB; all
+15 SQL integration tests passed. No production database was used.
 
 To run only the SQL Server integration tests, use the same environment
 variables and add:
@@ -60,18 +71,18 @@ uses the real API and SQL repositories. It covers:
   hash-only chain proof.
 - Account-scoped compliance reporting with SQL-backed date filtering and
   pagination.
+- Migration `008` from a synthetic populated schema through `007`, including
+  definitive `ACCOUNT` ownership backfill, preservation of event IDs/payloads/
+  hashes, and denial of account-scoped reads for unassigned events.
 
-The engineer previously confirmed migrations `001`–`004` are applied to the
-target database and that Scenarios A, B, and C, JWT access, retention,
-redaction, export, and database tampering detection have been validated
-against SQL Server. This is recorded as engineer-confirmed validation; no
-separate target-database run log was supplied for migrations `006` or `007`
-or for the latest filtering/validation implementation.
+The latest SQL validation is against disposable LocalDB databases. It does not
+represent a migration run against an application, shared-development, or
+production database.
 
 ## Latest coverage collection
 
-The fresh report was collected during the 214-test run, including the SQL
-Server integration tests.
+The fresh report was collected during the successful 215-test full-suite run,
+including all 15 SQL Server integration tests.
 
 | Assembly | Line coverage | Branch coverage |
 |---|---:|---:|
@@ -92,8 +103,9 @@ requirement-specific coverage percentages.
 
 ## Remaining limitations
 
-- The integration suite does not stress concurrent database writers or test a
-  migration upgrade against a historical production database.
+- The new migration test covers a synthetic populated pre-008 schema, not a
+  historical production database snapshot. Upgrade paths from other schema
+  frontiers are not verified; concurrent database writers are not stress-tested.
 - The export proof is recomputed in tests, but bundles are not digitally
   signed or externally anchored.
 - Shared claim-based account assignment does not provide a production

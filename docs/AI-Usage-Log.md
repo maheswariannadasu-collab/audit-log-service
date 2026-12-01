@@ -943,16 +943,63 @@ and **91.98% line / 82.02% branch for DAL**. See
 this log update. No independent project-owner review or approval of this
 attestation revision is recorded.
 
+### 25. Test the historical ownership migration path and refresh evidence
+
+**Date / commit:** 2026-12-01; no commit hash is recorded for the current
+uncommitted changes.
+
+**Task request summary:** Add focused SQL Server coverage for upgrading a
+populated pre-008 database, then run the complete suite with SQL integration
+enabled, generate fresh Cobertura evidence, and update the test-coverage,
+traceability, and AI-use documents without changing application, test, or
+migration code during the documentation/validation step.
+
+**AI contribution:** In the preceding implementation step, added
+`OwnershipMigration_UpgradesHistoricalDatabaseWithoutLosingEvents` to
+[SqlServerApiIntegrationTests.cs](../AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs).
+It creates a separate disposable LocalDB database, applies migrations
+`001`, `002`, `003`, `004`, `006`, and `007`, seeds three synthetic historical
+events, applies `008`, and checks preserved IDs/payloads/hashes, definitive
+ownership backfill, and account-scoped reads. The test also drops its database
+after execution. In this step, ran the full suite with the existing
+`XPlat Code Coverage` collector and refreshed the three requested documents.
+
+**Engineer decisions:** The developer specified the migration scenarios,
+required evidence, and the constraint not to change application, test, or
+migration code during this documentation update. Validation used the existing
+disposable LocalDB test setup; no production or shared development database
+was used. The synthetic rows do not represent a production database snapshot.
+
+**Verification evidence:** The initial full-suite coverage attempt had **214
+passed, 1 failed, 0 skipped**; the failure was a SQL command timeout
+(`SqlException`, error -2) while `AccountAuthorization_ScopesReadsExportsAndRedactionInSqlServer`
+created an event. A complete rerun passed **215/215**, with **0 failed and
+0 skipped**; all **15 SQL Server integration tests passed**, including the
+new migration test. The successful retry's TRX is
+[AuditLog.Tests-20261201-historical-migration-full-retry.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/20261201-historical-migration-full-retry/AuditLog.Tests-20261201-historical-migration-full-retry.trx),
+and its Cobertura report is
+[coverage.cobertura.xml](../AuditLog.Tests/AuditLog.Tests/TestResults/20261201-historical-migration-full-retry/a028b52b-3e64-4679-ad29-c001da3616ff/coverage.cobertura.xml).
+The report measures **79.26% line / 59.60% branch overall** and **91.98%
+line / 82.02% branch for DAL**. The first attempt's TRX, including its
+failure, is preserved at
+[AuditLog.Tests-20261201-historical-migration-full.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/20261201-historical-migration-full/AuditLog.Tests-20261201-historical-migration-full.trx).
+
+**Files and history:** This documentation update changes
+`docs/Test-Coverage.md`, `docs/Requirement-Test-Traceability.md`, and this
+file. No new commit hash is claimed. No application, test, migration, or
+attestation file was changed during this documentation/validation step.
+
 ## Current pending validation
 
 - Concurrent SQL Server writer stress testing.
-- Migration upgrades against historical production database snapshots.
+- Actual historical production database snapshots and migration upgrades
+  from schema frontiers other than the synthetic pre-008 state.
 - Production identity-provider integration and database-backed account
   authorization; this assignment uses JWT account claims.
 - Production deployment and operational validation.
 - Project-owner review and confirmation of this updated attestation.
 
-The current changes to this log and `ATTESTATION.md` are documentation updates
-for review; no commit hash is assigned to these edits in the inspected history.
+Task 24 recorded earlier updates to this log and `ATTESTATION.md` without a
+commit hash. `ATTESTATION.md` was not modified for Task 25, as requested.
 
 

@@ -761,6 +761,200 @@ public sealed class SqlServerApiIntegrationTests
     }
 
     [SqlServerIntegrationFact]
+    public async Task OwnershipMigration_UpgradesHistoricalDatabaseWithoutLosingEvents()
+    {
+        await using var historicalDatabase =
+            await _fixture.CreateIsolatedDatabaseAsync();
+
+        foreach (var migration in new[]
+                 {
+                     "001_CreateAuditEvents.sql",
+                     "002_AddAuditRetentionColumns.sql",
+                     "003_CreateAuditEventRedactions.sql",
+                     "004_AddRedactedContentHash.sql",
+                     "006_AddAuditActorIdentity.sql",
+                     "007_CreateAuditEventIdempotency.sql"
+                 })
+        {
+            await historicalDatabase.ApplyMigrationAsync(migration);
+        }
+
+        var accountId = NewIdentifier("historical-account");
+        var definitions = new[]
+        {
+            (ResourceType: "ACCOUNT", ResourceId: accountId,
+                Marker: "historical-owned-event"),
+            (ResourceType: "ACCOUNT", ResourceId: "  ",
+                Marker: "historical-blank-owner-event"),
+            (ResourceType: "USER", ResourceId: accountId,
+                Marker: "historical-non-account-event")
+        };
+        var expectedEvents = new List<HistoricalAuditEvent>();
+        var hashingService = new AuditHashingService();
+        var previousHash = hashingService.CreateGenesisHash();
+
+        await using (var connection =
+            new SqlConnection(historicalDatabase.ConnectionString))
+        {
+            await connection.OpenAsync();
+            await using var preMigrationSchemaCommand = new SqlCommand(
+                "SELECT COL_LENGTH('dbo.AuditEvents', 'AccountId');",
+                connection);
+            var accountIdColumnLength =
+                await preMigrationSchemaCommand.ExecuteScalarAsync();
+            Assert.True(
+                accountIdColumnLength is null or DBNull,
+                "The historical schema unexpectedly contains AccountId.");
+
+            for (var index = 0; index < definitions.Length; index++)
+            {
+                var definition = definitions[index];
+                var payloadJson = JsonSerializer.Serialize(
+                    new { marker = definition.Marker });
+                using var payloadDocument =
+                    JsonDocument.Parse(payloadJson);
+                var timestamp = DateTimeOffset.UtcNow.AddSeconds(index);
+                var eventData = new AuditLog.BLL.Models.AuditEventData
+                {
+                    EventType = "HISTORICAL_UPGRADE_TEST",
+                    ActorId = "historical-upgrade-test",
+                    ResourceType = definition.ResourceType,
+                    ResourceId = definition.ResourceId,
+                    Payload = payloadDocument.RootElement.Clone(),
+                    EventTimestampUtc = timestamp
+                };
+                var contentHash =
+                    hashingService.ComputeContentHash(eventData);
+                var recordHash =
+                    hashingService.ComputeRecordHash(previousHash, contentHash);
+
+                await using var command = new SqlCommand(
+                    """
+                    INSERT INTO dbo.AuditEvents
+                    (
+                        EventType,
+                        ActorId,
+                        ResourceType,
+                        ResourceId,
+                        PayloadJson,
+                        EventTimestampUtc,
+                        ContentHash,
+                        PreviousHash,
+                        RecordHash
+                    )
+                    OUTPUT INSERTED.Id
+                    VALUES
+                    (
+                        @EventType,
+                        @ActorId,
+                        @ResourceType,
+                        @ResourceId,
+                        @PayloadJson,
+                        @EventTimestampUtc,
+                        @ContentHash,
+                        @PreviousHash,
+                        @RecordHash
+                    );
+                    """,
+                    connection);
+                command.Parameters.Add("@EventType", SqlDbType.NVarChar, 100)
+                    .Value = eventData.EventType;
+                command.Parameters.Add("@ActorId", SqlDbType.NVarChar, 150)
+                    .Value = eventData.ActorId;
+                command.Parameters.Add("@ResourceType", SqlDbType.NVarChar, 100)
+                    .Value = eventData.ResourceType;
+                command.Parameters.Add("@ResourceId", SqlDbType.NVarChar, 150)
+                    .Value = eventData.ResourceId;
+                command.Parameters.Add("@PayloadJson", SqlDbType.NVarChar, -1)
+                    .Value = payloadJson;
+                command.Parameters.Add(
+                        "@EventTimestampUtc",
+                        SqlDbType.DateTime2)
+                    .Value = timestamp.UtcDateTime;
+                command.Parameters.Add("@ContentHash", SqlDbType.VarBinary, 32)
+                    .Value = contentHash;
+                command.Parameters.Add("@PreviousHash", SqlDbType.VarBinary, 32)
+                    .Value = previousHash;
+                command.Parameters.Add("@RecordHash", SqlDbType.VarBinary, 32)
+                    .Value = recordHash;
+
+                var eventId = Convert.ToInt64(
+                    await command.ExecuteScalarAsync());
+                expectedEvents.Add(new HistoricalAuditEvent(
+                    eventId,
+                    eventData.ResourceType,
+                    eventData.ResourceId,
+                    payloadJson,
+                    contentHash,
+                    previousHash,
+                    recordHash,
+                    index == 0 ? accountId : null));
+                previousHash = recordHash;
+            }
+        }
+
+        await historicalDatabase.ApplyMigrationAsync(
+            "008_AddAuditEventAccountOwnership.sql");
+
+        var actualEvents = await ReadHistoricalEventsAsync(
+            historicalDatabase.ConnectionString);
+        Assert.Equal(expectedEvents.Count, actualEvents.Count);
+        for (var index = 0; index < expectedEvents.Count; index++)
+        {
+            var expected = expectedEvents[index];
+            var actual = actualEvents[index];
+
+            Assert.Equal(expected.Id, actual.Id);
+            Assert.Equal(expected.ResourceType, actual.ResourceType);
+            Assert.Equal(expected.ResourceId, actual.ResourceId);
+            Assert.Equal(expected.PayloadJson, actual.PayloadJson);
+            Assert.Equal(expected.ContentHash, actual.ContentHash);
+            Assert.Equal(expected.PreviousHash, actual.PreviousHash);
+            Assert.Equal(expected.RecordHash, actual.RecordHash);
+            Assert.Equal(expected.AccountId, actual.AccountId);
+        }
+
+        using var apiFactory =
+            new SqlServerApiFactory(historicalDatabase.ConnectionString);
+        using var client = apiFactory.CreateClient();
+        var readerToken = JwtAuthorizationApiFactory.CreateToken(
+            "Auditor",
+            accountId);
+
+        foreach (var historicalEvent in actualEvents)
+        {
+            using var request = CreateAuthorizedRequest(
+                HttpMethod.Get,
+                $"/api/audit-events/{historicalEvent.Id}",
+                readerToken);
+            using var response = await client.SendAsync(request);
+            var responseBody = await response.Content.ReadAsStringAsync();
+            using var payloadDocument =
+                JsonDocument.Parse(historicalEvent.PayloadJson);
+            var marker = GetProperty(
+                payloadDocument.RootElement,
+                "marker").GetString()!;
+
+            if (historicalEvent.AccountId is null)
+            {
+                Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+                Assert.DoesNotContain(
+                    marker,
+                    responseBody,
+                    StringComparison.Ordinal);
+            }
+            else
+            {
+                Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+                Assert.Contains(
+                    marker,
+                    responseBody,
+                    StringComparison.Ordinal);
+            }
+        }
+    }
+
+    [SqlServerIntegrationFact]
     public async Task OwnershipMigration_IsIdempotentAndBackfillsOnlyDefinitiveOwnership()
     {
         var knownAccountId = NewIdentifier("known-account");
@@ -1027,6 +1221,55 @@ public sealed class SqlServerApiIntegrationTests
         return $"{prefix}-{Guid.NewGuid():N}";
     }
 
+    private static async Task<List<HistoricalAuditEvent>> ReadHistoricalEventsAsync(
+        string connectionString)
+    {
+        const string sql = """
+            SELECT
+                Id,
+                ResourceType,
+                ResourceId,
+                PayloadJson,
+                ContentHash,
+                PreviousHash,
+                RecordHash,
+                AccountId
+            FROM dbo.AuditEvents
+            ORDER BY Id;
+            """;
+
+        var events = new List<HistoricalAuditEvent>();
+        await using var connection = new SqlConnection(connectionString);
+        await connection.OpenAsync();
+        await using var command = new SqlCommand(sql, connection);
+        await using var reader = await command.ExecuteReaderAsync();
+
+        while (await reader.ReadAsync())
+        {
+            events.Add(new HistoricalAuditEvent(
+                reader.GetInt64(0),
+                reader.GetString(1),
+                reader.GetString(2),
+                reader.GetString(3),
+                (byte[])reader["ContentHash"],
+                (byte[])reader["PreviousHash"],
+                (byte[])reader["RecordHash"],
+                reader.IsDBNull(7) ? null : reader.GetString(7)));
+        }
+
+        return events;
+    }
+
+    private sealed record HistoricalAuditEvent(
+        long Id,
+        string ResourceType,
+        string ResourceId,
+        string PayloadJson,
+        byte[] ContentHash,
+        byte[] PreviousHash,
+        byte[] RecordHash,
+        string? AccountId);
+
     private static HttpRequestMessage CreateAuthorizedRequest(
         HttpMethod method,
         string path,
@@ -1139,6 +1382,11 @@ public sealed class SqlServerDatabaseFixture : IAsyncLifetime
             """;
 
         await ExecuteTestDatabaseCommandAsync(sql);
+    }
+
+    internal Task<SqlServerIsolatedDatabase> CreateIsolatedDatabaseAsync()
+    {
+        return SqlServerIsolatedDatabase.CreateAsync(_adminConnectionString);
     }
 
     public async Task<string> GetEventPayloadAsync(long eventId)
@@ -1321,6 +1569,13 @@ public sealed class SqlServerDatabaseFixture : IAsyncLifetime
 
     private async Task ApplyMigrationScriptAsync(string migrationFile)
     {
+        await ApplyMigrationScriptAsync(TestConnectionString, migrationFile);
+    }
+
+    internal static async Task ApplyMigrationScriptAsync(
+        string connectionString,
+        string migrationFile)
+    {
         var path = Path.Combine(
             AppContext.BaseDirectory,
             "DatabaseScripts",
@@ -1336,7 +1591,7 @@ public sealed class SqlServerDatabaseFixture : IAsyncLifetime
             @"(?im)^[ \t]*GO[ \t]*\r?$");
 
         await using var connection =
-            new SqlConnection(TestConnectionString);
+            new SqlConnection(connectionString);
         await connection.OpenAsync();
 
         foreach (var batch in batches)
@@ -1385,6 +1640,81 @@ public sealed class SqlServerDatabaseFixture : IAsyncLifetime
             connection);
         await command.ExecuteNonQueryAsync();
         _databaseCreated = false;
+    }
+}
+
+internal sealed class SqlServerIsolatedDatabase : IAsyncDisposable
+{
+    private readonly string _adminConnectionString;
+    private bool _created = true;
+
+    private SqlServerIsolatedDatabase(
+        string adminConnectionString,
+        string databaseName,
+        string connectionString)
+    {
+        _adminConnectionString = adminConnectionString;
+        DatabaseName = databaseName;
+        ConnectionString = connectionString;
+    }
+
+    public string DatabaseName { get; }
+    public string ConnectionString { get; }
+
+    public static async Task<SqlServerIsolatedDatabase> CreateAsync(
+        string adminConnectionString)
+    {
+        var databaseName = $"AuditLogUpgrade_{Guid.NewGuid():N}";
+        var databaseBuilder =
+            new SqlConnectionStringBuilder(adminConnectionString)
+            {
+                InitialCatalog = databaseName
+            };
+        await using var connection =
+            new SqlConnection(adminConnectionString);
+        await connection.OpenAsync();
+        await using var command = new SqlCommand(
+            $"CREATE DATABASE [{databaseName}];",
+            connection);
+        await command.ExecuteNonQueryAsync();
+
+        return new SqlServerIsolatedDatabase(
+            adminConnectionString,
+            databaseName,
+            databaseBuilder.ConnectionString);
+    }
+
+    public Task ApplyMigrationAsync(string migrationFile)
+    {
+        return SqlServerDatabaseFixture.ApplyMigrationScriptAsync(
+            ConnectionString,
+            migrationFile);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (!_created)
+        {
+            return;
+        }
+
+        using (var poolConnection = new SqlConnection(ConnectionString))
+        {
+            SqlConnection.ClearPool(poolConnection);
+        }
+
+        await using var connection =
+            new SqlConnection(_adminConnectionString);
+        await connection.OpenAsync();
+        await using var command = new SqlCommand(
+            $"""
+            ALTER DATABASE [{DatabaseName}]
+                SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+            DROP DATABASE [{DatabaseName}];
+            """,
+            connection);
+        await command.ExecuteNonQueryAsync();
+        _created = false;
     }
 }
 
