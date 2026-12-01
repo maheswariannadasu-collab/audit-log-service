@@ -1,23 +1,32 @@
 # AI Assistance and Project Attestation
 
-**Revision updated:** 2026-11-28
+**Evidence revision updated:** 2026-12-01
+
+This revision refreshes implementation and validation evidence from repository
+source, Git history, TRX results, and Cobertura. It was prepared with AI
+assistance and has not been reviewed or approved by the project owner. The
+historical owner signature below is unchanged and does not attest to this
+revision.
 
 ## AI assistance disclosure
 
-AI assistance was used to analyze the assessment requirements, support
-implementation across Scenarios A, B, and C, develop focused tests, and update
-project documentation. The implementation and validation evidence below is
-limited to work documented in this repository. The project owner remains
-responsible for reviewing the code, understanding the submitted implementation,
-and deciding whether it is ready for submission or deployment.
+AI assistance supported requirement analysis, implementation, focused tests,
+and project documentation for Scenarios A, B, and C. The latest recorded
+AI-assisted changes include local JWT/account-ownership hardening, integration
+test corrections, and requirement-to-test traceability; see
+[AI-Usage-Log.md](docs/AI-Usage-Log.md) for commit-based attribution.
+This document uses repository evidence and does not claim that AI independently
+approved the implementation. The project owner remains responsible for
+reviewing the code and deciding whether it is ready for submission or
+deployment.
 
 ## Scenario implementation and test evidence
 
 | Scenario | Implemented scope | Test evidence | Current validation status |
 |---|---|---|---|
-| A – Core audit logging | Event creation and retrieval/query; JWT actor attribution; SQL filtering/sorting/pagination; idempotent writes; hash-chain creation and verification. | [AuditEventWriterServiceTests.cs](AuditLog.Tests/AuditLog.Tests/AuditEventWriterServiceTests.cs), [AuditEventQueryServiceTests.cs](AuditLog.Tests/AuditLog.Tests/AuditEventQueryServiceTests.cs), [AuditHashingServiceTests.cs](AuditLog.Tests/AuditLog.Tests/AuditHashingServiceTests.cs), [AuditIntegrityServiceTests.cs](AuditLog.Tests/AuditLog.Tests/AuditIntegrityServiceTests.cs), controller/JWT tests, and [SQL Server integration tests](AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs). See [Scenario A](docs/Scenario-A.md). | SQL Server integration tests and engineer-reported target-database checks cover event persistence, pagination, integrity, and tampering detection. Current SQL integration suite has not been rerun after the latest filtering, sorting, validation, and ProblemDetails commits. Concurrent-writer stress testing remains pending. |
-| B – Retention, redaction, and export | Configurable archival, payload redaction with a redacted-content hash, JSON/CSV export, and filtered export bundles with chain proof. | [AuditScenarioBServiceTests.cs](AuditLog.Tests/AuditLog.Tests/AuditScenarioBServiceTests.cs), controller/authorization tests, and [SQL Server integration tests](AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs). See [Scenario B](docs/Scenario-B.md). | SQL Server integration tests and engineer-reported target-database checks cover retention, redaction, exports, and bundle-proof recomputation. Redaction does not erase historical backup/log copies; bundles are not signed or externally anchored. |
-| C – Compliance reporting | Account-scoped, date-filterable, paginated access reports using the redaction-aware query path. | [ComplianceReportServiceTests.cs](AuditLog.Tests/AuditLog.Tests/ComplianceReportServiceTests.cs), JWT/controller tests, and [SQL Server integration tests](AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs). See [Scenario C](docs/Scenario-C.md). | SQL Server integration tests and engineer-reported target-database checks cover account/date filtering, pagination, and JWT account assignment. Production identity-provider and database-backed account assignment remain pending. |
+| A – Core audit logging | Event creation and retrieval/query; JWT actor attribution; SQL filtering/sorting/pagination; idempotent writes; hash-chain creation and verification. | [AuditEventWriterServiceTests.cs](AuditLog.Tests/AuditLog.Tests/AuditEventWriterServiceTests.cs), [AuditEventQueryServiceTests.cs](AuditLog.Tests/AuditLog.Tests/AuditEventQueryServiceTests.cs), [AuditHashingServiceTests.cs](AuditLog.Tests/AuditLog.Tests/AuditHashingServiceTests.cs), [AuditIntegrityServiceTests.cs](AuditLog.Tests/AuditLog.Tests/AuditIntegrityServiceTests.cs), JWT/controller tests, and [SQL Server integration tests](AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs). See [Scenario A](docs/Scenario-A.md). | The 2026-12-01 full run passed. SQL tests cover persistence, filtering, idempotency, and integrity/tampering. Concurrent-writer stress testing remains pending. |
+| B – Retention, redaction, and export | Configurable archival, payload redaction with a redacted-content hash, JSON/CSV export, and filtered export bundles with chain proof. | [AuditScenarioBServiceTests.cs](AuditLog.Tests/AuditLog.Tests/AuditScenarioBServiceTests.cs), controller/authorization tests, and [SQL Server integration tests](AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs). See [Scenario B](docs/Scenario-B.md). | The 2026-12-01 full run passed. SQL tests cover retention, redaction, exports, account scoping, and bundle-proof recomputation. Redaction does not erase historical backup/log copies; bundles are not signed or externally anchored. |
+| C – Compliance reporting | Account-scoped, date-filterable, paginated access reports using the redaction-aware query path. | [ComplianceReportServiceTests.cs](AuditLog.Tests/AuditLog.Tests/ComplianceReportServiceTests.cs), JWT/controller tests, and [SQL Server integration tests](AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs). See [Scenario C](docs/Scenario-C.md). | The 2026-12-01 full run passed, including SQL-backed account/date filtering and pagination. Production identity-provider integration and database-backed account assignment remain pending. |
 
 The scenarios use local JWT Bearer authentication and permission claims. Account
 assignment comes from the JWT `accountId` claim for this assignment. A production
@@ -28,55 +37,50 @@ global ProblemDetails responses for common validation and server statuses.
 `/health` is public and is not rate limited; `/health/database` performs the
 existing SQL `SELECT 1` check.
 
-## Verified build, test, and coverage results
+## Verified test and coverage evidence
 
-Verified on 2026-11-28 for the .NET 10 solution:
+The latest recorded .NET 10 full-suite run was **assistant-run on 2026-12-01**.
+The TRX reports **214 passed, 0 failed, 0 skipped**, including **14 SQL Server
+integration tests passed**. See
+[AuditLog.Tests-20261201-traceability.trx](AuditLog.Tests/AuditLog.Tests/TestResults/AuditLog.Tests-20261201-traceability.trx).
 
-- Default suite: **132 passed, 0 failed, 11 skipped**.
-- SQL Server integration opt-in: **11 test methods remain in the suite** but
-  were not rerun after the latest filtering, sorting, validation, and
-  ProblemDetails commits.
-- The full build completed with 0 warnings and 0 errors.
+The integration fixture connected to LocalDB `master`, created a uniquely
+named temporary `AuditLogIntegration_<id>` database, applied scripts `001`,
+`002`, `003`, `004`, `006`, `007`, and `008`, and dropped the temporary
+database after the run. The test host used this database rather than the
+normal application `AuditLogDB`. This verifies the fixture's test database
+path, not an upgrade of a historical production database.
 
-The integration fixture uses a real LocalDB instance and applies scripts
-`001`–`007` to a uniquely named disposable database. The engineer previously
-confirmed target-database validation through script `004`; scripts `006` and
-`007` are repository setup for actor attribution and idempotency. They have
-not been separately confirmed applied to the engineer's target database.
-Scenarios A, B, and C, JWT access, retention, redaction, export, tampering
-detection, and the health API were reported validated. See
-[Test-Coverage.md](docs/Test-Coverage.md) for the opt-in command and test details.
-
-The following coverage figures are from the earlier 132-test coverage run,
-before the SQL Server integration tests were added; coverage has not been
-re-collected for the latest 132-test default suite or the current filtering,
-sorting, validation, and ProblemDetails implementation:
+The fresh [Cobertura report](AuditLog.Tests/AuditLog.Tests/TestResults/479ad7af-1833-4e9d-8fd0-5557e5e32bc7/coverage.cobertura.xml)
+contains these aggregate figures:
 
 | Assembly | Line coverage | Branch coverage |
 |---|---:|---:|
-| All instrumented assemblies | 56.20% (1,101 / 1,959) | 32.36% (156 / 482) |
-| AuditLog.API | 51.25% | 12.91% |
-| AuditLog.BLL | 99.69% | 96.87% |
-| AuditLog.DAL | 3.23% | 0.87% |
+| All instrumented assemblies | 79.26% (2,278 / 2,874) | 59.60% (447 / 750) |
+| AuditLog.API | 64.69% | 39.04% |
+| AuditLog.BLL | 99.71% | 97.01% |
+| AuditLog.DAL | 91.98% | 82.02% |
 
-The API total includes source-generated OpenAPI and application startup code.
-The existing Cobertura figures do not reflect the new SQL Server integration
-execution. The integration suite covers the healthy health endpoint with a
-valid JWT; the unavailable-database response is also covered by a
-request-level test.
-
-The generated [Cobertura report](AuditLog.Tests/AuditLog.Tests/TestResults/151824fc-5b67-43fa-9032-8b85c08ec791/coverage.cobertura.xml)
-contains the detailed coverage data. The test and coverage summary is also in
-[Test-Coverage.md](docs/Test-Coverage.md).
+These are assembly-level measures, not proof that every assignment requirement
+or edge case is satisfied. The API figure includes source-generated OpenAPI
+and application startup code. The run summaries and requirement mapping are
+available in [Test-Coverage.md](docs/Test-Coverage.md) and
+[Requirement-Test-Traceability.md](docs/Requirement-Test-Traceability.md).
 
 ## Remaining validation
 
 - Concurrent SQL Server writer stress testing.
+- Migration upgrades against historical production database snapshots.
 - Production identity-provider integration and database-backed account
   authorization; the local implementation uses claim-based account assignment.
 - Production deployment and operational validation.
 
-## Project-owner confirmation
+## Historical project-owner confirmation
+
+The confirmation below is retained as a historical record. Its date and
+signature predate this evidence revision and do not signify owner review or
+approval of the 2026-12-01 implementation and test results. A current owner
+review, date, and signature require manual confirmation.
 
 - **Project owner:** Annadasu Umamaheswari
 - **Project owner mail:** maheswari.annadasu@gmail.com

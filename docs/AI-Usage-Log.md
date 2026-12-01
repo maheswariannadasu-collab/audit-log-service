@@ -21,6 +21,8 @@ change; they do not prove that AI authored every line in those files.
   inferred.
 - The full commit-history audit in Task 14 covers all commits from `d1f18a1`
   through `ead40b3` (`HEAD` on 2026-11-27).
+- The subsequent 2026-12-01 commits are recorded in Tasks 21–24 below;
+  the latest repository commit inspected for this revision is `2fe533a`.
 
 ## Repository baseline and attribution boundary
 
@@ -835,11 +837,122 @@ controllers, `Program.cs`, and controller tests.
 passed **132 tests**, with **11 SQL integration tests skipped**. Live checks
 verified 400, 401, 403, and 404 ProblemDetails responses.
 
+### 21. Harden local JWT credentials and account ownership
+
+**Date / commits:** 2026-12-01; `7455130` — Enforce password verification for
+demo JWT tokens; `0bdebf1` — Enforce account-level audit event ownership;
+`708923f` — Add cross-account access regression tests.
+
+**Task request summary:** Secure local demo-token issuance and consistently
+enforce JWT account ownership for audit-event operations without adding an
+external identity provider.
+
+**AI contribution:** Copilot-assisted changes added configured password-hash
+verification and environment gating for demo authentication, server-derived
+token permissions/account assignment, persisted event ownership through
+schema migration `008`, and account-scoped controller/repository operations.
+The test commit added cross-account and privilege regression coverage.
+
+**Engineer decisions:** The requested scope retained local authentication,
+required server-trusted account and permission assignments, and specified an
+explicit administrator permission rule. No external identity provider was
+introduced.
+
+**Files and history:** The three commit hashes above identify the recorded
+implementation and test changes; their file lists are available in Git.
+Commit authorship is not treated as proof that a particular person authored
+each line.
+
+**Verification:** Later recorded in Tasks 22–24. The latest full-suite
+verification is the 2026-12-01 TRX in Task 24; it does not prove production
+identity-provider or production account-directory behavior.
+
+### 22. Record full-suite results with SQL tests gated
+
+**Date / commit:** 2026-12-01; `23c3668` — Validate full suite and refresh test
+results.
+
+**Task request summary:** Run the then-current full suite, report skipped SQL
+tests accurately, and refresh test-execution documentation.
+
+**AI contribution:** Ran the available suite and recorded its TRX and
+coverage-related documentation.
+
+**Engineer decision:** SQL Server integration tests were not enabled for that
+run; their results were not represented as passing.
+
+**Files and history:** Commit `23c3668` contains
+`TestResults/AuditLog.Tests-20261201-1911.trx`,
+`TestResults/AuditLog.SqlServer-20261201-1911.trx`, and
+`docs/Test-Coverage.md`.
+
+**Verification:** That historical run discovered **214**, passed **200**,
+failed **0**, and skipped **14** SQL Server tests. It is superseded by the
+enabled full-suite run in Task 24.
+
+### 23. Improve tests and validate SQL integration paths
+
+**Date / commit:** 2026-12-01; `1c103fc` — Improve unit and branch coverage.
+
+**Task request summary:** Improve meaningful tests, investigate the newly
+enabled SQL integration failures, and preserve production security behavior.
+
+**AI contribution:** Added focused repository-guard and exception-handler
+tests; corrected integration request payloads to include required `Action`,
+used the actual health route, isolated anonymous auth checks across test hosts
+without weakening rate limits, and aligned tamper-response assertions with
+the API's ProblemDetails contract. No production code was changed for these
+test failures.
+
+**Engineer decisions:** The requested behavior was to keep production rate
+limiting and validation intact and prefer test-only corrections where
+implementation behavior was correct.
+
+**Files and history:** Commit `1c103fc` records test changes and associated
+test-result/coverage artifacts.
+
+**Verification:** An intermediate SQL run passed **12/14** with two stale
+integrity-response assertions failing. After correcting those assertions, the
+saved final SQL integration TRX reports **14 passed, 0 failed, 0 skipped**.
+
+### 24. Refresh requirement traceability and latest evidence
+
+**Date / commit:** 2026-12-01; `2fe533a` — Add requirement-to-test traceability
+matrix.
+
+**Task request summary:** Map assignment requirements to actual components,
+exact test methods, execution results, and available coverage without
+overstating what passing tests prove.
+
+**AI contribution:** Created
+`docs/Requirement-Test-Traceability.md`, updated
+`docs/Test-Coverage.md`, and recorded the fresh full-suite TRX and Cobertura
+report. The coverage run included the SQL Server integration tests.
+
+**Engineer decisions:** The requested report distinguishes partially covered
+and unverified areas and does not treat coverage percentages as proof of
+requirement completion.
+
+**Verification evidence:** The committed full-suite TRX reports **214 passed,
+0 failed, 0 skipped**, including **14 SQL Server integration tests passed**.
+The committed Cobertura report reports **79.26% line / 59.60% branch overall**
+and **91.98% line / 82.02% branch for DAL**. See
+`docs/Test-Coverage.md` and `docs/Requirement-Test-Traceability.md`.
+
+**Review status:** The latest test and coverage artifacts were inspected for
+this log update. No independent project-owner review or approval of this
+attestation revision is recorded.
+
 ## Current pending validation
 
 - Concurrent SQL Server writer stress testing.
+- Migration upgrades against historical production database snapshots.
 - Production identity-provider integration and database-backed account
   authorization; this assignment uses JWT account claims.
 - Production deployment and operational validation.
+- Project-owner review and confirmation of this updated attestation.
+
+The current changes to this log and `ATTESTATION.md` are documentation updates
+for review; no commit hash is assigned to these edits in the inspected history.
 
 
