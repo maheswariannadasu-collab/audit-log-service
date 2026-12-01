@@ -300,25 +300,17 @@ public sealed class AuditScenarioBServiceTests
         Assert.Single(bundle.Events);
         Assert.Equal(2, bundle.ChainProof.Count);
         Assert.Equal("22", bundle.ChainTipRecordHash);
+        Assert.Null(bundle.Events.Single().RedactedContentHash);
         Assert.Equal(
-            Convert.ToHexString(new AuditHashingService().ComputeContentHash(
-                new AuditEventData
-                {
-                    EventType = record.EventType,
-                    ActorId = record.ActorId,
-                    ResourceType = record.ResourceType,
-                    ResourceId = record.ResourceId,
-                    EventTimestampUtc = new DateTimeOffset(timestamp),
-                    Payload = record.Payload
-                })),
-            bundle.Events.Single().RedactedContentHash);
+            "UnverifiedLegacy",
+            bundle.Events.Single().RedactionContentStatus);
         Assert.Equal(
             Convert.ToHexString(new AuditHashingService().CreateGenesisHash()),
             bundle.GenesisHash);
     }
 
     [Fact]
-    public async Task ExportJsonAsync_ReturnsFilteredJsonAndAddsMissingRedactedHash()
+    public async Task ExportJsonAsync_DoesNotInventHashForLegacyRedaction()
     {
         var record = CreateExportRecord(
             isRedacted: true,
@@ -341,11 +333,40 @@ public sealed class AuditScenarioBServiceTests
 
         Assert.NotNull(exported);
         Assert.Single(exported);
-        Assert.NotNull(exported[0].RedactedContentHash);
+        Assert.Null(exported[0].RedactedContentHash);
+        Assert.Equal(
+            "UnverifiedLegacy",
+            exported[0].RedactionContentStatus);
         Assert.Equal(fromUtc, repository.ReceivedFromUtc);
         Assert.Equal(toUtc, repository.ReceivedToUtc);
         Assert.Equal("USER001", repository.ReceivedActorId);
         Assert.Equal("ACCOUNT100", repository.ReceivedResourceId);
+    }
+
+    [Fact]
+    public async Task ExportJsonAsync_PreservesStoredRedactionHash()
+    {
+        var storedHash = Convert.ToHexString(new byte[32]);
+        var record = CreateExportRecord(
+            isRedacted: true,
+            redactedContentHash: storedHash);
+        var service = new AuditExportService(
+            new RecordingExportRepository([record]),
+            new AuditHashingService());
+
+        var bytes = await service.ExportJsonAsync(
+            null,
+            null,
+            null,
+            null,
+            CancellationToken.None,
+            null);
+        var exported = JsonSerializer.Deserialize<List<AuditExport>>(bytes);
+
+        Assert.NotNull(exported);
+        var exportedRecord = Assert.Single(exported);
+        Assert.Equal("HashPresent", exportedRecord.RedactionContentStatus);
+        Assert.Equal(storedHash, exportedRecord.RedactedContentHash);
     }
 
     [Fact]
@@ -372,7 +393,7 @@ public sealed class AuditScenarioBServiceTests
     {
         var record = CreateExportRecord(
             eventType: "TYPE,WITH\"QUOTE",
-            isRedacted: false);
+            isRedacted: true);
         var service = new AuditExportService(
             new RecordingExportRepository([record]),
             new AuditHashingService());
@@ -389,6 +410,10 @@ public sealed class AuditScenarioBServiceTests
         Assert.Contains(
             "Id,EventType,ActorId,ResourceType,ResourceId,Payload,",
             csv);
+        Assert.Contains(
+            "RedactedContentHash,RedactionContentStatus,PreviousHash",
+            csv);
+        Assert.Contains("UnverifiedLegacy", csv);
         Assert.Contains("\"TYPE,WITH\"\"QUOTE\"", csv);
         Assert.EndsWith(Environment.NewLine, csv);
     }

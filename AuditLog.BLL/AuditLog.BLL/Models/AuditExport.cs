@@ -33,6 +33,13 @@ public sealed class AuditExport
 
     public string? RedactedContentHash { get; set; }
 
+    public string RedactionContentStatus =>
+        !IsRedacted
+            ? "NotRedacted"
+            : RedactedContentHash is null
+                ? "UnverifiedLegacy"
+                : "HashPresent";
+
     public string PreviousHash { get; init; } = string.Empty;
 
     public string RecordHash { get; init; } = string.Empty;

@@ -36,6 +36,8 @@ public sealed class AuditIntegrityServiceTests
         Assert.Equal(2, result.TotalRecords);
         Assert.Equal(2, result.VerifiedRecords);
         Assert.Null(result.FailedRecordId);
+        Assert.True(result.OriginalEventChainValid);
+        Assert.True(result.IsFullyVerified);
     }
 
     [Fact]
@@ -64,6 +66,7 @@ public sealed class AuditIntegrityServiceTests
         var result = await service.VerifyAsync();
 
         Assert.False(result.IsValid);
+        Assert.False(result.OriginalEventChainValid);
         Assert.Equal(1, result.FailedRecordId);
         Assert.Equal("Content hash mismatch.", result.Message);
         Assert.Equal(2, result.TotalRecords);
@@ -139,6 +142,10 @@ public sealed class AuditIntegrityServiceTests
                 new Dictionary<long, byte[]>
                 {
                     [first.Id] = expectedRedactedHash
+                },
+                new Dictionary<long, string>
+                {
+                    [first.Id] = first.PayloadJson
                 }),
             new AuditHashingService());
 
@@ -164,6 +171,10 @@ public sealed class AuditIntegrityServiceTests
                 new Dictionary<long, byte[]>
                 {
                     [first.Id] = redactedContentHash
+                },
+                new Dictionary<long, string>
+                {
+                    [first.Id] = redactedPayload
                 }),
             new AuditHashingService());
 
@@ -172,6 +183,9 @@ public sealed class AuditIntegrityServiceTests
         Assert.True(result.IsValid);
         Assert.Equal(2, result.TotalRecords);
         Assert.Equal(2, result.VerifiedRecords);
+        Assert.Equal("Verified", result.RedactionContentStatus);
+        Assert.Equal(1, result.VerifiedRedactionCount);
+        Assert.True(result.IsFullyVerified);
     }
 
     [Fact]
@@ -189,6 +203,10 @@ public sealed class AuditIntegrityServiceTests
                     [first.Id] = ComputeContentHash(
                         first,
                         """{"value":"[REDACTED]"}""")
+                },
+                new Dictionary<long, string>
+                {
+                    [first.Id] = """{"value":"[REDACTED]"}"""
                 }),
             new AuditHashingService());
 
@@ -197,6 +215,152 @@ public sealed class AuditIntegrityServiceTests
         Assert.False(result.IsValid);
         Assert.Equal(first.Id, result.FailedRecordId);
         Assert.Equal("Redacted content hash mismatch.", result.Message);
+        Assert.Equal("Invalid", result.RedactionContentStatus);
+        Assert.Equal(1, result.InvalidRedactionCount);
+    }
+
+    [Fact]
+    public async Task VerifyAsync_DetectsRedactionTablePayloadTampering()
+    {
+        var records = CreateTwoRecordChain();
+        var first = records[0];
+        var storedRedactedPayload = """{"value":"[REDACTED]"}""";
+        records[0] = WithPayload(first, storedRedactedPayload);
+
+        var service = new AuditIntegrityService(
+            new InMemoryAuditIntegrityRepository(
+                records,
+                new Dictionary<long, byte[]>
+                {
+                    [first.Id] = ComputeContentHash(
+                        first,
+                        storedRedactedPayload)
+                },
+                new Dictionary<long, string>
+                {
+                    [first.Id] = """{"value":"tampered"}"""
+                }),
+            new AuditHashingService());
+
+        var result = await service.VerifyAsync();
+
+        Assert.False(result.IsValid);
+        Assert.Equal(first.Id, result.FailedRecordId);
+        Assert.Equal("Redacted content hash mismatch.", result.Message);
+        Assert.Equal("Invalid", result.RedactionContentStatus);
+        Assert.True(result.OriginalEventChainValid);
+    }
+
+    [Fact]
+    public async Task VerifyAsync_ReportsLegacyRedactionAsUnverified()
+    {
+        var records = CreateTwoRecordChain();
+        var first = records[0];
+        var service = new AuditIntegrityService(
+            new InMemoryAuditIntegrityRepository(
+                records,
+                redactedPayloads: new Dictionary<long, string>
+                {
+                    [first.Id] = """{"value":"[REDACTED]"}"""
+                }),
+            new AuditHashingService());
+
+        var result = await service.VerifyAsync();
+
+        Assert.True(result.IsValid);
+        Assert.True(result.OriginalEventChainValid);
+        Assert.False(result.IsFullyVerified);
+        Assert.Equal("UnverifiedLegacy", result.RedactionContentStatus);
+        Assert.Equal(1, result.UnverifiedLegacyRedactionCount);
+        Assert.Contains("unverified redacted content", result.Message);
+    }
+
+    [Fact]
+    public async Task VerifyAsync_ReportsPartiallyVerifiedRedactions()
+    {
+        var records = CreateTwoRecordChain();
+        var currentRedactedPayload = """{"value":"[REDACTED]"}""";
+        records[0] = WithPayload(records[0], currentRedactedPayload);
+        var service = new AuditIntegrityService(
+            new InMemoryAuditIntegrityRepository(
+                records,
+                new Dictionary<long, byte[]>
+                {
+                    [records[0].Id] = ComputeContentHash(
+                        records[0],
+                        currentRedactedPayload)
+                },
+                new Dictionary<long, string>
+                {
+                    [records[0].Id] = currentRedactedPayload,
+                    [records[1].Id] = """{"value":"[REDACTED]"}"""
+                }),
+            new AuditHashingService());
+
+        var result = await service.VerifyAsync();
+
+        Assert.True(result.IsValid);
+        Assert.True(result.OriginalEventChainValid);
+        Assert.Equal("PartiallyVerified", result.RedactionContentStatus);
+        Assert.Equal(1, result.VerifiedRedactionCount);
+        Assert.Equal(1, result.UnverifiedLegacyRedactionCount);
+        Assert.Equal(0, result.InvalidRedactionCount);
+        Assert.False(result.IsFullyVerified);
+    }
+
+    [Fact]
+    public async Task VerifyAsync_DetectsChangedLegacyEventPayload()
+    {
+        var records = CreateTwoRecordChain();
+        records[0] = WithPayload(
+            records[0],
+            """{"value":"tampered"}""");
+        var service = new AuditIntegrityService(
+            new InMemoryAuditIntegrityRepository(
+                records,
+                redactedPayloads: new Dictionary<long, string>
+                {
+                    [records[0].Id] = """{"value":"[REDACTED]"}"""
+                }),
+            new AuditHashingService());
+
+        var result = await service.VerifyAsync();
+
+        Assert.False(result.IsValid);
+        Assert.False(result.OriginalEventChainValid);
+        Assert.Equal("UnverifiedLegacy", result.RedactionContentStatus);
+        Assert.Equal(1, result.UnverifiedLegacyRedactionCount);
+        Assert.False(result.IsFullyVerified);
+        Assert.Equal("Content hash mismatch.", result.Message);
+    }
+
+    [Fact]
+    public async Task VerifyAsync_ReportsMalformedRedactionJsonAsInvalid()
+    {
+        var records = CreateTwoRecordChain();
+        var first = records[0];
+        var redactedPayload = """{"value":"[REDACTED]"}""";
+        records[0] = WithPayload(first, redactedPayload);
+        var service = new AuditIntegrityService(
+            new InMemoryAuditIntegrityRepository(
+                records,
+                new Dictionary<long, byte[]>
+                {
+                    [first.Id] = ComputeContentHash(first, redactedPayload)
+                },
+                new Dictionary<long, string>
+                {
+                    [first.Id] = "{"
+                }),
+            new AuditHashingService());
+
+        var result = await service.VerifyAsync();
+
+        Assert.False(result.IsValid);
+        Assert.True(result.OriginalEventChainValid);
+        Assert.Equal("Invalid", result.RedactionContentStatus);
+        Assert.Equal(1, result.InvalidRedactionCount);
+        Assert.Equal("Invalid redacted payload JSON.", result.Message);
     }
 
     [Fact]
@@ -357,7 +521,8 @@ public sealed class AuditIntegrityServiceTests
 
     private sealed class InMemoryAuditIntegrityRepository(
         List<AuditEventRecord> records,
-        IReadOnlyDictionary<long, byte[]>? redactedHashes = null)
+        IReadOnlyDictionary<long, byte[]>? redactedHashes = null,
+        IReadOnlyDictionary<long, string>? redactedPayloads = null)
         : IAuditIntegrityRepository
     {
         public IAsyncEnumerable<AuditIntegrityRecord>
@@ -380,6 +545,8 @@ public sealed class AuditIntegrityServiceTests
                 {
                     Event = record,
                     TotalRecords = totalRecords,
+                    RedactedPayloadJson =
+                        redactedPayloads?.GetValueOrDefault(record.Id),
                     RedactedContentHash =
                         redactedHashes?.GetValueOrDefault(record.Id)
                 };

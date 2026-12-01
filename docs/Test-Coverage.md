@@ -4,20 +4,21 @@
 
 - Run: 2026-12-01
 - Target framework: .NET 10
-- Discovered: **215**
-- Passed: **215**
+- Discovered: **222**
+- Passed: **222**
 - Failed: **0**
 - Skipped: **0**
-- SQL Server integration tests: **15 passed, 0 failed, 0 skipped**.
-- Full-suite TRX: [AuditLog.Tests-20261201-historical-migration-full-retry.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/20261201-historical-migration-full-retry/AuditLog.Tests-20261201-historical-migration-full-retry.trx)
-- Cobertura report: [coverage.cobertura.xml](../AuditLog.Tests/AuditLog.Tests/TestResults/20261201-historical-migration-full-retry/a028b52b-3e64-4679-ad29-c001da3616ff/coverage.cobertura.xml)
+- SQL Server integration tests: **16 passed, 0 failed, 0 skipped**.
+- Full-suite TRX: [full-suite.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/meaningful-bll-coverage-20261201-2120/full-suite.trx)
+- Cobertura report: [coverage.cobertura.xml](../AuditLog.Tests/AuditLog.Tests/TestResults/meaningful-bll-coverage-20261201-2120/67e26600-a908-4071-9647-44c3f9ea8332/coverage.cobertura.xml)
 
-The first coverage-enabled full-suite attempt passed 214 tests and failed one
-SQL integration test on a SQL command timeout (`SqlException`, error -2) while
-creating an event in `AccountAuthorization_ScopesReadsExportsAndRedactionInSqlServer`.
-The complete suite was rerun; the linked latest TRX records 215/215 passing.
-The first attempt is preserved in
+The previous full-suite attempt passed 214 tests and failed one SQL integration
+test on a SQL command timeout (`SqlException`, error -2) while creating an
+event in `AccountAuthorization_ScopesReadsExportsAndRedactionInSqlServer`.
+That run is preserved in
 [AuditLog.Tests-20261201-historical-migration-full.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/20261201-historical-migration-full/AuditLog.Tests-20261201-historical-migration-full.trx).
+The current 222/222 full-suite run, including all 16 SQL Server integration
+tests, is recorded in the TRX linked above.
 
 The integration tests use a real SQL Server database. The fixture creates a
 uniquely named disposable database (`AuditLogIntegration_<id>`), applies
@@ -44,7 +45,7 @@ dotnet test AuditLog.Tests\AuditLog.Tests\AuditLog.Tests.csproj
 Both variables are required to run the SQL Server integration tests. Do not
 point the admin connection at a production or shared development instance.
 The latest full-suite run used the opt-in configuration against LocalDB; all
-15 SQL integration tests passed. No production database was used.
+16 SQL integration tests passed. No production database was used.
 
 To run only the SQL Server integration tests, use the same environment
 variables and add:
@@ -63,6 +64,8 @@ uses the real API and SQL repositories. It covers:
 - Database health success without authentication.
 - Event insertion, retrieval, filtered querying, and SQL-backed pagination.
 - Both integrity verification routes and direct database payload tampering.
+- Redaction-table payload tampering and explicit unverified status for legacy
+  redactions with a null content hash.
 - Retention updates, preservation of current records, and repeat-run
   idempotency.
 - Redaction preview/application, persisted payload replacement and hash
@@ -81,15 +84,15 @@ production database.
 
 ## Latest coverage collection
 
-The fresh report was collected during the successful 215-test full-suite run,
-including all 15 SQL Server integration tests.
+The fresh report was collected during the successful 222-test full-suite run,
+including all 16 SQL Server integration tests.
 
 | Assembly | Line coverage | Branch coverage |
 |---|---:|---:|
-| All instrumented assemblies | 79.26% (2,278 / 2,874) | 59.60% (447 / 750) |
-| AuditLog.API | 64.69% | 39.04% |
-| AuditLog.BLL | 99.71% | 97.01% |
-| AuditLog.DAL | 91.98% | 82.02% |
+| All instrumented assemblies | 79.40% (2,382 / 3,000) | 61.78% (498 / 806) |
+| AuditLog.API | 64.83% | 39.36% |
+| AuditLog.BLL | 97.09% | 95.65% |
+| AuditLog.DAL | 92.02% | 82.22% |
 
 Coverage command:
 
@@ -106,6 +109,8 @@ requirement-specific coverage percentages.
 - The new migration test covers a synthetic populated pre-008 schema, not a
   historical production database snapshot. Upgrade paths from other schema
   frontiers are not verified; concurrent database writers are not stress-tested.
+- Legacy redaction content with a null stored hash remains readable but cannot
+  be independently verified; no historical hashes are inferred or backfilled.
 - The export proof is recomputed in tests, but bundles are not digitally
   signed or externally anchored.
 - Shared claim-based account assignment does not provide a production

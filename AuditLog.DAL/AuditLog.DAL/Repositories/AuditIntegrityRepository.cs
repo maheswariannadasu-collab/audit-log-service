@@ -34,6 +34,7 @@ namespace AuditLog.DAL.Repositories
                 A.ContentHash,
                 A.PreviousHash,
                 A.RecordHash,
+                R.RedactedPayloadJson,
                 R.RedactedContentHash,
                 COUNT_BIG(*) OVER() AS TotalRecords
             FROM dbo.AuditEvents A
@@ -57,10 +58,13 @@ namespace AuditLog.DAL.Repositories
             {
                 yield return new AuditIntegrityRecord
                 {
-                    RedactedContentHash = reader.IsDBNull(12)
+                    RedactedPayloadJson = reader.IsDBNull(12)
+                        ? null
+                        : reader.GetString(12),
+                    RedactedContentHash = reader.IsDBNull(13)
                         ? null
                         : (byte[])reader["RedactedContentHash"],
-                    TotalRecords = reader.GetInt64(13),
+                    TotalRecords = reader.GetInt64(14),
                     Event = new AuditEventRecord
                     {
                         Id = reader.GetInt64(0),

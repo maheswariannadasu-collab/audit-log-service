@@ -989,6 +989,48 @@ failure, is preserved at
 file. No new commit hash is claimed. No application, test, migration, or
 attestation file was changed during this documentation/validation step.
 
+### 26. Verify redaction-content integrity
+
+**Date / commit:** 2026-12-01; no commit hash is recorded for the current
+uncommitted changes.
+
+**Task request summary:** Extend integrity verification to cover current
+redaction records, explicitly report legacy redaction content with a null hash
+as unverified, avoid synthesizing export hashes, and validate with unit,
+SQL Server integration, full-suite, and coverage runs.
+
+**AI contribution:** Updated integrity repository mapping and verification to
+check both the live event payload and `AuditEventRedactions.RedactedPayloadJson`
+against a stored redaction hash while preserving the original event-chain
+check. Added additive response status/count fields, retained readability for
+legacy rows without claiming their redacted content is verified, and removed
+export-time generation of hashes for those rows. Added unit and SQL Server
+integration regression tests, then refreshed Scenario B, coverage, and
+traceability documentation. No migration or historical database record was
+changed.
+
+**Engineer decisions:** The developer required no historical hash backfill,
+preservation of the original chain and API compatibility where practical, and
+coverage of stored-hash, tampering, and legacy-null-hash cases. The additive
+status fields and omission of synthetic export hashes were implementation
+choices. No independent project-owner review or approval is recorded.
+
+**Verification evidence:** Focused integrity/export/controller tests passed
+**48/48**; all SQL Server integration tests passed **16/16** against disposable
+LocalDB databases; the full suite passed **218/218**, with **0 failed and
+0 skipped**. Fresh TRX and Cobertura evidence:
+[full-suite.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/redaction-integrity-final-20261201/full-suite.trx)
+and
+[coverage.cobertura.xml](../AuditLog.Tests/AuditLog.Tests/TestResults/redaction-integrity-final-20261201/101ab605-0498-4851-9e9c-c1a92f29c529/coverage.cobertura.xml).
+The report measures **78.96% line / 61.29% branch overall** and **92.02%
+line / 82.22% branch for DAL**. `git diff --check` passed. No production or
+shared development database was used.
+
+**Files and history:** Changes include the integrity API, BLL/DAL models and
+services, focused unit and SQL Server integration tests, and the Scenario B,
+coverage, traceability, and AI-use documents. No new commit hash is claimed;
+`ATTESTATION.md` was not changed.
+
 ## Current pending validation
 
 - Concurrent SQL Server writer stress testing.

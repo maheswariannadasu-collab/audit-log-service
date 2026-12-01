@@ -37,18 +37,25 @@ For a new redaction, the service:
 3. In one SQL transaction, overwrites `AuditEvents.PayloadJson` and records
    redaction metadata plus the redacted-content hash.
 
-The original `ContentHash` and `RecordHash` are not changed. The original
-content hash remains the value linked into the chain; verification checks the
-current redacted payload against `RedactedContentHash`, then checks the
-record-hash link against the original `ContentHash`. This preserves chain
-verification while detecting later edits to the redacted representation.
+The original `ContentHash` and `RecordHash` are not changed. Verification
+checks the original event chain against its original content-hash anchor. For
+redactions with a stored `RedactedContentHash`, it also verifies both the live
+payload and the associated `AuditEventRedactions.RedactedPayloadJson` against
+that hash.
 
-Existing redaction rows created before this change have no
-`RedactedContentHash` and may still have the original payload in the live
-event row. After applying database script
-[`004_AddRedactedContentHash.sql`](../database/Scripts/004_AddRedactedContentHash.sql),
-re-apply redaction to those events to overwrite the live payload and establish
-the redacted-content hash.
+Redaction rows created before migration 004 have no
+`RedactedContentHash`. Their redacted content remains readable and exportable,
+but is reported as `UnverifiedLegacy`; it is not included in a fully verified
+integrity result. No historical hash is inferred or backfilled. A later
+redaction operation can establish a new stored hash, but cannot prove the
+integrity of the earlier redacted content.
+
+Integrity responses retain `IsValid` for compatibility and add
+`OriginalEventChainValid`, `RedactionContentStatus`,
+`VerifiedRedactionCount`, `UnverifiedLegacyRedactionCount`,
+`InvalidRedactionCount`, and `IsFullyVerified`. A legacy-only result may have
+`IsValid: true` for its original chain while explicitly returning
+`IsFullyVerified: false`.
 
 Overwriting the current row does not guarantee erasure from SQL transaction
 logs, backups, or previously exported files. The original content hash also
@@ -68,9 +75,12 @@ The bundle has two collections:
 A recipient can validate the proof in ascending ID order by starting with
 `genesisHash`, checking each `previousHash` against the previous record hash,
 and recomputing each record hash as
-`SHA256(previousHash bytes || contentHash bytes)`. For each exported event, the
-recipient also recomputes its canonical content hash and compares it with
-`contentHash`, or `redactedContentHash` if the event is redacted.
+`SHA256(previousHash bytes || contentHash bytes)`. For each exported event, the recipient also recomputes its canonical content
+hash and compares it with `contentHash`, or `redactedContentHash` when a
+stored redaction hash is present. Legacy redactions export a
+`redactionContentStatus` of `UnverifiedLegacy` and do not receive a
+synthesized hash. `HashPresent` means the export includes a stored redaction
+hash; it is not itself an integrity-verification result.
 
 This prototype does not digitally sign or externally anchor the bundle. The
 chain proof detects ordinary payload/link changes, but a party able to rewrite

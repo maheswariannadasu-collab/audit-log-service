@@ -37,7 +37,13 @@ namespace AuditLog.API.Controllers
                     result.Message,
                     new Dictionary<string, string[]>(StringComparer.Ordinal)
                     {
-                        ["integrity"] = [result.Message]
+                        ["integrity"] = [result.Message],
+                        ["originalEventChain"] =
+                            [result.OriginalEventChainValid ? "verified" : "invalid"],
+                        ["redactionContent"] =
+                            [result.RedactionContentStatus],
+                        ["fullyVerified"] =
+                            [result.IsFullyVerified ? "true" : "false"]
                     });
             }
 

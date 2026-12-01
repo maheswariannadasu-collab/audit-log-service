@@ -33,7 +33,6 @@ namespace AuditLog.BLL.Services
             var records = await _repository.GetAuditEventsAsync(
                 fromUtc, toUtc, actorId, resourceId, cancellationToken,
                 accountId);
-            AddMissingRedactedHashes(records);
 
             return JsonSerializer.SerializeToUtf8Bytes(
                 records,
@@ -57,14 +56,14 @@ namespace AuditLog.BLL.Services
             var records = await _repository.GetAuditEventsAsync(
                 fromUtc, toUtc, actorId, resourceId, cancellationToken,
                 accountId);
-            AddMissingRedactedHashes(records);
 
             var csv = new StringBuilder();
 
             csv.AppendLine(
                 "Id,EventType,ActorId,ResourceType,ResourceId,Payload," +
                 "EventTimestampUtc,IsArchived,IsRedacted,ContentHash," +
-                "RedactedContentHash,PreviousHash,RecordHash");
+                "RedactedContentHash,RedactionContentStatus," +
+                "PreviousHash,RecordHash");
 
             foreach (var record in records)
             {
@@ -80,6 +79,7 @@ namespace AuditLog.BLL.Services
                     record.IsRedacted.ToString(),
                     Escape(record.ContentHash),
                     Escape(record.RedactedContentHash),
+                    Escape(record.RedactionContentStatus),
                     Escape(record.PreviousHash),
                     Escape(record.RecordHash)));
             }
@@ -108,7 +108,6 @@ namespace AuditLog.BLL.Services
             var events = await _repository.GetAuditEventsAsync(
                 fromUtc, toUtc, actorId, resourceId, cancellationToken,
                 accountId);
-            AddMissingRedactedHashes(events);
 
             var throughId = events.Count == 0
                 ? 0
@@ -195,35 +194,5 @@ namespace AuditLog.BLL.Services
             }
         }
 
-        private void AddMissingRedactedHashes(
-            IEnumerable<AuditExport> records)
-        {
-            foreach (var record in records)
-            {
-                if (!record.IsRedacted ||
-                    record.RedactedContentHash is not null)
-                {
-                    continue;
-                }
-
-                var auditEvent = new AuditEventData
-                {
-                    EventType = record.EventType,
-                    ActorId = record.ActorId,
-                    CreatedBySubject = record.CreatedBySubject,
-                    CreatedByDisplayName = record.CreatedByDisplayName,
-                    ResourceType = record.ResourceType,
-                    ResourceId = record.ResourceId,
-                    EventTimestampUtc = new DateTimeOffset(
-                        DateTime.SpecifyKind(
-                            record.EventTimestampUtc,
-                            DateTimeKind.Utc)),
-                    Payload = record.Payload
-                };
-
-                record.RedactedContentHash = Convert.ToHexString(
-                    _hashingService.ComputeContentHash(auditEvent));
-            }
-        }
     }
 }

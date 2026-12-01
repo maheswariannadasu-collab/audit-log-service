@@ -38,61 +38,156 @@ namespace AuditLog.BLL.Services
 
                 result.TotalRecords = integrityRecord.TotalRecords;
                 var record = integrityRecord.Event;
+                var wasValidBeforeRecord = result.IsValid;
 
-                // 1. Verify previous hash.
                 if (!CryptographicOperations.FixedTimeEquals(
                         expectedPreviousHash,
                         record.PreviousHash))
                 {
-                    return Fail(
-                        result,
-                        record.Id,
-                        "Previous hash mismatch.");
+                    result.OriginalEventChainValid = false;
+                    RecordFailure(result, record.Id, "Previous hash mismatch.");
+                }
+
+                var hasRedaction =
+                    integrityRecord.RedactedPayloadJson is not null;
+                var redactionFailed = false;
+
+                void RecordRedactionFailure(string message)
+                {
+                    if (!redactionFailed)
+                    {
+                        result.InvalidRedactionCount++;
+                        redactionFailed = true;
+                    }
+
+                    RecordFailure(result, record.Id, message);
+                }
+
+                if (hasRedaction &&
+                    integrityRecord.RedactedContentHash is null)
+                {
+                    result.UnverifiedLegacyRedactionCount++;
+                }
+                else if (!hasRedaction &&
+                         integrityRecord.RedactedContentHash is not null)
+                {
+                    RecordRedactionFailure(
+                        "Redaction hash exists without redacted content.");
                 }
 
                 try
                 {
-                    // Reconstruct the original event data.
                     using var document =
                         JsonDocument.Parse(record.PayloadJson);
 
-                    var auditEvent = new AuditEventData
-                    {
-                        EventType = record.EventType,
-                        ActorId = record.ActorId,
-                        CreatedBySubject = record.CreatedBySubject,
-                        CreatedByDisplayName = record.CreatedByDisplayName,
-                        ResourceType = record.ResourceType,
-                        ResourceId = record.ResourceId,
-                        Payload = document.RootElement,
-                        EventTimestampUtc = new DateTimeOffset(
-                            DateTime.SpecifyKind(
-                                record.EventTimestampUtc,
-                                DateTimeKind.Utc))
-                    };
-
-                    // 2. Verify the current payload representation.
+                    var auditEvent = CreateAuditEvent(
+                        record,
+                        document.RootElement);
                     byte[] calculatedContentHash =
                         _hashingService.ComputeContentHash(auditEvent);
 
-                    byte[] expectedContentHash =
-                        integrityRecord.RedactedContentHash
-                        ?? record.ContentHash;
-
-                    if (!CryptographicOperations.FixedTimeEquals(
-                            calculatedContentHash,
-                            expectedContentHash))
+                    if (hasRedaction &&
+                        integrityRecord.RedactedContentHash is null)
                     {
-                        return Fail(
+                        if (!CryptographicOperations.FixedTimeEquals(
+                                calculatedContentHash,
+                                record.ContentHash))
+                        {
+                            result.OriginalEventChainValid = false;
+                            RecordFailure(
+                                result,
+                                record.Id,
+                                "Content hash mismatch.");
+                        }
+                    }
+                    else if (integrityRecord.RedactedContentHash is not null)
+                    {
+                        var matchesStoredCurrentPayloadHash =
+                            CryptographicOperations.FixedTimeEquals(
+                                calculatedContentHash,
+                                integrityRecord.RedactedContentHash);
+                        if (!matchesStoredCurrentPayloadHash)
+                        {
+                            RecordRedactionFailure(
+                                "Redacted content hash mismatch.");
+                        }
+
+                        if (integrityRecord.RedactedPayloadJson is null)
+                        {
+                            RecordRedactionFailure(
+                                "Redaction hash exists without redacted content.");
+                        }
+                        else
+                        {
+                            using var redactedDocument =
+                                JsonDocument.Parse(
+                                    integrityRecord.RedactedPayloadJson);
+                            var redactedEvent = CreateAuditEvent(
+                                record,
+                                redactedDocument.RootElement);
+                            var calculatedRedactionHash =
+                                _hashingService.ComputeContentHash(
+                                    redactedEvent);
+
+                            if (!CryptographicOperations.FixedTimeEquals(
+                                    calculatedRedactionHash,
+                                    integrityRecord.RedactedContentHash))
+                            {
+                                RecordRedactionFailure(
+                                    "Redacted content hash mismatch.");
+                            }
+                            else if (matchesStoredCurrentPayloadHash)
+                            {
+                                result.VerifiedRedactionCount++;
+                            }
+                        }
+                    }
+                    else if (!CryptographicOperations.FixedTimeEquals(
+                                 calculatedContentHash,
+                                 record.ContentHash))
+                    {
+                        result.OriginalEventChainValid = false;
+                        RecordFailure(
                             result,
                             record.Id,
-                            integrityRecord.RedactedContentHash is null
-                                ? "Content hash mismatch."
-                                : "Redacted content hash mismatch.");
+                            "Content hash mismatch.");
                     }
+                }
+                catch (JsonException)
+                {
+                    if (integrityRecord.RedactedContentHash is not null)
+                    {
+                        RecordRedactionFailure(
+                            "Invalid redacted payload JSON.");
+                    }
+                    else
+                    {
+                        result.OriginalEventChainValid = false;
+                        RecordFailure(
+                            result,
+                            record.Id,
+                            "Invalid original payload JSON.");
+                    }
+                }
+                catch (ArgumentException)
+                {
+                    if (integrityRecord.RedactedContentHash is not null)
+                    {
+                        RecordRedactionFailure("Invalid hash data.");
+                    }
+                    else
+                    {
+                        result.OriginalEventChainValid = false;
+                        RecordFailure(
+                            result,
+                            record.Id,
+                            "Invalid hash data.");
+                    }
+                }
 
-                    // The chain remains anchored to the original content hash.
-                    byte[] calculatedRecordHash =
+                try
+                {
+                    var calculatedRecordHash =
                         _hashingService.ComputeRecordHash(
                             record.PreviousHash,
                             record.ContentHash);
@@ -101,48 +196,94 @@ namespace AuditLog.BLL.Services
                             calculatedRecordHash,
                             record.RecordHash))
                     {
-                        return Fail(
+                        result.OriginalEventChainValid = false;
+                        RecordFailure(
                             result,
                             record.Id,
                             "Record hash mismatch.");
                     }
-
-                    expectedPreviousHash = record.RecordHash;
-
-                    result.VerifiedRecords++;
-                }
-                catch (JsonException)
-                {
-                    return Fail(
-                        result,
-                        record.Id,
-                        "Invalid original payload JSON.");
                 }
                 catch (ArgumentException)
                 {
-                    return Fail(
-                        result,
-                        record.Id,
-                        "Invalid hash data.");
+                    result.OriginalEventChainValid = false;
+                    RecordFailure(result, record.Id, "Invalid hash data.");
+                }
+
+                expectedPreviousHash = record.RecordHash;
+
+                if (wasValidBeforeRecord && result.IsValid)
+                {
+                    result.VerifiedRecords++;
                 }
             }
 
-            result.Message =
-                "Audit hash chain verification successful.";
+            result.RedactionContentStatus =
+                GetRedactionContentStatus(result);
+            if (result.IsValid)
+            {
+                result.Message = result.UnverifiedLegacyRedactionCount > 0
+                    ? $"Audit hash chain verification successful; " +
+                      $"{result.UnverifiedLegacyRedactionCount} legacy " +
+                      "redaction record(s) have unverified redacted content."
+                    : "Audit hash chain verification successful.";
+            }
 
             return result;
         }
 
-        private static AuditIntegrityResult Fail(
+        private static AuditEventData CreateAuditEvent(
+            AuditEventRecord record,
+            JsonElement payload) =>
+            new()
+            {
+                EventType = record.EventType,
+                ActorId = record.ActorId,
+                CreatedBySubject = record.CreatedBySubject,
+                CreatedByDisplayName = record.CreatedByDisplayName,
+                ResourceType = record.ResourceType,
+                ResourceId = record.ResourceId,
+                Payload = payload,
+                EventTimestampUtc = new DateTimeOffset(
+                    DateTime.SpecifyKind(
+                        record.EventTimestampUtc,
+                        DateTimeKind.Utc))
+            };
+
+        private static string GetRedactionContentStatus(
+            AuditIntegrityResult result)
+        {
+            if (result.InvalidRedactionCount > 0)
+            {
+                return "Invalid";
+            }
+
+            if (result.UnverifiedLegacyRedactionCount > 0 &&
+                result.VerifiedRedactionCount > 0)
+            {
+                return "PartiallyVerified";
+            }
+
+            if (result.UnverifiedLegacyRedactionCount > 0)
+            {
+                return "UnverifiedLegacy";
+            }
+
+            return result.VerifiedRedactionCount > 0
+                ? "Verified"
+                : "NotPresent";
+        }
+
+        private static void RecordFailure(
             AuditIntegrityResult result,
             long recordId,
             string message)
         {
             result.IsValid = false;
-            result.FailedRecordId = recordId;
-            result.Message = message;
-
-            return result;
+            result.FailedRecordId ??= recordId;
+            if (string.IsNullOrEmpty(result.Message))
+            {
+                result.Message = message;
+            }
         }
     }
 }

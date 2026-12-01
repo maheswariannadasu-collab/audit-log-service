@@ -1137,6 +1137,14 @@ public sealed class SqlServerApiIntegrationTests
         Assert.Equal(
             "Content hash mismatch.",
             GetProperty(document.RootElement, "detail").GetString());
+        Assert.Equal(
+            "invalid",
+            GetProperty(
+                GetProperty(document.RootElement, "errors"),
+                "originalEventChain")
+                .EnumerateArray()
+                .Single()
+                .GetString());
         Assert.Contains(
             "Content hash mismatch.",
             GetProperty(
@@ -1167,7 +1175,7 @@ public sealed class SqlServerApiIntegrationTests
             });
         Assert.Equal(HttpStatusCode.OK, redactionResponse.StatusCode);
 
-        await _fixture.UpdateEventPayloadAsync(
+        await _fixture.UpdateRedactedPayloadAsync(
             eventId,
             """{"password":"tampered-secret"}""");
 
@@ -1178,6 +1186,25 @@ public sealed class SqlServerApiIntegrationTests
         Assert.Equal(
             "Redacted content hash mismatch.",
             GetProperty(document.RootElement, "detail").GetString());
+        var errors = GetProperty(document.RootElement, "errors");
+        Assert.Equal(
+            "verified",
+            GetProperty(errors, "originalEventChain")
+                .EnumerateArray()
+                .Single()
+                .GetString());
+        Assert.Equal(
+            "Invalid",
+            GetProperty(errors, "redactionContent")
+                .EnumerateArray()
+                .Single()
+                .GetString());
+        Assert.Equal(
+            "false",
+            GetProperty(errors, "fullyVerified")
+                .EnumerateArray()
+                .Single()
+                .GetString());
         Assert.Contains(
             "Redacted content hash mismatch.",
             GetProperty(
@@ -1185,6 +1212,56 @@ public sealed class SqlServerApiIntegrationTests
                 "integrity")
                 .EnumerateArray()
                 .Select(error => error.GetString()));
+    }
+
+    [SqlServerIntegrationFact]
+    public async Task IntegrityEndpoint_IdentifiesLegacyRedactionAsUnverified()
+    {
+        var eventId = await CreateEventAsync(
+            NewIdentifier("legacy-redaction-actor"),
+            "ACCOUNT",
+            NewIdentifier("legacy-redaction-account"),
+            DateTimeOffset.UtcNow,
+            new { password = "original-secret" });
+
+        using var redactionResponse = await _client.PostAsJsonAsync(
+            "/api/audit-redaction/apply",
+            new
+            {
+                auditEventId = eventId,
+                fieldsToRedact = new[] { "password" },
+                reason = "Legacy redaction integration test",
+                redactedBy = "integration-test"
+            });
+        Assert.Equal(HttpStatusCode.OK, redactionResponse.StatusCode);
+
+        await _fixture.UpdateEventPayloadAsync(
+            eventId,
+            """{"password":"original-secret"}""");
+        await _fixture.ClearRedactedContentHashAsync(eventId);
+
+        using var response = await _client.GetAsync("/audit/verify");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var document = JsonDocument.Parse(
+            await response.Content.ReadAsStringAsync());
+        Assert.True(
+            GetProperty(document.RootElement, "isValid").GetBoolean());
+        Assert.True(
+            GetProperty(
+                document.RootElement,
+                "originalEventChainValid").GetBoolean());
+        Assert.False(
+            GetProperty(document.RootElement, "isFullyVerified").GetBoolean());
+        Assert.Equal(
+            "UnverifiedLegacy",
+            GetProperty(
+                document.RootElement,
+                "redactionContentStatus").GetString());
+        Assert.Equal(
+            1,
+            GetProperty(
+                document.RootElement,
+                "unverifiedLegacyRedactionCount").GetInt64());
     }
 
     private async Task<long> CreateEventAsync(
@@ -1521,6 +1598,54 @@ public sealed class SqlServerDatabaseFixture : IAsyncLifetime
         {
             throw new InvalidOperationException(
                 $"Audit event {eventId} was not found in the test database.");
+        }
+    }
+
+    public async Task UpdateRedactedPayloadAsync(
+        long eventId,
+        string payloadJson)
+    {
+        await using var connection =
+            new SqlConnection(TestConnectionString);
+        await connection.OpenAsync();
+
+        await using var command = new SqlCommand(
+            """
+            UPDATE dbo.AuditEventRedactions
+            SET RedactedPayloadJson = @PayloadJson
+            WHERE AuditEventId = @Id;
+            """,
+            connection);
+        command.Parameters.Add("@PayloadJson", SqlDbType.NVarChar, -1)
+            .Value = payloadJson;
+        command.Parameters.Add("@Id", SqlDbType.BigInt).Value = eventId;
+
+        if (await command.ExecuteNonQueryAsync() != 1)
+        {
+            throw new InvalidOperationException(
+                $"Redaction for event {eventId} was not found in the test database.");
+        }
+    }
+
+    public async Task ClearRedactedContentHashAsync(long eventId)
+    {
+        await using var connection =
+            new SqlConnection(TestConnectionString);
+        await connection.OpenAsync();
+
+        await using var command = new SqlCommand(
+            """
+            UPDATE dbo.AuditEventRedactions
+            SET RedactedContentHash = NULL
+            WHERE AuditEventId = @Id;
+            """,
+            connection);
+        command.Parameters.Add("@Id", SqlDbType.BigInt).Value = eventId;
+
+        if (await command.ExecuteNonQueryAsync() != 1)
+        {
+            throw new InvalidOperationException(
+                $"Redaction for event {eventId} was not found in the test database.");
         }
     }
 
