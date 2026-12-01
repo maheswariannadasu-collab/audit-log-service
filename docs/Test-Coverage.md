@@ -5,18 +5,17 @@
 - Run: 2026-12-01
 - Target framework: .NET 10
 - Discovered: **214**
-- Passed: **200**
+- Passed: **214**
 - Failed: **0**
-- Skipped: **14**
-- All 14 skipped tests require SQL Server integration configuration. The
-  required SQL Server instance was unavailable, so SQL integration tests remain
-  unverified; no SQL integration results are claimed.
-- Full-suite TRX: [AuditLog.Tests-Coverage-20261201-final2.trx](../TestResults/AuditLog.Tests-Coverage-20261201-final2.trx)
-- Cobertura report: [coverage.cobertura.xml](../TestResults/3546ed5d-179a-4d26-b1ed-5e7a2f7ff4d1/coverage.cobertura.xml)
+- Skipped: **0**
+- SQL Server integration tests: **14 passed, 0 failed, 0 skipped**.
+- Full-suite TRX: [AuditLog.Tests-20261201-traceability.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/AuditLog.Tests-20261201-traceability.trx)
+- Cobertura report: [coverage.cobertura.xml](../AuditLog.Tests/AuditLog.Tests/TestResults/479ad7af-1833-4e9d-8fd0-5557e5e32bc7/coverage.cobertura.xml)
 
 The integration tests use a real SQL Server database. The fixture creates a
 uniquely named disposable database (`AuditLogIntegration_<id>`), applies
-database scripts `001`–`008`, runs the tests, and drops the database afterward.
+scripts `001`, `002`, `003`, `004`, `006`, `007`, and `008`, runs the tests,
+and drops the database afterward.
 The admin connection's initial catalog is `master` only so the fixture can
 create and drop databases. Tests do not run against `master` or the
 application's `AuditLogDB` database.
@@ -33,6 +32,8 @@ dotnet test AuditLog.Tests\AuditLog.Tests\AuditLog.Tests.csproj
 
 Both variables are required to run the SQL Server integration tests. Do not
 point the admin connection at a production or shared development instance.
+The latest full-suite run used the opt-in configuration; all 14 SQL integration
+tests passed.
 
 To run only the SQL Server integration tests, use the same environment
 variables and add:
@@ -69,16 +70,15 @@ or for the latest filtering/validation implementation.
 
 ## Latest coverage collection
 
-The report includes the 200 tests that executed; SQL-backed tests were skipped.
-Repository SQL query, mapping, and mutation paths therefore remain largely
-uncovered.
+The fresh report was collected during the 214-test run, including the SQL
+Server integration tests.
 
 | Assembly | Line coverage | Branch coverage |
 |---|---:|---:|
-| All instrumented assemblies | 58.35% (1,677 / 2,874) | 38.53% (289 / 750) |
-| AuditLog.API | 62.36% | 36.30% |
-| AuditLog.BLL | 98.30% | 95.52% |
-| AuditLog.DAL | 3.04% | 1.12% |
+| All instrumented assemblies | 79.26% (2,278 / 2,874) | 59.60% (447 / 750) |
+| AuditLog.API | 64.69% | 39.04% |
+| AuditLog.BLL | 99.71% | 97.01% |
+| AuditLog.DAL | 91.98% | 82.02% |
 
 Coverage command:
 
@@ -87,16 +87,13 @@ dotnet test AuditLog.Tests\AuditLog.Tests\AuditLog.Tests.csproj --collect:"XPlat
 ```
 
 The API assembly total includes source-generated OpenAPI and application
-startup/registration code. SQL-backed repository behavior requires the
-configured SQL Server integration suite to execute before its DAL coverage can
-be measured meaningfully.
+startup/registration code. These are assembly-level figures, not
+requirement-specific coverage percentages.
 
 ## Remaining limitations
 
-- The integration suite does not stress concurrent database writers.
-- The database health endpoint's unavailable-database response is covered by
-  the existing request tests; the healthy SQL Server response is covered by
-  the integration suite.
+- The integration suite does not stress concurrent database writers or test a
+  migration upgrade against a historical production database.
 - The export proof is recomputed in tests, but bundles are not digitally
   signed or externally anchored.
 - Shared claim-based account assignment does not provide a production
