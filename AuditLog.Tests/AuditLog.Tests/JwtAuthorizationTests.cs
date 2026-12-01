@@ -5,6 +5,7 @@ using System.Net.Http.Json;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using AuditLog.API.Auth;
 using AuditLog.BLL.Interfaces;
 using AuditLog.BLL.Models;
@@ -31,11 +32,34 @@ public sealed class JwtAuthorizationTests
         _client = factory.CreateClient();
     }
 
-    [Fact]
-    public async Task MissingToken_ReturnsUnauthorized()
+    [Theory]
+    [InlineData("GET", "/api/audit-events")]
+    [InlineData("GET", "/api/audit-events/321")]
+    [InlineData("GET", "/api/audit-export/json")]
+    [InlineData("GET", "/api/audit-export/csv")]
+    [InlineData("GET", "/api/audit-export/bundle")]
+    [InlineData("GET", "/api/compliance-reports/accounts/ACCOUNT100/access")]
+    [InlineData("POST", "/api/audit-events")]
+    [InlineData("POST", "/api/audit-retention/archive")]
+    [InlineData("POST", "/api/audit-redaction/preview")]
+    [InlineData("POST", "/api/audit-redaction/apply")]
+    [InlineData("GET", "/audit/verify")]
+    public async Task AnonymousProtectedEndpoints_ReturnUnauthorizedWithoutData(
+        string method,
+        string path)
     {
-        var response = await _client.GetAsync("/api/audit-events");
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        using var request = new HttpRequestMessage(new HttpMethod(method), path);
+        if (method == "POST")
+        {
+            request.Content = JsonContent.Create(new { });
+        }
+
+        using var response = await _client.SendAsync(request);
+        await AssertProblemResponseAsync(
+            response,
+            HttpStatusCode.Unauthorized,
+            "ACCOUNT_A_EVENT",
+            "ACCOUNT_B_SECRET");
     }
 
     [Fact]
@@ -49,8 +73,28 @@ public sealed class JwtAuthorizationTests
                 "ACCOUNT100",
                 expires: DateTime.UtcNow.AddMinutes(-1)));
 
-        var response = await _client.SendAsync(request);
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        using var response = await _client.SendAsync(request);
+        await AssertProblemResponseAsync(
+            response,
+            HttpStatusCode.Unauthorized,
+            "ACCOUNT_A_EVENT",
+            "ACCOUNT_B_SECRET");
+    }
+
+    [Fact]
+    public async Task MalformedBearerToken_ReturnsUnauthorizedWithoutData()
+    {
+        using var request = CreateRequest(
+            HttpMethod.Get,
+            "/api/audit-events",
+            "not-a-jwt");
+
+        using var response = await _client.SendAsync(request);
+        await AssertProblemResponseAsync(
+            response,
+            HttpStatusCode.Unauthorized,
+            "ACCOUNT_A_EVENT",
+            "ACCOUNT_B_SECRET");
     }
 
     [Fact]
@@ -64,8 +108,12 @@ public sealed class JwtAuthorizationTests
                 "ACCOUNT100",
                 audience: "wrong-audience"));
 
-        var response = await _client.SendAsync(request);
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        using var response = await _client.SendAsync(request);
+        await AssertProblemResponseAsync(
+            response,
+            HttpStatusCode.Unauthorized,
+            "ACCOUNT_A_EVENT",
+            "ACCOUNT_B_SECRET");
     }
 
     [Fact]
@@ -79,8 +127,12 @@ public sealed class JwtAuthorizationTests
                 "ACCOUNT100",
                 issuer: "wrong-issuer"));
 
-        var response = await _client.SendAsync(request);
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        using var response = await _client.SendAsync(request);
+        await AssertProblemResponseAsync(
+            response,
+            HttpStatusCode.Unauthorized,
+            "ACCOUNT_A_EVENT",
+            "ACCOUNT_B_SECRET");
     }
 
     [Fact]
@@ -94,8 +146,12 @@ public sealed class JwtAuthorizationTests
                 "ACCOUNT100",
                 signingKey: "different-test-signing-key-that-is-at-least-32-chars"));
 
-        var response = await _client.SendAsync(request);
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        using var response = await _client.SendAsync(request);
+        await AssertProblemResponseAsync(
+            response,
+            HttpStatusCode.Unauthorized,
+            "ACCOUNT_A_EVENT",
+            "ACCOUNT_B_SECRET");
     }
 
     [Fact]
@@ -108,8 +164,99 @@ public sealed class JwtAuthorizationTests
                 "AuditWriter",
                 "ACCOUNT100"));
 
-        var response = await _client.SendAsync(request);
-        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        using var response = await _client.SendAsync(request);
+        await AssertProblemResponseAsync(
+            response,
+            HttpStatusCode.Forbidden,
+            "ACCOUNT_A_EVENT",
+            "ACCOUNT_B_SECRET");
+    }
+
+    [Fact]
+    public async Task TokenWithoutPermissionClaims_ReturnsForbiddenWithoutData()
+    {
+        using var request = CreateRequest(
+            HttpMethod.Get,
+            "/api/audit-events",
+            JwtAuthorizationApiFactory.CreateToken(
+                "Auditor",
+                "ACCOUNT100",
+                permissions: []));
+
+        using var response = await _client.SendAsync(request);
+        await AssertProblemResponseAsync(
+            response,
+            HttpStatusCode.Forbidden,
+            "ACCOUNT_A_EVENT",
+            "ACCOUNT_B_SECRET");
+    }
+
+    [Fact]
+    public async Task TokenWithoutAccountClaim_CannotReadAccountEvents()
+    {
+        using var request = CreateRequest(
+            HttpMethod.Get,
+            "/api/audit-events",
+            JwtAuthorizationApiFactory.CreateToken(
+                "Auditor",
+                "ACCOUNT100",
+                includeAccountId: false));
+
+        using var response = await _client.SendAsync(request);
+        await AssertProblemResponseAsync(
+            response,
+            HttpStatusCode.Forbidden,
+            "ACCOUNT_A_EVENT",
+            "ACCOUNT_B_SECRET");
+    }
+
+    [Fact]
+    public async Task AdministratorNameWithoutManagePermissionCannotCrossAccounts()
+    {
+        using var request = CreateRequest(
+            HttpMethod.Get,
+            "/api/audit-events?accountId=ACCOUNT200",
+            JwtAuthorizationApiFactory.CreateToken(
+                "Administrator",
+                "ACCOUNT100",
+                permissions: [JwtPermissions.EventsRead]));
+
+        using var response = await _client.SendAsync(request);
+        await AssertProblemResponseAsync(
+            response,
+            HttpStatusCode.Forbidden,
+            "ACCOUNT_A_EVENT",
+            "ACCOUNT_B_SECRET");
+    }
+
+    [Theory]
+    [InlineData("POST", "/api/audit-retention/archive")]
+    [InlineData("POST", "/api/audit-redaction/apply")]
+    public async Task AdministratorNameWithoutPrivilegedPermissions_IsForbidden(
+        string method,
+        string path)
+    {
+        using var request = CreateRequest(
+            new HttpMethod(method),
+            path,
+            JwtAuthorizationApiFactory.CreateToken(
+                "Administrator",
+                "ACCOUNT100",
+                permissions: [JwtPermissions.EventsRead]));
+        request.Content = JsonContent.Create(new
+        {
+            auditEventId = 321,
+            fieldsToRedact = new[] { "password" },
+            reason = "authorization regression",
+            redactedBy = "caller"
+        });
+
+        using var response = await _client.SendAsync(request);
+        await AssertProblemResponseAsync(
+            response,
+            HttpStatusCode.Forbidden,
+            "ACCOUNT_B_SECRET",
+            "secret");
     }
 
     [Fact]
@@ -136,8 +283,12 @@ public sealed class JwtAuthorizationTests
                 "ComplianceReader",
                 "ACCOUNT100"));
 
-        var response = await _client.SendAsync(request);
-        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        using var response = await _client.SendAsync(request);
+        await AssertProblemResponseAsync(
+            response,
+            HttpStatusCode.Forbidden,
+            "ACCOUNT_A_EVENT",
+            "ACCOUNT_B_SECRET");
     }
 
     [Fact]
@@ -150,8 +301,12 @@ public sealed class JwtAuthorizationTests
                 "Auditor",
                 "ACCOUNT100"));
 
-        var response = await _client.SendAsync(request);
-        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        using var response = await _client.SendAsync(request);
+        await AssertProblemResponseAsync(
+            response,
+            HttpStatusCode.Forbidden,
+            "ACCOUNT_A_EVENT",
+            "ACCOUNT_B_SECRET");
     }
 
     [Theory]
@@ -169,8 +324,12 @@ public sealed class JwtAuthorizationTests
                 "AuditWriter",
                 "ACCOUNT100"));
 
-        var response = await _client.SendAsync(request);
-        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        using var response = await _client.SendAsync(request);
+        await AssertProblemResponseAsync(
+            response,
+            HttpStatusCode.Forbidden,
+            "ACCOUNT_A_EVENT",
+            "ACCOUNT_B_SECRET");
     }
 
     [Theory]
@@ -197,8 +356,12 @@ public sealed class JwtAuthorizationTests
                 "application/json");
         }
 
-        var response = await _client.SendAsync(request);
-        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        using var response = await _client.SendAsync(request);
+        await AssertProblemResponseAsync(
+            response,
+            HttpStatusCode.Forbidden,
+            "ACCOUNT_A_EVENT",
+            "ACCOUNT_B_SECRET");
     }
 
     [Fact]
@@ -267,11 +430,49 @@ public sealed class JwtAuthorizationTests
     {
         using var factory = new JwtAuthorizationApiFactory();
         using var client = factory.CreateClient();
-        var response = await client.PostAsJsonAsync(
+        using var response = await client.PostAsJsonAsync(
             "/auth/token",
             new { username = "Administrator", password = "incorrect" });
 
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        var content = await response.Content.ReadAsStringAsync();
+        await AssertProblemResponseAsync(response, HttpStatusCode.Unauthorized);
+        Assert.DoesNotContain("accessToken", content, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Theory]
+    [InlineData("{\"username\":\"AuditWriter\"}")]
+    [InlineData("{\"password\":\"test-password-AuditWriter\"}")]
+    [InlineData("{}")]
+    public async Task MissingTokenCredentials_ReturnBadRequestWithoutToken(
+        string body)
+    {
+        using var factory = new JwtAuthorizationApiFactory();
+        using var client = factory.CreateClient();
+        using var response = await client.PostAsync(
+            "/auth/token",
+            new StringContent(body, Encoding.UTF8, "application/json"));
+
+        var content = await response.Content.ReadAsStringAsync();
+        await AssertProblemResponseAsync(response, HttpStatusCode.BadRequest);
+        Assert.DoesNotContain("accessToken", content, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task AuditWriterCredentialsCannotGenerateAdministratorToken()
+    {
+        using var factory = new JwtAuthorizationApiFactory();
+        using var client = factory.CreateClient();
+        using var response = await client.PostAsJsonAsync(
+            "/auth/token",
+            new
+            {
+                username = "Administrator",
+                password = JwtAuthorizationApiFactory.TestPassword("AuditWriter")
+            });
+
+        var content = await response.Content.ReadAsStringAsync();
+        await AssertProblemResponseAsync(response, HttpStatusCode.Unauthorized);
+        Assert.DoesNotContain("accessToken", content, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -279,11 +480,11 @@ public sealed class JwtAuthorizationTests
     {
         using var factory = new JwtAuthorizationApiFactory();
         using var client = factory.CreateClient();
-        var response = await client.PostAsJsonAsync(
+        using var response = await client.PostAsJsonAsync(
             "/auth/token",
             new { username = "AuditWriter", password = "" });
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        await AssertProblemResponseAsync(response, HttpStatusCode.BadRequest);
     }
 
     [Fact]
@@ -291,11 +492,11 @@ public sealed class JwtAuthorizationTests
     {
         using var factory = new JwtAuthorizationApiFactory();
         using var client = factory.CreateClient();
-        var response = await client.PostAsJsonAsync(
+        using var response = await client.PostAsJsonAsync(
             "/auth/token",
             new { username = "UnknownUser", password = "anything" });
 
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        await AssertProblemResponseAsync(response, HttpStatusCode.Unauthorized);
     }
 
     [Fact]
@@ -327,6 +528,17 @@ public sealed class JwtAuthorizationTests
             token.Claims,
             claim => claim.Type == "permissions" &&
                 claim.Value == JwtPermissions.AccountsManage);
+
+        using var privilegedRequest = CreateRequest(
+            HttpMethod.Get,
+            "/api/audit-events?accountId=ACCOUNT200",
+            tokenResponse.AccessToken);
+        using var privilegedResponse = await client.SendAsync(privilegedRequest);
+        await AssertProblemResponseAsync(
+            privilegedResponse,
+            HttpStatusCode.Forbidden,
+            "ACCOUNT_A_EVENT",
+            "ACCOUNT_B_SECRET");
     }
 
     [Fact]
@@ -334,7 +546,7 @@ public sealed class JwtAuthorizationTests
     {
         using var factory = new JwtAuthorizationApiFactory();
         using var client = factory.CreateClient();
-        var response = await client.PostAsJsonAsync(
+        using var response = await client.PostAsJsonAsync(
             "/auth/token",
             new
             {
@@ -368,6 +580,9 @@ public sealed class JwtAuthorizationTests
             });
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        var content = await response.Content.ReadAsStringAsync();
+        Assert.False(string.IsNullOrWhiteSpace(content));
+        Assert.DoesNotContain("accessToken", content, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -380,9 +595,13 @@ public sealed class JwtAuthorizationTests
                 "Auditor",
                 "ACCOUNT100"));
 
-        var response = await _client.SendAsync(request);
+        using var response = await _client.SendAsync(request);
 
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        await AssertProblemResponseAsync(
+            response,
+            HttpStatusCode.NotFound,
+            "ACCOUNT_B_SECRET",
+            "DOC-B");
     }
 
     [Fact]
@@ -413,9 +632,12 @@ public sealed class JwtAuthorizationTests
                 "Auditor",
                 "ACCOUNT100"));
 
-        var response = await _client.SendAsync(request);
-
-        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        using var response = await _client.SendAsync(request);
+        await AssertProblemResponseAsync(
+            response,
+            HttpStatusCode.Forbidden,
+            "ACCOUNT_A_EVENT",
+            "ACCOUNT_B_SECRET");
     }
 
     [Fact]
@@ -490,9 +712,13 @@ public sealed class JwtAuthorizationTests
                 "SecurityOperator",
                 "ACCOUNT100"));
 
-        var response = await _client.SendAsync(request);
+        using var response = await _client.SendAsync(request);
 
-        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        await AssertProblemResponseAsync(
+            response,
+            HttpStatusCode.Forbidden,
+            "ACCOUNT_A_EVENT",
+            "ACCOUNT_B_SECRET");
     }
 
     [Fact]
@@ -536,9 +762,13 @@ public sealed class JwtAuthorizationTests
             payload = new { outcome = "success" }
         });
 
-        var otherResponse = await _client.SendAsync(otherRequest);
+        using var otherResponse = await _client.SendAsync(otherRequest);
 
-        Assert.Equal(HttpStatusCode.Forbidden, otherResponse.StatusCode);
+        await AssertProblemResponseAsync(
+            otherResponse,
+            HttpStatusCode.Forbidden,
+            "ACCOUNT_A_EVENT",
+            "ACCOUNT_B_SECRET");
         Assert.Equal("ACCOUNT100", _factory.LastInsertedAccountId);
     }
 
@@ -561,9 +791,13 @@ public sealed class JwtAuthorizationTests
             accountId = "ACCOUNT100"
         });
 
-        var otherResponse = await _client.SendAsync(otherRequest);
+        using var otherResponse = await _client.SendAsync(otherRequest);
 
-        Assert.Equal(HttpStatusCode.NotFound, otherResponse.StatusCode);
+        await AssertProblemResponseAsync(
+            otherResponse,
+            HttpStatusCode.NotFound,
+            "secret",
+            "ACCOUNT_B_SECRET");
         Assert.Null(_factory.LastRedactedEventId);
 
         using var ownRequest = CreateRequest(
@@ -607,9 +841,13 @@ public sealed class JwtAuthorizationTests
             "/api/audit-retention/archive?accountId=ACCOUNT200",
             token);
 
-        var otherResponse = await _client.SendAsync(otherRequest);
+        using var otherResponse = await _client.SendAsync(otherRequest);
 
-        Assert.Equal(HttpStatusCode.Forbidden, otherResponse.StatusCode);
+        await AssertProblemResponseAsync(
+            otherResponse,
+            HttpStatusCode.Forbidden,
+            "ACCOUNT_A_EVENT",
+            "ACCOUNT_B_SECRET");
         Assert.Equal("ACCOUNT100", _factory.LastRetentionAccountId);
     }
 
@@ -636,9 +874,13 @@ public sealed class JwtAuthorizationTests
                 "Auditor",
                 "*"));
 
-        var wildcardResponse = await _client.SendAsync(wildcardRequest);
+        using var wildcardResponse = await _client.SendAsync(wildcardRequest);
 
-        Assert.Equal(HttpStatusCode.NotFound, wildcardResponse.StatusCode);
+        await AssertProblemResponseAsync(
+            wildcardResponse,
+            HttpStatusCode.NotFound,
+            "ACCOUNT_B_SECRET",
+            "DOC-B");
     }
 
     [Fact]
@@ -677,6 +919,34 @@ public sealed class JwtAuthorizationTests
         request.Headers.Authorization =
             new AuthenticationHeaderValue("Bearer", token);
         return request;
+    }
+
+    private static async Task AssertProblemResponseAsync(
+        HttpResponseMessage response,
+        HttpStatusCode expectedStatus,
+        params string[] forbiddenContent)
+    {
+        Assert.Equal(expectedStatus, response.StatusCode);
+        Assert.Equal(
+            "application/problem+json",
+            response.Content.Headers.ContentType?.MediaType);
+
+        var content = await response.Content.ReadAsStringAsync();
+        using var document = JsonDocument.Parse(content);
+        Assert.Equal((int)expectedStatus,
+            document.RootElement.GetProperty("status").GetInt32());
+        Assert.False(string.IsNullOrWhiteSpace(
+            document.RootElement.GetProperty("title").GetString()));
+        Assert.False(string.IsNullOrWhiteSpace(
+            document.RootElement.GetProperty("detail").GetString()));
+
+        foreach (var protectedValue in forbiddenContent)
+        {
+            Assert.DoesNotContain(
+                protectedValue,
+                content,
+                StringComparison.OrdinalIgnoreCase);
+        }
     }
 
     public static IEnumerable<object[]> ConfiguredDemoUsers =>
@@ -754,18 +1024,23 @@ public sealed class JwtAuthorizationApiFactory
         DateTime? expires = null,
         string? issuer = null,
         string? audience = null,
-        string? signingKey = null)
+        string? signingKey = null,
+        IEnumerable<string>? permissions = null,
+        bool includeAccountId = true)
     {
-        var permissions = JwtPermissions.DemoUsers[username];
         var claims = new List<Claim>
         {
             new("sub", $"demo-{username.ToLowerInvariant()}"),
             new("tid", "AUDITLOG-DEMO"),
-            new("accountId", accountId),
             new("preferred_username", username),
             new("jti", Guid.NewGuid().ToString())
         };
-        claims.AddRange(permissions.Select(
+        if (includeAccountId)
+        {
+            claims.Add(new Claim("accountId", accountId));
+        }
+
+        claims.AddRange((permissions ?? JwtPermissions.DemoUsers[username]).Select(
             permission => new Claim("permissions", permission)));
 
         var key = new SymmetricSecurityKey(
