@@ -1,0 +1,268 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="484a2397-e28e-4a2f-8717-b7622b8349f3" name="UmaSri@LAPTOP-HJ07CE5O 2026-12-01 19:14:14" runUser="LAPTOP-HJ07CE5O\UmaSri" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-01T19:14:14.5981304+05:30" queuing="2026-12-01T19:14:14.5981317+05:30" start="2026-12-01T19:14:13.5403085+05:30" finish="2026-12-01T19:14:14.6327563+05:30" />
+  <TestSettings name="default" id="16cc528b-5524-4cf3-9e2b-7a0a98093533">
+    <Deployment runDeploymentRoot="UmaSri_LAPTOP-HJ07CE5O_2026-12-01_19_14_14" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="2f3bfdc3-37d9-494a-876f-7c5ed707dc8e" testId="acc61ca8-f7da-bd91-de1d-fa8ead9a0a79" testName="AuditLog.Tests.SqlServerApiIntegrationTests.EveryApiEndpoint_RejectsMissingAndInvalidTokens" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T19:14:14.5050186+05:30" endTime="2026-12-01T19:14:14.5050352+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="NotExecuted" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2f3bfdc3-37d9-494a-876f-7c5ed707dc8e">
+      <Output>
+        <ErrorInfo>
+          <Message>Set AUDITLOG_RUN_SQLSERVER_INTEGRATION_TESTS=true and provide AUDITLOG_SQLSERVER_ADMIN_CONNECTION_STRING for an isolated SQL Server test instance.</Message>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="b8ed9e0d-8aa4-4d68-b977-24e3a5ba127e" testId="7c6096dd-1b77-fb25-6f5a-65414a199539" testName="AuditLog.Tests.SqlServerApiIntegrationTests.RetentionEndpoint_ArchivesOnlyTheClaimedAccountForNonAdmin" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T19:14:14.4997789+05:30" endTime="2026-12-01T19:14:14.4998347+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="NotExecuted" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b8ed9e0d-8aa4-4d68-b977-24e3a5ba127e">
+      <Output>
+        <ErrorInfo>
+          <Message>Set AUDITLOG_RUN_SQLSERVER_INTEGRATION_TESTS=true and provide AUDITLOG_SQLSERVER_ADMIN_CONNECTION_STRING for an isolated SQL Server test instance.</Message>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="e5109e47-a436-4998-a331-b3c9323d96dd" testId="afda6d5f-0fce-aa1a-773e-c80bdb86b6da" testName="AuditLog.Tests.SqlServerApiIntegrationTests.BothIntegrityRoutes_VerifySqlServerChain" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T19:14:14.5024719+05:30" endTime="2026-12-01T19:14:14.5025637+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="NotExecuted" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e5109e47-a436-4998-a331-b3c9323d96dd">
+      <Output>
+        <ErrorInfo>
+          <Message>Set AUDITLOG_RUN_SQLSERVER_INTEGRATION_TESTS=true and provide AUDITLOG_SQLSERVER_ADMIN_CONNECTION_STRING for an isolated SQL Server test instance.</Message>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="b94e91af-e38c-40c7-9161-d5bc4288ab9a" testId="59712265-983b-be1d-eb70-0a653f551e39" testName="AuditLog.Tests.SqlServerApiIntegrationTests.ComplianceReport_FiltersAccountDateRangeAndPagination" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T19:14:14.5034113+05:30" endTime="2026-12-01T19:14:14.5034892+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="NotExecuted" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b94e91af-e38c-40c7-9161-d5bc4288ab9a">
+      <Output>
+        <ErrorInfo>
+          <Message>Set AUDITLOG_RUN_SQLSERVER_INTEGRATION_TESTS=true and provide AUDITLOG_SQLSERVER_ADMIN_CONNECTION_STRING for an isolated SQL Server test instance.</Message>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="7f2074f3-5137-421a-b3fc-a5f2b9df04bd" testId="c35ae99d-5953-207c-4a8e-9d05023e3a34" testName="AuditLog.Tests.SqlServerApiIntegrationTests.CreateReadAndFilterEvents_PersistThroughSqlServer" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T19:14:14.5521766+05:30" endTime="2026-12-01T19:14:14.5522091+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="NotExecuted" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7f2074f3-5137-421a-b3fc-a5f2b9df04bd">
+      <Output>
+        <ErrorInfo>
+          <Message>Set AUDITLOG_RUN_SQLSERVER_INTEGRATION_TESTS=true and provide AUDITLOG_SQLSERVER_ADMIN_CONNECTION_STRING for an isolated SQL Server test instance.</Message>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="bc949aa9-7666-48b2-bd37-7dc48fd8b7fd" testId="69107da8-dff4-92f9-b120-e6d03938f471" testName="AuditLog.Tests.SqlServerApiIntegrationTests.HealthEndpoint_ReportsSqlServerHealthy" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T19:14:14.5053031+05:30" endTime="2026-12-01T19:14:14.5053191+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="NotExecuted" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="bc949aa9-7666-48b2-bd37-7dc48fd8b7fd">
+      <Output>
+        <ErrorInfo>
+          <Message>Set AUDITLOG_RUN_SQLSERVER_INTEGRATION_TESTS=true and provide AUDITLOG_SQLSERVER_ADMIN_CONNECTION_STRING for an isolated SQL Server test instance.</Message>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="3525de59-a901-4ede-bb44-1a629faf4ce3" testId="a290326a-76b1-24e2-78d4-de83e7762773" testName="AuditLog.Tests.SqlServerApiIntegrationTests.RetentionEndpoint_ArchivesOnlyExpiredEventsAndIsIdempotent" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T19:14:14.5046688+05:30" endTime="2026-12-01T19:14:14.5047021+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="NotExecuted" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3525de59-a901-4ede-bb44-1a629faf4ce3">
+      <Output>
+        <ErrorInfo>
+          <Message>Set AUDITLOG_RUN_SQLSERVER_INTEGRATION_TESTS=true and provide AUDITLOG_SQLSERVER_ADMIN_CONNECTION_STRING for an isolated SQL Server test instance.</Message>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="879bb3a7-f818-4ab1-97dc-ffedd81104f1" testId="81cd7b55-e57a-35ea-9cb6-f4035bd7b880" testName="AuditLog.Tests.SqlServerApiIntegrationTests.CreateEventWithIdempotencyKey_ReplaysOriginalAuditEvent" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T19:14:14.4827335+05:30" endTime="2026-12-01T19:14:14.4855547+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="NotExecuted" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="879bb3a7-f818-4ab1-97dc-ffedd81104f1">
+      <Output>
+        <ErrorInfo>
+          <Message>Set AUDITLOG_RUN_SQLSERVER_INTEGRATION_TESTS=true and provide AUDITLOG_SQLSERVER_ADMIN_CONNECTION_STRING for an isolated SQL Server test instance.</Message>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="ccb646a7-c6ad-4218-a0a1-d005154ec91a" testId="30b99b07-ff89-c8bb-daf6-1691b03f07ca" testName="AuditLog.Tests.SqlServerApiIntegrationTests.ExportEndpoints_ReturnFilteredDataAndVerifiableChainProof" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T19:14:14.5039658+05:30" endTime="2026-12-01T19:14:14.5039911+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="NotExecuted" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ccb646a7-c6ad-4218-a0a1-d005154ec91a">
+      <Output>
+        <ErrorInfo>
+          <Message>Set AUDITLOG_RUN_SQLSERVER_INTEGRATION_TESTS=true and provide AUDITLOG_SQLSERVER_ADMIN_CONNECTION_STRING for an isolated SQL Server test instance.</Message>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="a83b8576-632b-4482-a080-1c58a7bbe7cd" testId="87422b49-9577-d225-7eb8-e8163ae1a630" testName="AuditLog.Tests.SqlServerApiIntegrationTests.IntegrityEndpoint_DetectsTamperingWithRedactedSqlPayload" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T19:14:14.5525217+05:30" endTime="2026-12-01T19:14:14.5525389+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="NotExecuted" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a83b8576-632b-4482-a080-1c58a7bbe7cd">
+      <Output>
+        <ErrorInfo>
+          <Message>Set AUDITLOG_RUN_SQLSERVER_INTEGRATION_TESTS=true and provide AUDITLOG_SQLSERVER_ADMIN_CONNECTION_STRING for an isolated SQL Server test instance.</Message>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="a2d87fb0-d04b-45ab-be85-3656eb2b9e0b" testId="f8144e84-55da-f9e2-9c3a-31859991c8ec" testName="AuditLog.Tests.SqlServerApiIntegrationTests.OwnershipMigration_IsIdempotentAndBackfillsOnlyDefinitiveOwnership" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T19:14:14.5529509+05:30" endTime="2026-12-01T19:14:14.5529653+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="NotExecuted" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a2d87fb0-d04b-45ab-be85-3656eb2b9e0b">
+      <Output>
+        <ErrorInfo>
+          <Message>Set AUDITLOG_RUN_SQLSERVER_INTEGRATION_TESTS=true and provide AUDITLOG_SQLSERVER_ADMIN_CONNECTION_STRING for an isolated SQL Server test instance.</Message>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="06cbb71b-3e80-48d8-9747-0055d4b73e52" testId="450a00ef-4b4a-8f46-4c0b-3943f7bbf8a9" testName="AuditLog.Tests.SqlServerApiIntegrationTests.IntegrityEndpoint_DetectsSqlServerPayloadTampering" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T19:14:14.5020183+05:30" endTime="2026-12-01T19:14:14.5020384+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="NotExecuted" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="06cbb71b-3e80-48d8-9747-0055d4b73e52">
+      <Output>
+        <ErrorInfo>
+          <Message>Set AUDITLOG_RUN_SQLSERVER_INTEGRATION_TESTS=true and provide AUDITLOG_SQLSERVER_ADMIN_CONNECTION_STRING for an isolated SQL Server test instance.</Message>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="08eddf52-36fc-4535-a2b3-42081c67750e" testId="1794608c-20bd-17b0-019d-063638422daa" testName="AuditLog.Tests.SqlServerApiIntegrationTests.RedactionEndpoint_OverwritesStoredPayloadAndRetainsChainValidity" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T19:14:14.5515160+05:30" endTime="2026-12-01T19:14:14.5515752+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="NotExecuted" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="08eddf52-36fc-4535-a2b3-42081c67750e">
+      <Output>
+        <ErrorInfo>
+          <Message>Set AUDITLOG_RUN_SQLSERVER_INTEGRATION_TESTS=true and provide AUDITLOG_SQLSERVER_ADMIN_CONNECTION_STRING for an isolated SQL Server test instance.</Message>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="6844b438-2ec5-4ce1-aa44-1b0a33c19a3e" testId="d0d0d416-beb9-db06-cd2e-f4d1cad80102" testName="AuditLog.Tests.SqlServerApiIntegrationTests.AccountAuthorization_ScopesReadsExportsAndRedactionInSqlServer" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T19:14:14.5527405+05:30" endTime="2026-12-01T19:14:14.5527612+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="NotExecuted" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6844b438-2ec5-4ce1-aa44-1b0a33c19a3e">
+      <Output>
+        <ErrorInfo>
+          <Message>Set AUDITLOG_RUN_SQLSERVER_INTEGRATION_TESTS=true and provide AUDITLOG_SQLSERVER_ADMIN_CONNECTION_STRING for an isolated SQL Server test instance.</Message>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.HealthEndpoint_ReportsSqlServerHealthy" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="69107da8-dff4-92f9-b120-e6d03938f471">
+      <Execution id="bc949aa9-7666-48b2-bd37-7dc48fd8b7fd" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="HealthEndpoint_ReportsSqlServerHealthy" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.EveryApiEndpoint_RejectsMissingAndInvalidTokens" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="acc61ca8-f7da-bd91-de1d-fa8ead9a0a79">
+      <Execution id="2f3bfdc3-37d9-494a-876f-7c5ed707dc8e" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="EveryApiEndpoint_RejectsMissingAndInvalidTokens" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.RetentionEndpoint_ArchivesOnlyTheClaimedAccountForNonAdmin" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="7c6096dd-1b77-fb25-6f5a-65414a199539">
+      <Execution id="b8ed9e0d-8aa4-4d68-b977-24e3a5ba127e" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="RetentionEndpoint_ArchivesOnlyTheClaimedAccountForNonAdmin" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.RedactionEndpoint_OverwritesStoredPayloadAndRetainsChainValidity" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="1794608c-20bd-17b0-019d-063638422daa">
+      <Execution id="08eddf52-36fc-4535-a2b3-42081c67750e" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="RedactionEndpoint_OverwritesStoredPayloadAndRetainsChainValidity" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.IntegrityEndpoint_DetectsSqlServerPayloadTampering" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="450a00ef-4b4a-8f46-4c0b-3943f7bbf8a9">
+      <Execution id="06cbb71b-3e80-48d8-9747-0055d4b73e52" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="IntegrityEndpoint_DetectsSqlServerPayloadTampering" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.BothIntegrityRoutes_VerifySqlServerChain" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="afda6d5f-0fce-aa1a-773e-c80bdb86b6da">
+      <Execution id="e5109e47-a436-4998-a331-b3c9323d96dd" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="BothIntegrityRoutes_VerifySqlServerChain" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.CreateEventWithIdempotencyKey_ReplaysOriginalAuditEvent" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="81cd7b55-e57a-35ea-9cb6-f4035bd7b880">
+      <Execution id="879bb3a7-f818-4ab1-97dc-ffedd81104f1" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="CreateEventWithIdempotencyKey_ReplaysOriginalAuditEvent" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.ComplianceReport_FiltersAccountDateRangeAndPagination" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="59712265-983b-be1d-eb70-0a653f551e39">
+      <Execution id="b94e91af-e38c-40c7-9161-d5bc4288ab9a" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="ComplianceReport_FiltersAccountDateRangeAndPagination" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.IntegrityEndpoint_DetectsTamperingWithRedactedSqlPayload" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="87422b49-9577-d225-7eb8-e8163ae1a630">
+      <Execution id="a83b8576-632b-4482-a080-1c58a7bbe7cd" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="IntegrityEndpoint_DetectsTamperingWithRedactedSqlPayload" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.CreateReadAndFilterEvents_PersistThroughSqlServer" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="c35ae99d-5953-207c-4a8e-9d05023e3a34">
+      <Execution id="7f2074f3-5137-421a-b3fc-a5f2b9df04bd" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="CreateReadAndFilterEvents_PersistThroughSqlServer" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.AccountAuthorization_ScopesReadsExportsAndRedactionInSqlServer" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="d0d0d416-beb9-db06-cd2e-f4d1cad80102">
+      <Execution id="6844b438-2ec5-4ce1-aa44-1b0a33c19a3e" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="AccountAuthorization_ScopesReadsExportsAndRedactionInSqlServer" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.ExportEndpoints_ReturnFilteredDataAndVerifiableChainProof" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="30b99b07-ff89-c8bb-daf6-1691b03f07ca">
+      <Execution id="ccb646a7-c6ad-4218-a0a1-d005154ec91a" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="ExportEndpoints_ReturnFilteredDataAndVerifiableChainProof" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.RetentionEndpoint_ArchivesOnlyExpiredEventsAndIsIdempotent" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="a290326a-76b1-24e2-78d4-de83e7762773">
+      <Execution id="3525de59-a901-4ede-bb44-1a629faf4ce3" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="RetentionEndpoint_ArchivesOnlyExpiredEventsAndIsIdempotent" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.OwnershipMigration_IsIdempotentAndBackfillsOnlyDefinitiveOwnership" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="f8144e84-55da-f9e2-9c3a-31859991c8ec">
+      <Execution id="a2d87fb0-d04b-45ab-be85-3656eb2b9e0b" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="OwnershipMigration_IsIdempotentAndBackfillsOnlyDefinitiveOwnership" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="acc61ca8-f7da-bd91-de1d-fa8ead9a0a79" executionId="2f3bfdc3-37d9-494a-876f-7c5ed707dc8e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7c6096dd-1b77-fb25-6f5a-65414a199539" executionId="b8ed9e0d-8aa4-4d68-b977-24e3a5ba127e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="afda6d5f-0fce-aa1a-773e-c80bdb86b6da" executionId="e5109e47-a436-4998-a331-b3c9323d96dd" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="59712265-983b-be1d-eb70-0a653f551e39" executionId="b94e91af-e38c-40c7-9161-d5bc4288ab9a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c35ae99d-5953-207c-4a8e-9d05023e3a34" executionId="7f2074f3-5137-421a-b3fc-a5f2b9df04bd" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="69107da8-dff4-92f9-b120-e6d03938f471" executionId="bc949aa9-7666-48b2-bd37-7dc48fd8b7fd" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a290326a-76b1-24e2-78d4-de83e7762773" executionId="3525de59-a901-4ede-bb44-1a629faf4ce3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="81cd7b55-e57a-35ea-9cb6-f4035bd7b880" executionId="879bb3a7-f818-4ab1-97dc-ffedd81104f1" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="30b99b07-ff89-c8bb-daf6-1691b03f07ca" executionId="ccb646a7-c6ad-4218-a0a1-d005154ec91a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="87422b49-9577-d225-7eb8-e8163ae1a630" executionId="a83b8576-632b-4482-a080-1c58a7bbe7cd" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f8144e84-55da-f9e2-9c3a-31859991c8ec" executionId="a2d87fb0-d04b-45ab-be85-3656eb2b9e0b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="450a00ef-4b4a-8f46-4c0b-3943f7bbf8a9" executionId="06cbb71b-3e80-48d8-9747-0055d4b73e52" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1794608c-20bd-17b0-019d-063638422daa" executionId="08eddf52-36fc-4535-a2b3-42081c67750e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d0d0d416-beb9-db06-cd2e-f4d1cad80102" executionId="6844b438-2ec5-4ce1-aa44-1b0a33c19a3e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="14" executed="0" passed="0" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)&#xD;
+[xUnit.net 00:00:00.13]   Discovering: AuditLog.Tests&#xD;
+[xUnit.net 00:00:00.25]   Discovered:  AuditLog.Tests&#xD;
+[xUnit.net 00:00:00.28]   Starting:    AuditLog.Tests&#xD;
+[xUnit.net 00:00:00.32]       Set AUDITLOG_RUN_SQLSERVER_INTEGRATION_TESTS=true and provide AUDITLOG_SQLSERVER_ADMIN_CONNECTION_STRING for an isolated SQL Server test instance.&#xD;
+[xUnit.net 00:00:00.34]       Set AUDITLOG_RUN_SQLSERVER_INTEGRATION_TESTS=true and provide AUDITLOG_SQLSERVER_ADMIN_CONNECTION_STRING for an isolated SQL Server test instance.&#xD;
+[xUnit.net 00:00:00.34]       Set AUDITLOG_RUN_SQLSERVER_INTEGRATION_TESTS=true and provide AUDITLOG_SQLSERVER_ADMIN_CONNECTION_STRING for an isolated SQL Server test instance.&#xD;
+[xUnit.net 00:00:00.34]       Set AUDITLOG_RUN_SQLSERVER_INTEGRATION_TESTS=true and provide AUDITLOG_SQLSERVER_ADMIN_CONNECTION_STRING for an isolated SQL Server test instance.&#xD;
+[xUnit.net 00:00:00.34]       Set AUDITLOG_RUN_SQLSERVER_INTEGRATION_TESTS=true and provide AUDITLOG_SQLSERVER_ADMIN_CONNECTION_STRING for an isolated SQL Server test instance.&#xD;
+[xUnit.net 00:00:00.34]       Set AUDITLOG_RUN_SQLSERVER_INTEGRATION_TESTS=true and provide AUDITLOG_SQLSERVER_ADMIN_CONNECTION_STRING for an isolated SQL Server test instance.&#xD;
+[xUnit.net 00:00:00.34]       Set AUDITLOG_RUN_SQLSERVER_INTEGRATION_TESTS=true and provide AUDITLOG_SQLSERVER_ADMIN_CONNECTION_STRING for an isolated SQL Server test instance.&#xD;
+[xUnit.net 00:00:00.34]       Set AUDITLOG_RUN_SQLSERVER_INTEGRATION_TESTS=true and provide AUDITLOG_SQLSERVER_ADMIN_CONNECTION_STRING for an isolated SQL Server test instance.&#xD;
+[xUnit.net 00:00:00.34]       Set AUDITLOG_RUN_SQLSERVER_INTEGRATION_TESTS=true and provide AUDITLOG_SQLSERVER_ADMIN_CONNECTION_STRING for an isolated SQL Server test instance.&#xD;
+Test 'AuditLog.Tests.SqlServerApiIntegrationTests.CreateEventWithIdempotencyKey_ReplaysOriginalAuditEvent' was skipped in the test run.&#xD;
+Test 'AuditLog.Tests.SqlServerApiIntegrationTests.RetentionEndpoint_ArchivesOnlyTheClaimedAccountForNonAdmin' was skipped in the test run.&#xD;
+Test 'AuditLog.Tests.SqlServerApiIntegrationTests.IntegrityEndpoint_DetectsSqlServerPayloadTampering' was skipped in the test run.&#xD;
+Test 'AuditLog.Tests.SqlServerApiIntegrationTests.BothIntegrityRoutes_VerifySqlServerChain' was skipped in the test run.&#xD;
+Test 'AuditLog.Tests.SqlServerApiIntegrationTests.ComplianceReport_FiltersAccountDateRangeAndPagination' was skipped in the test run.&#xD;
+Test 'AuditLog.Tests.SqlServerApiIntegrationTests.ExportEndpoints_ReturnFilteredDataAndVerifiableChainProof' was skipped in the test run.&#xD;
+Test 'AuditLog.Tests.SqlServerApiIntegrationTests.RetentionEndpoint_ArchivesOnlyExpiredEventsAndIsIdempotent' was skipped in the test run.&#xD;
+Test 'AuditLog.Tests.SqlServerApiIntegrationTests.EveryApiEndpoint_RejectsMissingAndInvalidTokens' was skipped in the test run.&#xD;
+Test 'AuditLog.Tests.SqlServerApiIntegrationTests.HealthEndpoint_ReportsSqlServerHealthy' was skipped in the test run.&#xD;
+[xUnit.net 00:00:00.39]       Set AUDITLOG_RUN_SQLSERVER_INTEGRATION_TESTS=true and provide AUDITLOG_SQLSERVER_ADMIN_CONNECTION_STRING for an isolated SQL Server test instance.&#xD;
+[xUnit.net 00:00:00.39]       Set AUDITLOG_RUN_SQLSERVER_INTEGRATION_TESTS=true and provide AUDITLOG_SQLSERVER_ADMIN_CONNECTION_STRING for an isolated SQL Server test instance.&#xD;
+[xUnit.net 00:00:00.39]       Set AUDITLOG_RUN_SQLSERVER_INTEGRATION_TESTS=true and provide AUDITLOG_SQLSERVER_ADMIN_CONNECTION_STRING for an isolated SQL Server test instance.&#xD;
+[xUnit.net 00:00:00.39]       Set AUDITLOG_RUN_SQLSERVER_INTEGRATION_TESTS=true and provide AUDITLOG_SQLSERVER_ADMIN_CONNECTION_STRING for an isolated SQL Server test instance.&#xD;
+[xUnit.net 00:00:00.39]       Set AUDITLOG_RUN_SQLSERVER_INTEGRATION_TESTS=true and provide AUDITLOG_SQLSERVER_ADMIN_CONNECTION_STRING for an isolated SQL Server test instance.&#xD;
+[xUnit.net 00:00:00.39]   Finished:    AuditLog.Tests&#xD;
+Test 'AuditLog.Tests.SqlServerApiIntegrationTests.RedactionEndpoint_OverwritesStoredPayloadAndRetainsChainValidity' was skipped in the test run.&#xD;
+Test 'AuditLog.Tests.SqlServerApiIntegrationTests.CreateReadAndFilterEvents_PersistThroughSqlServer' was skipped in the test run.&#xD;
+Test 'AuditLog.Tests.SqlServerApiIntegrationTests.IntegrityEndpoint_DetectsTamperingWithRedactedSqlPayload' was skipped in the test run.&#xD;
+Test 'AuditLog.Tests.SqlServerApiIntegrationTests.AccountAuthorization_ScopesReadsExportsAndRedactionInSqlServer' was skipped in the test run.&#xD;
+Test 'AuditLog.Tests.SqlServerApiIntegrationTests.OwnershipMigration_IsIdempotentAndBackfillsOnlyDefinitiveOwnership' was skipped in the test run.&#xD;
+</StdOut>
+    </Output>
+    <RunInfos>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Warning" timestamp="2026-12-01T19:14:14.4901907+05:30">
+        <Text>[xUnit.net 00:00:00.32]     AuditLog.Tests.SqlServerApiIntegrationTests.CreateEventWithIdempotencyKey_ReplaysOriginalAuditEvent [SKIP]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Warning" timestamp="2026-12-01T19:14:14.5002872+05:30">
+        <Text>[xUnit.net 00:00:00.34]     AuditLog.Tests.SqlServerApiIntegrationTests.RetentionEndpoint_ArchivesOnlyTheClaimedAccountForNonAdmin [SKIP]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Warning" timestamp="2026-12-01T19:14:14.5023847+05:30">
+        <Text>[xUnit.net 00:00:00.34]     AuditLog.Tests.SqlServerApiIntegrationTests.IntegrityEndpoint_DetectsSqlServerPayloadTampering [SKIP]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Warning" timestamp="2026-12-01T19:14:14.5028361+05:30">
+        <Text>[xUnit.net 00:00:00.34]     AuditLog.Tests.SqlServerApiIntegrationTests.BothIntegrityRoutes_VerifySqlServerChain [SKIP]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Warning" timestamp="2026-12-01T19:14:14.5038181+05:30">
+        <Text>[xUnit.net 00:00:00.34]     AuditLog.Tests.SqlServerApiIntegrationTests.ComplianceReport_FiltersAccountDateRangeAndPagination [SKIP]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Warning" timestamp="2026-12-01T19:14:14.5044515+05:30">
+        <Text>[xUnit.net 00:00:00.34]     AuditLog.Tests.SqlServerApiIntegrationTests.ExportEndpoints_ReturnFilteredDataAndVerifiableChainProof [SKIP]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Warning" timestamp="2026-12-01T19:14:14.5050734+05:30">
+        <Text>[xUnit.net 00:00:00.34]     AuditLog.Tests.SqlServerApiIntegrationTests.RetentionEndpoint_ArchivesOnlyExpiredEventsAndIsIdempotent [SKIP]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Warning" timestamp="2026-12-01T19:14:14.5054138+05:30">
+        <Text>[xUnit.net 00:00:00.34]     AuditLog.Tests.SqlServerApiIntegrationTests.EveryApiEndpoint_RejectsMissingAndInvalidTokens [SKIP]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Warning" timestamp="2026-12-01T19:14:14.5062270+05:30">
+        <Text>[xUnit.net 00:00:00.34]     AuditLog.Tests.SqlServerApiIntegrationTests.HealthEndpoint_ReportsSqlServerHealthy [SKIP]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Warning" timestamp="2026-12-01T19:14:14.6071032+05:30">
+        <Text>[xUnit.net 00:00:00.39]     AuditLog.Tests.SqlServerApiIntegrationTests.RedactionEndpoint_OverwritesStoredPayloadAndRetainsChainValidity [SKIP]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Warning" timestamp="2026-12-01T19:14:14.6072278+05:30">
+        <Text>[xUnit.net 00:00:00.39]     AuditLog.Tests.SqlServerApiIntegrationTests.CreateReadAndFilterEvents_PersistThroughSqlServer [SKIP]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Warning" timestamp="2026-12-01T19:14:14.6072661+05:30">
+        <Text>[xUnit.net 00:00:00.39]     AuditLog.Tests.SqlServerApiIntegrationTests.IntegrityEndpoint_DetectsTamperingWithRedactedSqlPayload [SKIP]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Warning" timestamp="2026-12-01T19:14:14.6073071+05:30">
+        <Text>[xUnit.net 00:00:00.39]     AuditLog.Tests.SqlServerApiIntegrationTests.AccountAuthorization_ScopesReadsExportsAndRedactionInSqlServer [SKIP]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Warning" timestamp="2026-12-01T19:14:14.6073923+05:30">
+        <Text>[xUnit.net 00:00:00.39]     AuditLog.Tests.SqlServerApiIntegrationTests.OwnershipMigration_IsIdempotentAndBackfillsOnlyDefinitiveOwnership [SKIP]</Text>
+      </RunInfo>
+    </RunInfos>
+  </ResultSummary>
+</TestRun>

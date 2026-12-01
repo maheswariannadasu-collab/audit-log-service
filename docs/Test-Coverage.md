@@ -2,20 +2,23 @@
 
 ## Latest verified test run
 
-- Verified: 2026-11-28
+- Run: 2026-12-01
 - Target framework: .NET 10
-- SQL Server: LocalDB `(localdb)\MSSQLLocalDB`
-- SQL integration suite: **11 methods**; not rerun after the latest
-  filtering, sorting, validation, and ProblemDetails commits
-- Latest default suite: **132 passed, 0 failed, 11 skipped**
+- Discovered: **194**
+- Passed: **180**
+- Failed: **0**
+- Skipped: **14**
+- All 14 skipped tests require SQL Server integration configuration. The
+  required SQL Server instance was unavailable, so SQL integration tests remain
+  unverified; no SQL integration results are claimed.
+- Full-suite TRX: [AuditLog.Tests-20261201-1911.trx](../TestResults/AuditLog.Tests-20261201-1911.trx)
 
 The integration tests use a real SQL Server database. The fixture creates a
 uniquely named disposable database (`AuditLogIntegration_<id>`), applies
-database scripts `001`–`007`, runs the tests, and drops the database afterward.
+database scripts `001`–`008`, runs the tests, and drops the database afterward.
 The admin connection's initial catalog is `master` only so the fixture can
 create and drop databases. Tests do not run against `master` or the
-application's `AuditLogDB` database. The disposable test database was verified
-removed after the run.
+application's `AuditLogDB` database.
 
 The admin connection string must connect to `master` on a dedicated test SQL
 Server instance and have permission to create and drop databases. For Windows
@@ -27,9 +30,8 @@ $env:AUDITLOG_SQLSERVER_ADMIN_CONNECTION_STRING = "Server=(localdb)\MSSQLLocalDB
 dotnet test AuditLog.Tests\AuditLog.Tests\AuditLog.Tests.csproj
 ```
 
-Do not point the admin connection at a production or shared development
-instance. Without both environment variables, the SQL Server integration tests
-are skipped.
+Both variables are required to run the SQL Server integration tests. Do not
+point the admin connection at a production or shared development instance.
 
 To run only the SQL Server integration tests, use the same environment
 variables and add:
@@ -68,8 +70,8 @@ or for the latest filtering/validation implementation.
 
 The percentages below are from the earlier **132-test** coverage run, before
 the SQL Server integration tests were added. Coverage has not yet been
-re-collected for the latest 132-test default suite; these figures therefore do not
-include the new SQL integration test execution.
+re-collected for the latest **194-test** run; these figures do not reflect the
+latest suite or include executed SQL integration tests.
 
 | Assembly | Line coverage | Branch coverage |
 |---|---:|---:|
