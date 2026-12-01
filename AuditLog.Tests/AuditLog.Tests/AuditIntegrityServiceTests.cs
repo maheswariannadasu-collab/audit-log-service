@@ -536,15 +536,12 @@ public sealed class AuditIntegrityServiceTests
                 [EnumeratorCancellation]
                 CancellationToken cancellationToken)
         {
-            var totalRecords = source.Count;
-
             foreach (var record in source)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 yield return new AuditIntegrityRecord
                 {
                     Event = record,
-                    TotalRecords = totalRecords,
                     RedactedPayloadJson =
                         redactedPayloads?.GetValueOrDefault(record.Id),
                     RedactedContentHash =

@@ -1,0 +1,109 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="9010f30e-0373-447c-aaf8-34e9c8249661" name="UmaSri@LAPTOP-HJ07CE5O 2026-12-01 23:04:12" runUser="LAPTOP-HJ07CE5O\UmaSri" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-01T23:04:12.7895060+05:30" queuing="2026-12-01T23:04:12.7895061+05:30" start="2026-12-01T23:03:23.2649112+05:30" finish="2026-12-01T23:04:12.7958056+05:30" />
+  <TestSettings name="default" id="63782407-dd6b-4628-b28a-16e035a9b8a9">
+    <Deployment runDeploymentRoot="UmaSri_LAPTOP-HJ07CE5O_2026-12-01_23_04_12" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="f77a2a6b-d0b4-48e1-81d4-0080cd2183bb" testId="c8e0016c-5809-097f-897f-4f47d1b7ee3e" testName="AuditLog.Tests.SqlServerApiIntegrationTests.ConcurrentWriters_PreserveAccountOwnershipAndHashChain" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T23:04:12.6691041+05:30" endTime="2026-12-01T23:04:12.6714125+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="f77a2a6b-d0b4-48e1-81d4-0080cd2183bb">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Data.SqlClient.SqlException : Connection Timeout Expired.  The timeout period elapsed during the post-login phase.  The connection could have timed out while waiting for server to complete the login process and respond; Or it could have timed out while attempting to create multiple active connections.  The duration spent while attempting to connect to this server was - [Pre-Login] initialization=1; handshake=0; [Login] initialization=0; authentication=0; [Post-Login] complete=29003; &#xD;
+---- System.ComponentModel.Win32Exception : The wait operation timed out.</Message>
+          <StackTrace>   at Microsoft.Data.SqlClient.Connection.SqlConnectionInternal.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)&#xD;
+   at Microsoft.Data.SqlClient.Parser.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)&#xD;
+   at Microsoft.Data.SqlClient.Parser.TdsParserStateObject.ThrowExceptionAndWarning(Boolean callerHasConnectionLock, Boolean asyncClose)&#xD;
+   at Microsoft.Data.SqlClient.Parser.TdsParserStateObject.ReadSniError(TdsParserStateObject stateObj, UInt32 error)&#xD;
+   at Microsoft.Data.SqlClient.Parser.TdsParserStateObject.ReadSniSyncOverAsync()&#xD;
+   at Microsoft.Data.SqlClient.Parser.TdsParserStateObject.TryReadNetworkPacket()&#xD;
+   at Microsoft.Data.SqlClient.Parser.TdsParserStateObject.TryPrepareBuffer()&#xD;
+   at Microsoft.Data.SqlClient.Parser.TdsParserStateObject.TryReadByte(Byte&amp; value)&#xD;
+   at Microsoft.Data.SqlClient.Parser.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean&amp; dataReady)&#xD;
+   at Microsoft.Data.SqlClient.Parser.TdsParser.Run(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj)&#xD;
+   at Microsoft.Data.SqlClient.Connection.SqlConnectionInternal.CompleteLogin(Boolean enlistOK)&#xD;
+   at Microsoft.Data.SqlClient.Connection.SqlConnectionInternal.AttemptOneLogin(ServerInfo serverInfo, String newPassword, SecureString newSecurePassword, TimeoutTimer timeout, Boolean withFailover)&#xD;
+   at Microsoft.Data.SqlClient.Connection.SqlConnectionInternal.LoginNoFailover(ServerInfo serverInfo, String newPassword, SecureString newSecurePassword, Boolean redirectedUserInstance, SqlConnectionOptions connectionOptions, SqlCredential credential, TimeoutTimer timeout)&#xD;
+   at Microsoft.Data.SqlClient.Connection.SqlConnectionInternal.OpenLoginEnlist(TimeoutTimer timeout, SqlConnectionOptions connectionOptions, SqlCredential credential, String newPassword, SecureString newSecurePassword, Boolean redirectedUserInstance)&#xD;
+   at Microsoft.Data.SqlClient.Connection.SqlConnectionInternal..ctor(DbConnectionPoolIdentity identity, SqlConnectionOptions connectionOptions, TimeoutTimer timeout, SqlCredential credential, DbConnectionPoolGroupProviderInfo providerInfo, String newPassword, SecureString newSecurePassword, Boolean redirectedUserInstance, SessionData reconnectSessionData, Boolean applyTransientFaultHandling, String accessToken, IDbConnectionPool pool, Func`3 accessTokenCallback, SspiContextProvider sspiContextProvider, ISqlClientMetrics metrics, RegisteredApplication registeredApplication)&#xD;
+   at Microsoft.Data.SqlClient.SqlConnectionFactory.CreateConnection(SqlConnectionOptions options, ConnectionPoolKey poolKey, DbConnectionPoolGroupProviderInfo poolGroupProviderInfo, IDbConnectionPool pool, DbConnection owningConnection, TimeoutTimer timeout)&#xD;
+   at Microsoft.Data.SqlClient.SqlConnectionFactory.CreatePooledConnection(DbConnection owningConnection, IDbConnectionPool pool, TimeoutTimer timeout)&#xD;
+   at Microsoft.Data.SqlClient.ConnectionPool.WaitHandleDbConnectionPool.CreateObject(DbConnection owningObject, DbConnectionInternal oldConnection, TimeoutTimer timeout)&#xD;
+   at Microsoft.Data.SqlClient.ConnectionPool.WaitHandleDbConnectionPool.UserCreateRequest(DbConnection owningObject, TimeoutTimer timeout, DbConnectionInternal oldConnection)&#xD;
+   at Microsoft.Data.SqlClient.ConnectionPool.WaitHandleDbConnectionPool.TryGetConnection(DbConnection owningObject, UInt32 waitForMultipleObjectsTimeout, Boolean allowCreate, Boolean onlyOneCheckConnection, TimeoutTimer timeout, DbConnectionInternal&amp; connection)&#xD;
+   at Microsoft.Data.SqlClient.ConnectionPool.WaitHandleDbConnectionPool.WaitForPendingOpen()&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.ApplyMigrationScriptAsync(String connectionString, String migrationFile) in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1990&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.ApplyMigrationScriptAsync(String connectionString, String migrationFile) in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1992&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.ApplyMigrationScriptAsync(String migrationFile) in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1967&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.ApplyMigrationsAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1961&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1710&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1716&#xD;
+----- Inner Stack Trace -----&#xD;
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.ConcurrentWriters_PreserveAccountOwnershipAndHashChain" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="c8e0016c-5809-097f-897f-4f47d1b7ee3e">
+      <Execution id="f77a2a6b-d0b4-48e1-81d4-0080cd2183bb" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="ConcurrentWriters_PreserveAccountOwnershipAndHashChain" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="c8e0016c-5809-097f-897f-4f47d1b7ee3e" executionId="f77a2a6b-d0b4-48e1-81d4-0080cd2183bb" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="1" executed="1" passed="0" failed="1" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)&#xD;
+[xUnit.net 00:00:00.13]   Discovering: AuditLog.Tests&#xD;
+[xUnit.net 00:00:00.25]   Discovered:  AuditLog.Tests&#xD;
+[xUnit.net 00:00:00.29]   Starting:    AuditLog.Tests&#xD;
+[xUnit.net 00:00:48.78]       Microsoft.Data.SqlClient.SqlException : Connection Timeout Expired.  The timeout period elapsed during the post-login phase.  The connection could have timed out while waiting for server to complete the login process and respond; Or it could have timed out while attempting to create multiple active connections.  The duration spent while attempting to connect to this server was - [Pre-Login] initialization=1; handshake=0; [Login] initialization=0; authentication=0; [Post-Login] complete=29003; &#xD;
+[xUnit.net 00:00:48.78]       ---- System.ComponentModel.Win32Exception : The wait operation timed out.&#xD;
+[xUnit.net 00:00:48.78]       Stack Trace:&#xD;
+[xUnit.net 00:00:48.78]            at Microsoft.Data.SqlClient.Connection.SqlConnectionInternal.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)&#xD;
+[xUnit.net 00:00:48.78]            at Microsoft.Data.SqlClient.Parser.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)&#xD;
+[xUnit.net 00:00:48.78]            at Microsoft.Data.SqlClient.Parser.TdsParserStateObject.ThrowExceptionAndWarning(Boolean callerHasConnectionLock, Boolean asyncClose)&#xD;
+[xUnit.net 00:00:48.78]            at Microsoft.Data.SqlClient.Parser.TdsParserStateObject.ReadSniError(TdsParserStateObject stateObj, UInt32 error)&#xD;
+[xUnit.net 00:00:48.78]            at Microsoft.Data.SqlClient.Parser.TdsParserStateObject.ReadSniSyncOverAsync()&#xD;
+[xUnit.net 00:00:48.78]            at Microsoft.Data.SqlClient.Parser.TdsParserStateObject.TryReadNetworkPacket()&#xD;
+[xUnit.net 00:00:48.79]            at Microsoft.Data.SqlClient.Parser.TdsParserStateObject.TryPrepareBuffer()&#xD;
+[xUnit.net 00:00:48.79]            at Microsoft.Data.SqlClient.Parser.TdsParserStateObject.TryReadByte(Byte&amp; value)&#xD;
+[xUnit.net 00:00:48.79]            at Microsoft.Data.SqlClient.Parser.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean&amp; dataReady)&#xD;
+[xUnit.net 00:00:48.79]            at Microsoft.Data.SqlClient.Parser.TdsParser.Run(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj)&#xD;
+[xUnit.net 00:00:48.79]            at Microsoft.Data.SqlClient.Connection.SqlConnectionInternal.CompleteLogin(Boolean enlistOK)&#xD;
+[xUnit.net 00:00:48.79]            at Microsoft.Data.SqlClient.Connection.SqlConnectionInternal.AttemptOneLogin(ServerInfo serverInfo, String newPassword, SecureString newSecurePassword, TimeoutTimer timeout, Boolean withFailover)&#xD;
+[xUnit.net 00:00:48.79]            at Microsoft.Data.SqlClient.Connection.SqlConnectionInternal.LoginNoFailover(ServerInfo serverInfo, String newPassword, SecureString newSecurePassword, Boolean redirectedUserInstance, SqlConnectionOptions connectionOptions, SqlCredential credential, TimeoutTimer timeout)&#xD;
+[xUnit.net 00:00:48.79]            at Microsoft.Data.SqlClient.Connection.SqlConnectionInternal.OpenLoginEnlist(TimeoutTimer timeout, SqlConnectionOptions connectionOptions, SqlCredential credential, String newPassword, SecureString newSecurePassword, Boolean redirectedUserInstance)&#xD;
+[xUnit.net 00:00:48.79]            at Microsoft.Data.SqlClient.Connection.SqlConnectionInternal..ctor(DbConnectionPoolIdentity identity, SqlConnectionOptions connectionOptions, TimeoutTimer timeout, SqlCredential credential, DbConnectionPoolGroupProviderInfo providerInfo, String newPassword, SecureString newSecurePassword, Boolean redirectedUserInstance, SessionData reconnectSessionData, Boolean applyTransientFaultHandling, String accessToken, IDbConnectionPool pool, Func`3 accessTokenCallback, SspiContextProvider sspiContextProvider, ISqlClientMetrics metrics, RegisteredApplication registeredApplication)&#xD;
+[xUnit.net 00:00:48.79]            at Microsoft.Data.SqlClient.SqlConnectionFactory.CreateConnection(SqlConnectionOptions options, ConnectionPoolKey poolKey, DbConnectionPoolGroupProviderInfo poolGroupProviderInfo, IDbConnectionPool pool, DbConnection owningConnection, TimeoutTimer timeout)&#xD;
+[xUnit.net 00:00:48.79]            at Microsoft.Data.SqlClient.SqlConnectionFactory.CreatePooledConnection(DbConnection owningConnection, IDbConnectionPool pool, TimeoutTimer timeout)&#xD;
+[xUnit.net 00:00:48.79]            at Microsoft.Data.SqlClient.ConnectionPool.WaitHandleDbConnectionPool.CreateObject(DbConnection owningObject, DbConnectionInternal oldConnection, TimeoutTimer timeout)&#xD;
+[xUnit.net 00:00:48.79]            at Microsoft.Data.SqlClient.ConnectionPool.WaitHandleDbConnectionPool.UserCreateRequest(DbConnection owningObject, TimeoutTimer timeout, DbConnectionInternal oldConnection)&#xD;
+[xUnit.net 00:00:48.79]            at Microsoft.Data.SqlClient.ConnectionPool.WaitHandleDbConnectionPool.TryGetConnection(DbConnection owningObject, UInt32 waitForMultipleObjectsTimeout, Boolean allowCreate, Boolean onlyOneCheckConnection, TimeoutTimer timeout, DbConnectionInternal&amp; connection)&#xD;
+[xUnit.net 00:00:48.79]            at Microsoft.Data.SqlClient.ConnectionPool.WaitHandleDbConnectionPool.WaitForPendingOpen()&#xD;
+[xUnit.net 00:00:48.79]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:48.79]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1990,0): at AuditLog.Tests.SqlServerDatabaseFixture.ApplyMigrationScriptAsync(String connectionString, String migrationFile)&#xD;
+[xUnit.net 00:00:48.79]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1992,0): at AuditLog.Tests.SqlServerDatabaseFixture.ApplyMigrationScriptAsync(String connectionString, String migrationFile)&#xD;
+[xUnit.net 00:00:48.79]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1967,0): at AuditLog.Tests.SqlServerDatabaseFixture.ApplyMigrationScriptAsync(String migrationFile)&#xD;
+[xUnit.net 00:00:48.79]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1961,0): at AuditLog.Tests.SqlServerDatabaseFixture.ApplyMigrationsAsync()&#xD;
+[xUnit.net 00:00:48.79]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1710,0): at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync()&#xD;
+[xUnit.net 00:00:48.79]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1716,0): at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync()&#xD;
+[xUnit.net 00:00:48.79]         ----- Inner Stack Trace -----&#xD;
+[xUnit.net 00:00:48.79]         &#xD;
+[xUnit.net 00:00:48.80]   Finished:    AuditLog.Tests&#xD;
+</StdOut>
+    </Output>
+    <RunInfos>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Error" timestamp="2026-12-01T23:04:12.6985546+05:30">
+        <Text>[xUnit.net 00:00:48.78]     AuditLog.Tests.SqlServerApiIntegrationTests.ConcurrentWriters_PreserveAccountOwnershipAndHashChain [FAIL]</Text>
+      </RunInfo>
+    </RunInfos>
+  </ResultSummary>
+</TestRun>

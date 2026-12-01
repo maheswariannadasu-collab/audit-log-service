@@ -1,0 +1,50 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="47b27c8e-31be-45b6-8fbc-5e7b48db6272" name="UmaSri@LAPTOP-HJ07CE5O 2026-12-01 22:28:43" runUser="LAPTOP-HJ07CE5O\UmaSri" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-01T22:28:43.2967023+05:30" queuing="2026-12-01T22:28:43.2967028+05:30" start="2026-12-01T22:28:39.6150864+05:30" finish="2026-12-01T22:28:43.3015632+05:30" />
+  <TestSettings name="default" id="463cd7e5-e0dc-4f97-8e84-0b5c293f1d10">
+    <Deployment runDeploymentRoot="UmaSri_LAPTOP-HJ07CE5O_2026-12-01_22_28_43" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="a3f1f743-5182-4dd9-86f5-8e6fe5d0f20d" testId="c8e0016c-5809-097f-897f-4f47d1b7ee3e" testName="AuditLog.Tests.SqlServerApiIntegrationTests.ConcurrentWriters_PreserveAccountOwnershipAndHashChain" computerName="LAPTOP-HJ07CE5O" duration="00:00:01.0325930" startTime="2026-12-01T22:28:41.7676462+05:30" endTime="2026-12-01T22:28:42.8571367+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a3f1f743-5182-4dd9-86f5-8e6fe5d0f20d" />
+    <UnitTestResult executionId="bbb228bc-fc9a-4c8e-ac5e-612b6007ea11" testId="f61925f2-ff7d-86b2-ab35-d15e388461c4" testName="AuditLog.Tests.SqlServerApiIntegrationTests.IntegrityEndpoint_IdentifiesLegacyRedactionAsUnverified" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.2425843" startTime="2026-12-01T22:28:42.8700896+05:30" endTime="2026-12-01T22:28:43.1174248+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="bbb228bc-fc9a-4c8e-ac5e-612b6007ea11" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.ConcurrentWriters_PreserveAccountOwnershipAndHashChain" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="c8e0016c-5809-097f-897f-4f47d1b7ee3e">
+      <Execution id="a3f1f743-5182-4dd9-86f5-8e6fe5d0f20d" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="ConcurrentWriters_PreserveAccountOwnershipAndHashChain" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.IntegrityEndpoint_IdentifiesLegacyRedactionAsUnverified" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="f61925f2-ff7d-86b2-ab35-d15e388461c4">
+      <Execution id="bbb228bc-fc9a-4c8e-ac5e-612b6007ea11" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="IntegrityEndpoint_IdentifiesLegacyRedactionAsUnverified" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="c8e0016c-5809-097f-897f-4f47d1b7ee3e" executionId="a3f1f743-5182-4dd9-86f5-8e6fe5d0f20d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f61925f2-ff7d-86b2-ab35-d15e388461c4" executionId="bbb228bc-fc9a-4c8e-ac5e-612b6007ea11" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="2" executed="2" passed="2" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)&#xD;
+[xUnit.net 00:00:00.13]   Discovering: AuditLog.Tests&#xD;
+[xUnit.net 00:00:00.26]   Discovered:  AuditLog.Tests&#xD;
+[xUnit.net 00:00:00.30]   Starting:    AuditLog.Tests&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.API\AuditLog.API&#xD;
+warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]&#xD;
+      Failed to determine the https port for redirect.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+[xUnit.net 00:00:02.97]   Finished:    AuditLog.Tests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

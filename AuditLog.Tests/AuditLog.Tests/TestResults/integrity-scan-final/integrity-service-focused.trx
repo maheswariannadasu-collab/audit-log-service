@@ -1,0 +1,118 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="b55797ab-f1a7-4712-81cc-e7f15a4ec434" name="UmaSri@LAPTOP-HJ07CE5O 2026-12-01 22:59:05" runUser="LAPTOP-HJ07CE5O\UmaSri" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-01T22:59:05.8534255+05:30" queuing="2026-12-01T22:59:05.8534262+05:30" start="2026-12-01T22:59:04.0718161+05:30" finish="2026-12-01T22:59:05.8981217+05:30" />
+  <TestSettings name="default" id="9a0199f0-4298-4727-a4dd-1c9a2316955b">
+    <Deployment runDeploymentRoot="UmaSri_LAPTOP-HJ07CE5O_2026-12-01_22_59_05" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="02138f8d-1f90-4e15-9a34-d69ee41055cd" testId="34d4ac9a-532e-4f33-ffbc-7909ab42a733" testName="AuditLog.Tests.AuditIntegrityServiceTests.VerifyAsync_ReportsInvalidHashData" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0071384" startTime="2026-12-01T22:59:05.7655920+05:30" endTime="2026-12-01T22:59:05.7657033+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="02138f8d-1f90-4e15-9a34-d69ee41055cd" />
+    <UnitTestResult executionId="16039416-693c-43a8-9654-a9bab0315f56" testId="6ff3f56a-889d-7307-afb3-ac3621a161f3" testName="AuditLog.Tests.AuditIntegrityServiceTests.VerifyAsync_ReportsRecordHashMismatch" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0024704" startTime="2026-12-01T22:59:05.8306831+05:30" endTime="2026-12-01T22:59:05.8307672+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="16039416-693c-43a8-9654-a9bab0315f56" />
+    <UnitTestResult executionId="bf84c81e-016e-4541-b2f7-417e61a4180f" testId="3ed17e89-eadc-390a-82f7-fc0335f86c23" testName="AuditLog.Tests.AuditIntegrityServiceTests.VerifyAsync_PropagatesCancellation" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0047845" startTime="2026-12-01T22:59:05.7769317+05:30" endTime="2026-12-01T22:59:05.7817377+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="bf84c81e-016e-4541-b2f7-417e61a4180f" />
+    <UnitTestResult executionId="7adb9523-b089-402c-8521-fb23ad7878a3" testId="91432227-b9bd-930a-b4d8-106f74675de1" testName="AuditLog.Tests.AuditIntegrityServiceTests.VerifyAsync_ReportsMalformedRedactionJsonAsInvalid" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0459793" startTime="2026-12-01T22:59:05.6823581+05:30" endTime="2026-12-01T22:59:05.7459090+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7adb9523-b089-402c-8521-fb23ad7878a3" />
+    <UnitTestResult executionId="1c13a5b2-c880-42e6-8ceb-9fdf6e4e7f1f" testId="937e454a-5dce-4a7d-4d1c-ac9dc9cd2ca6" testName="AuditLog.Tests.AuditIntegrityServiceTests.VerifyAsync_ReportsFirstRecordWithChangedPayload" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0027396" startTime="2026-12-01T22:59:05.8313564+05:30" endTime="2026-12-01T22:59:05.8314222+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1c13a5b2-c880-42e6-8ceb-9fdf6e4e7f1f" />
+    <UnitTestResult executionId="08449897-56bb-401a-9eb0-53b5fcdc33b4" testId="7e6ba5c9-39f7-80ab-fc74-251f570962ac" testName="AuditLog.Tests.AuditIntegrityServiceTests.VerifyAsync_AcceptsRedactedPayloadWithOriginalChainHash" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0027822" startTime="2026-12-01T22:59:05.8315697+05:30" endTime="2026-12-01T22:59:05.8316263+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="08449897-56bb-401a-9eb0-53b5fcdc33b4" />
+    <UnitTestResult executionId="b2b96e22-b084-4286-819e-91dbd70ab6d0" testId="7fa8d5fd-9ca2-3d56-d76e-9587e2ab2f64" testName="AuditLog.Tests.AuditIntegrityServiceTests.VerifyAsync_DetectsChangedRedactedPayload" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0029892" startTime="2026-12-01T22:59:05.7732415+05:30" endTime="2026-12-01T22:59:05.7764020+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b2b96e22-b084-4286-819e-91dbd70ab6d0" />
+    <UnitTestResult executionId="8936dead-be73-4dec-81d3-370baf570c39" testId="99a4c247-0673-432d-56ad-a83b10c1c680" testName="AuditLog.Tests.AuditIntegrityServiceTests.VerifyAsync_DetectsRedactionTablePayloadTampering" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0024856" startTime="2026-12-01T22:59:05.7661842+05:30" endTime="2026-12-01T22:59:05.7662662+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8936dead-be73-4dec-81d3-370baf570c39" />
+    <UnitTestResult executionId="7fc2974f-9324-4e4d-8c28-54d940195e54" testId="5aad0107-9624-64ff-d4b9-99edf09e1ec8" testName="AuditLog.Tests.AuditIntegrityServiceTests.VerifyAsync_ReportsPreviousHashMismatch" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0026317" startTime="2026-12-01T22:59:05.7664316+05:30" endTime="2026-12-01T22:59:05.7695843+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7fc2974f-9324-4e4d-8c28-54d940195e54" />
+    <UnitTestResult executionId="572f980d-a883-4cd2-b603-a9d0bb64ad2c" testId="7ca6e0d4-c4d0-aaf5-c8fc-4da77d5dcf98" testName="AuditLog.Tests.AuditIntegrityServiceTests.VerifyAsync_ReportsLegacyRedactionAsUnverified" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0036909" startTime="2026-12-01T22:59:05.7643254+05:30" endTime="2026-12-01T22:59:05.7644416+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="572f980d-a883-4cd2-b603-a9d0bb64ad2c" />
+    <UnitTestResult executionId="ead47973-42e7-4bb9-a542-607943c229d6" testId="367a25fd-5496-b11a-9b7c-fbef39e3f3cd" testName="AuditLog.Tests.AuditIntegrityServiceTests.VerifyAsync_DetectsChangedLegacyEventPayload" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0026363" startTime="2026-12-01T22:59:05.7659068+05:30" endTime="2026-12-01T22:59:05.7659871+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ead47973-42e7-4bb9-a542-607943c229d6" />
+    <UnitTestResult executionId="f180b6f7-d889-49ca-9d60-92bd61ba7414" testId="3740342e-2aca-b3cb-50ab-f1a0e74cd360" testName="AuditLog.Tests.AuditIntegrityServiceTests.VerifyAsync_AcceptsEmptyChain" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0009989" startTime="2026-12-01T22:59:05.8309269+05:30" endTime="2026-12-01T22:59:05.8309874+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="f180b6f7-d889-49ca-9d60-92bd61ba7414" />
+    <UnitTestResult executionId="1699e02a-adf9-443c-8f1a-e379c1a00acc" testId="400914e7-51d5-4227-cccf-bdea6cc26648" testName="AuditLog.Tests.AuditIntegrityServiceTests.VerifyAsync_ReportsPartiallyVerifiedRedactions" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0025101" startTime="2026-12-01T22:59:05.7698416+05:30" endTime="2026-12-01T22:59:05.7727165+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1699e02a-adf9-443c-8f1a-e379c1a00acc" />
+    <UnitTestResult executionId="42c05537-e430-4c23-9616-35b1c4d8c26b" testId="378c7ab0-08b5-37c6-472d-af57a27f29b1" testName="AuditLog.Tests.AuditIntegrityServiceTests.VerifyAsync_ReportsInvalidPayloadJson" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0025281" startTime="2026-12-01T22:59:05.8301687+05:30" endTime="2026-12-01T22:59:05.8302602+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="42c05537-e430-4c23-9616-35b1c4d8c26b" />
+    <UnitTestResult executionId="c906ceea-4750-44f7-a33c-f3aa9d3c3dd7" testId="b8272d82-5703-f2ce-32aa-0f70004a5e5c" testName="AuditLog.Tests.AuditIntegrityServiceTests.VerifyAsync_AcceptsIntactChain" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0029543" startTime="2026-12-01T22:59:05.8311229+05:30" endTime="2026-12-01T22:59:05.8311836+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c906ceea-4750-44f7-a33c-f3aa9d3c3dd7" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="AuditLog.Tests.AuditIntegrityServiceTests.VerifyAsync_ReportsPreviousHashMismatch" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="5aad0107-9624-64ff-d4b9-99edf09e1ec8">
+      <Execution id="7fc2974f-9324-4e4d-8c28-54d940195e54" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.AuditIntegrityServiceTests" name="VerifyAsync_ReportsPreviousHashMismatch" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.AuditIntegrityServiceTests.VerifyAsync_DetectsChangedLegacyEventPayload" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="367a25fd-5496-b11a-9b7c-fbef39e3f3cd">
+      <Execution id="ead47973-42e7-4bb9-a542-607943c229d6" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.AuditIntegrityServiceTests" name="VerifyAsync_DetectsChangedLegacyEventPayload" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.AuditIntegrityServiceTests.VerifyAsync_ReportsInvalidPayloadJson" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="378c7ab0-08b5-37c6-472d-af57a27f29b1">
+      <Execution id="42c05537-e430-4c23-9616-35b1c4d8c26b" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.AuditIntegrityServiceTests" name="VerifyAsync_ReportsInvalidPayloadJson" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.AuditIntegrityServiceTests.VerifyAsync_PropagatesCancellation" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="3ed17e89-eadc-390a-82f7-fc0335f86c23">
+      <Execution id="bf84c81e-016e-4541-b2f7-417e61a4180f" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.AuditIntegrityServiceTests" name="VerifyAsync_PropagatesCancellation" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.AuditIntegrityServiceTests.VerifyAsync_ReportsMalformedRedactionJsonAsInvalid" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="91432227-b9bd-930a-b4d8-106f74675de1">
+      <Execution id="7adb9523-b089-402c-8521-fb23ad7878a3" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.AuditIntegrityServiceTests" name="VerifyAsync_ReportsMalformedRedactionJsonAsInvalid" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.AuditIntegrityServiceTests.VerifyAsync_ReportsInvalidHashData" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="34d4ac9a-532e-4f33-ffbc-7909ab42a733">
+      <Execution id="02138f8d-1f90-4e15-9a34-d69ee41055cd" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.AuditIntegrityServiceTests" name="VerifyAsync_ReportsInvalidHashData" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.AuditIntegrityServiceTests.VerifyAsync_AcceptsRedactedPayloadWithOriginalChainHash" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="7e6ba5c9-39f7-80ab-fc74-251f570962ac">
+      <Execution id="08449897-56bb-401a-9eb0-53b5fcdc33b4" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.AuditIntegrityServiceTests" name="VerifyAsync_AcceptsRedactedPayloadWithOriginalChainHash" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.AuditIntegrityServiceTests.VerifyAsync_AcceptsEmptyChain" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="3740342e-2aca-b3cb-50ab-f1a0e74cd360">
+      <Execution id="f180b6f7-d889-49ca-9d60-92bd61ba7414" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.AuditIntegrityServiceTests" name="VerifyAsync_AcceptsEmptyChain" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.AuditIntegrityServiceTests.VerifyAsync_DetectsChangedRedactedPayload" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="7fa8d5fd-9ca2-3d56-d76e-9587e2ab2f64">
+      <Execution id="b2b96e22-b084-4286-819e-91dbd70ab6d0" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.AuditIntegrityServiceTests" name="VerifyAsync_DetectsChangedRedactedPayload" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.AuditIntegrityServiceTests.VerifyAsync_ReportsFirstRecordWithChangedPayload" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="937e454a-5dce-4a7d-4d1c-ac9dc9cd2ca6">
+      <Execution id="1c13a5b2-c880-42e6-8ceb-9fdf6e4e7f1f" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.AuditIntegrityServiceTests" name="VerifyAsync_ReportsFirstRecordWithChangedPayload" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.AuditIntegrityServiceTests.VerifyAsync_AcceptsIntactChain" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="b8272d82-5703-f2ce-32aa-0f70004a5e5c">
+      <Execution id="c906ceea-4750-44f7-a33c-f3aa9d3c3dd7" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.AuditIntegrityServiceTests" name="VerifyAsync_AcceptsIntactChain" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.AuditIntegrityServiceTests.VerifyAsync_ReportsRecordHashMismatch" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="6ff3f56a-889d-7307-afb3-ac3621a161f3">
+      <Execution id="16039416-693c-43a8-9654-a9bab0315f56" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.AuditIntegrityServiceTests" name="VerifyAsync_ReportsRecordHashMismatch" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.AuditIntegrityServiceTests.VerifyAsync_ReportsLegacyRedactionAsUnverified" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="7ca6e0d4-c4d0-aaf5-c8fc-4da77d5dcf98">
+      <Execution id="572f980d-a883-4cd2-b603-a9d0bb64ad2c" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.AuditIntegrityServiceTests" name="VerifyAsync_ReportsLegacyRedactionAsUnverified" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.AuditIntegrityServiceTests.VerifyAsync_DetectsRedactionTablePayloadTampering" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="99a4c247-0673-432d-56ad-a83b10c1c680">
+      <Execution id="8936dead-be73-4dec-81d3-370baf570c39" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.AuditIntegrityServiceTests" name="VerifyAsync_DetectsRedactionTablePayloadTampering" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.AuditIntegrityServiceTests.VerifyAsync_ReportsPartiallyVerifiedRedactions" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="400914e7-51d5-4227-cccf-bdea6cc26648">
+      <Execution id="1699e02a-adf9-443c-8f1a-e379c1a00acc" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.AuditIntegrityServiceTests" name="VerifyAsync_ReportsPartiallyVerifiedRedactions" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="34d4ac9a-532e-4f33-ffbc-7909ab42a733" executionId="02138f8d-1f90-4e15-9a34-d69ee41055cd" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="6ff3f56a-889d-7307-afb3-ac3621a161f3" executionId="16039416-693c-43a8-9654-a9bab0315f56" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3ed17e89-eadc-390a-82f7-fc0335f86c23" executionId="bf84c81e-016e-4541-b2f7-417e61a4180f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="91432227-b9bd-930a-b4d8-106f74675de1" executionId="7adb9523-b089-402c-8521-fb23ad7878a3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="937e454a-5dce-4a7d-4d1c-ac9dc9cd2ca6" executionId="1c13a5b2-c880-42e6-8ceb-9fdf6e4e7f1f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7e6ba5c9-39f7-80ab-fc74-251f570962ac" executionId="08449897-56bb-401a-9eb0-53b5fcdc33b4" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7fa8d5fd-9ca2-3d56-d76e-9587e2ab2f64" executionId="b2b96e22-b084-4286-819e-91dbd70ab6d0" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="99a4c247-0673-432d-56ad-a83b10c1c680" executionId="8936dead-be73-4dec-81d3-370baf570c39" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5aad0107-9624-64ff-d4b9-99edf09e1ec8" executionId="7fc2974f-9324-4e4d-8c28-54d940195e54" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7ca6e0d4-c4d0-aaf5-c8fc-4da77d5dcf98" executionId="572f980d-a883-4cd2-b603-a9d0bb64ad2c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="367a25fd-5496-b11a-9b7c-fbef39e3f3cd" executionId="ead47973-42e7-4bb9-a542-607943c229d6" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3740342e-2aca-b3cb-50ab-f1a0e74cd360" executionId="f180b6f7-d889-49ca-9d60-92bd61ba7414" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="400914e7-51d5-4227-cccf-bdea6cc26648" executionId="1699e02a-adf9-443c-8f1a-e379c1a00acc" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="378c7ab0-08b5-37c6-472d-af57a27f29b1" executionId="42c05537-e430-4c23-9616-35b1c4d8c26b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b8272d82-5703-f2ce-32aa-0f70004a5e5c" executionId="c906ceea-4750-44f7-a33c-f3aa9d3c3dd7" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="15" executed="15" passed="15" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)&#xD;
+[xUnit.net 00:00:00.55]   Discovering: AuditLog.Tests&#xD;
+[xUnit.net 00:00:00.67]   Discovered:  AuditLog.Tests&#xD;
+[xUnit.net 00:00:00.71]   Starting:    AuditLog.Tests&#xD;
+[xUnit.net 00:00:00.90]   Finished:    AuditLog.Tests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

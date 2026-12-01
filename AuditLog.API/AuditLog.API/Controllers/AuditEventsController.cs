@@ -46,6 +46,26 @@ namespace AuditLog.API.Controllers
                     HttpContext, 400, "Validation failed", "Payload must be a JSON object.");
             }
 
+            var payloadActions = request.Payload.EnumerateObject()
+                .Where(property => property.NameEquals("action"))
+                .ToArray();
+            if (payloadActions.Any(property =>
+                    property.Value.ValueKind != JsonValueKind.String ||
+                    !string.Equals(
+                        property.Value.GetString(),
+                        request.Action,
+                        StringComparison.OrdinalIgnoreCase)))
+            {
+                return ApiProblemDetailsFactory.Validation(
+                    HttpContext,
+                    "Payload action must match Action.",
+                    new Dictionary<string, string[]>
+                    {
+                        [nameof(request.Action)] =
+                            ["Payload action must match Action."]
+                    });
+            }
+
             if (request.EventTimestampUtc is null)
             {
                 return ApiProblemDetailsFactory.Status(
@@ -118,6 +138,10 @@ namespace AuditLog.API.Controllers
                     "Idempotency-Key must contain 1 to 128 characters.");
             }
 
+            var payload = payloadActions.Length == 0
+                ? AddActionToPayload(request.Payload, request.Action)
+                : request.Payload.Clone();
+
             var auditEvent = new AuditEventData
             {
                 AccountId = effectiveAccountId
@@ -131,7 +155,7 @@ namespace AuditLog.API.Controllers
                 ResourceId = request.ResourceId,
                 EventTimestampUtc =
                     request.EventTimestampUtc.Value,
-                Payload = request.Payload.Clone()
+                Payload = payload
             };
 
             AuditEventWriteResult writeResult;
@@ -166,6 +190,27 @@ namespace AuditLog.API.Controllers
             return StatusCode(
                 StatusCodes.Status201Created,
                 response);
+        }
+
+        private static JsonElement AddActionToPayload(
+            JsonElement payload,
+            string action)
+        {
+            using var stream = new MemoryStream();
+            using (var writer = new Utf8JsonWriter(stream))
+            {
+                writer.WriteStartObject();
+                foreach (var property in payload.EnumerateObject())
+                {
+                    property.WriteTo(writer);
+                }
+
+                writer.WriteString("action", action);
+                writer.WriteEndObject();
+            }
+
+            using var document = JsonDocument.Parse(stream.ToArray());
+            return document.RootElement.Clone();
         }
 
         [HttpGet("{id:long}")]

@@ -186,10 +186,16 @@ public sealed class SqlServerApiIntegrationTests
             GetProperty(
                 GetProperty(getDocument.RootElement, "payload"),
                 "device").GetString());
+        Assert.Equal(
+            "INTEGRATION_TEST_ACTION",
+            GetProperty(
+                GetProperty(getDocument.RootElement, "payload"),
+                "action").GetString());
 
         var queryPath =
             "/api/audit-events?actorId=demo-administrator" +
             "&resourceId=" + Uri.EscapeDataString(resourceId) +
+            "&action=INTEGRATION_TEST_ACTION" +
             "&pageNumber=2&pageSize=1";
         using var queryResponse = await _client.GetAsync(queryPath);
         Assert.Equal(HttpStatusCode.OK, queryResponse.StatusCode);
@@ -208,9 +214,14 @@ public sealed class SqlServerApiIntegrationTests
             2,
             GetProperty(queryDocument.RootElement, "pageNumber").GetInt32());
 
-        Assert.Equal(
-            """{"device":"integration-test","outcome":"success"}""",
+        using var persistedPayload = JsonDocument.Parse(
             await _fixture.GetEventPayloadAsync(eventId));
+        Assert.Equal(
+            "INTEGRATION_TEST_ACTION",
+            GetProperty(persistedPayload.RootElement, "action").GetString());
+        Assert.Equal(
+            "integration-test",
+            GetProperty(persistedPayload.RootElement, "device").GetString());
     }
 
     [SqlServerIntegrationFact]
@@ -472,6 +483,57 @@ public sealed class SqlServerApiIntegrationTests
         Assert.Equal(
             HttpStatusCode.Conflict,
             conflictResponse.StatusCode);
+    }
+
+    [SqlServerIntegrationFact]
+    public async Task IdempotencyKey_CannotReplayAcrossManagedAccounts()
+    {
+        var accountA = NewIdentifier("idempotency-account-a");
+        var accountB = NewIdentifier("idempotency-account-b");
+        var timestamp = DateTimeOffset.UtcNow;
+        var idempotencyKey = NewIdentifier("cross-account-idempotency");
+
+        using var firstRequest = new HttpRequestMessage(
+            HttpMethod.Post,
+            "/api/audit-events");
+        firstRequest.Headers.Add("Idempotency-Key", idempotencyKey);
+        firstRequest.Content = JsonContent.Create(new
+        {
+            accountId = accountA,
+            action = "IDEMPOTENCY_TEST",
+            eventType = "IDEMPOTENCY_TEST",
+            resourceType = "DOCUMENT",
+            resourceId = "DOCUMENT-42",
+            eventTimestampUtc = timestamp,
+            payload = new { attempt = 1 }
+        });
+
+        using var firstResponse = await _client.SendAsync(firstRequest);
+        Assert.Equal(HttpStatusCode.Created, firstResponse.StatusCode);
+        using var firstDocument = JsonDocument.Parse(
+            await firstResponse.Content.ReadAsStringAsync());
+        var firstId = GetProperty(firstDocument.RootElement, "id").GetInt64();
+        Assert.Equal(accountA, await _fixture.GetEventAccountIdAsync(firstId));
+
+        using var secondRequest = new HttpRequestMessage(
+            HttpMethod.Post,
+            "/api/audit-events");
+        secondRequest.Headers.Add("Idempotency-Key", idempotencyKey);
+        secondRequest.Content = JsonContent.Create(new
+        {
+            accountId = accountB,
+            action = "IDEMPOTENCY_TEST",
+            eventType = "IDEMPOTENCY_TEST",
+            resourceType = "DOCUMENT",
+            resourceId = "DOCUMENT-42",
+            eventTimestampUtc = timestamp,
+            payload = new { attempt = 1 }
+        });
+
+        using var secondResponse = await _client.SendAsync(secondRequest);
+        Assert.Equal(HttpStatusCode.Conflict, secondResponse.StatusCode);
+        Assert.False(secondResponse.Headers.Contains("Idempotent-Replayed"));
+        Assert.Equal(1, await CountAuditEventsAsync());
     }
 
     [SqlServerIntegrationFact]
@@ -1288,7 +1350,9 @@ public sealed class SqlServerApiIntegrationTests
                 reason = "Tampering integration test",
                 redactedBy = "integration-test"
             });
-        Assert.Equal(HttpStatusCode.OK, redactionResponse.StatusCode);
+        Assert.True(
+            redactionResponse.StatusCode == HttpStatusCode.OK,
+            await redactionResponse.Content.ReadAsStringAsync());
 
         await _fixture.UpdateRedactedPayloadAsync(
             eventId,
@@ -1348,11 +1412,13 @@ public sealed class SqlServerApiIntegrationTests
                 reason = "Legacy redaction integration test",
                 redactedBy = "integration-test"
             });
-        Assert.Equal(HttpStatusCode.OK, redactionResponse.StatusCode);
+        Assert.True(
+            redactionResponse.StatusCode == HttpStatusCode.OK,
+            $"Event {eventId}: {await redactionResponse.Content.ReadAsStringAsync()}");
 
         await _fixture.UpdateEventPayloadAsync(
             eventId,
-            """{"password":"original-secret"}""");
+            """{"password":"original-secret","action":"INTEGRATION_TEST_ACTION"}""");
         await _fixture.ClearRedactedContentHashAsync(eventId);
 
         using var response = await _client.GetAsync("/audit/verify");
@@ -1386,12 +1452,21 @@ public sealed class SqlServerApiIntegrationTests
         DateTimeOffset timestamp,
         object payload)
     {
+        using var payloadDocument = JsonDocument.Parse(
+            JsonSerializer.Serialize(payload));
+        var action = payloadDocument.RootElement.TryGetProperty(
+                "action",
+                out var payloadAction) &&
+            payloadAction.ValueKind == JsonValueKind.String
+                ? payloadAction.GetString()!
+                : "INTEGRATION_TEST_ACTION";
+
         using var response = await _client.PostAsJsonAsync(
             "/api/audit-events",
             new
             {
                 accountId = resourceId,
-                action = "INTEGRATION_TEST_ACTION",
+                action,
                 eventType = "INTEGRATION_TEST_EVENT",
                 resourceType,
                 resourceId,
@@ -1405,7 +1480,9 @@ public sealed class SqlServerApiIntegrationTests
             $"Expected 201 but received {(int)response.StatusCode}: {body}");
 
         using var document = JsonDocument.Parse(body);
-        return GetProperty(document.RootElement, "id").GetInt64();
+        var id = GetProperty(document.RootElement, "id").GetInt64();
+        Assert.True(id > 0, $"Expected a positive event ID: {body}");
+        return id;
     }
 
     private static AuditEventData CreateRepositoryEvent(
@@ -1648,7 +1725,7 @@ public sealed class SqlServerDatabaseFixture : IAsyncLifetime
             DELETE FROM dbo.AuditEvents;
             DBCC CHECKIDENT ('dbo.AuditEventIdempotency', RESEED, 0);
             DBCC CHECKIDENT ('dbo.AuditEventRedactions', RESEED, 0);
-            DBCC CHECKIDENT ('dbo.AuditEvents', RESEED, 0);
+            DBCC CHECKIDENT ('dbo.AuditEvents', RESEED, 1);
             """;
 
         await ExecuteTestDatabaseCommandAsync(sql);

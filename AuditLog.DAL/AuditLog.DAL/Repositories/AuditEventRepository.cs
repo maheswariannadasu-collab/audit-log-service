@@ -80,10 +80,12 @@ namespace AuditLog.DAL.Repositories
                 {
                     await using var existingCommand = new SqlCommand(
                         """
-                        SELECT AuditEventId, RequestHash
-                        FROM dbo.AuditEventIdempotency WITH (UPDLOCK, HOLDLOCK)
-                        WHERE CreatedBySubject = @CreatedBySubject
-                          AND IdempotencyKey = @IdempotencyKey;
+                        SELECT I.AuditEventId, I.RequestHash, A.AccountId
+                        FROM dbo.AuditEventIdempotency I WITH (UPDLOCK, HOLDLOCK)
+                        INNER JOIN dbo.AuditEvents A
+                            ON A.Id = I.AuditEventId
+                        WHERE I.CreatedBySubject = @CreatedBySubject
+                          AND I.IdempotencyKey = @IdempotencyKey;
                         """,
                         connection,
                         transaction);
@@ -104,9 +106,16 @@ namespace AuditLog.DAL.Repositories
                         var existingId = existingReader.GetInt64(0);
                         var existingRequestHash =
                             (byte[])existingReader["RequestHash"];
+                        var existingAccountId = existingReader.IsDBNull(2)
+                            ? null
+                            : existingReader.GetString(2);
 
                         if (!System.Security.Cryptography.CryptographicOperations
-                            .FixedTimeEquals(existingRequestHash, contentHash))
+                                .FixedTimeEquals(existingRequestHash, contentHash) ||
+                            !string.Equals(
+                                existingAccountId,
+                                auditEvent.AccountId,
+                                StringComparison.Ordinal))
                         {
                             throw new InvalidOperationException(
                                 "The idempotency key was already used with a different audit event.");

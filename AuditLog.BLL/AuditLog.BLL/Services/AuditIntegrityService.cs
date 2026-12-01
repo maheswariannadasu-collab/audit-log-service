@@ -36,7 +36,7 @@ namespace AuditLog.BLL.Services
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
-                result.TotalRecords = integrityRecord.TotalRecords;
+                result.TotalRecords++;
                 var record = integrityRecord.Event;
                 var wasValidBeforeRecord = result.IsValid;
 

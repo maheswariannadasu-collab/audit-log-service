@@ -1,5 +1,6 @@
 using AuditLog.API.Controllers;
 using AuditLog.API.DTOs;
+using AuditLog.API.Errors;
 using AuditLog.BLL.Interfaces;
 using AuditLog.BLL.Models;
 using AuditLog.BLL.Services;
@@ -26,6 +27,7 @@ public sealed class AuditEventsControllerTests
             new CreateAuditEventRequest
             {
                 AccountId = "ACCOUNT100",
+                Action = "view",
                 EventType = "ACCOUNT_VIEWED",
                 ResourceType = "ACCOUNT",
                 ResourceId = "ACCOUNT100",
@@ -42,11 +44,46 @@ public sealed class AuditEventsControllerTests
         Assert.Equal("ACCOUNT100", repository.InsertedEvent?.ResourceId);
         Assert.Equal("ACCOUNT100", repository.InsertedEvent?.AccountId);
         Assert.Equal(timestamp, repository.InsertedEvent?.EventTimestampUtc);
+        Assert.Equal(
+            "view",
+            repository.InsertedEvent?.Payload.GetProperty("action").GetString());
         Assert.Equal("demo-auditwriter", repository.InsertedEvent?.CreatedBySubject);
         Assert.Equal("AuditWriter", repository.InsertedEvent?.CreatedByDisplayName);
         Assert.Equal(
             "test-idempotency-key",
             repository.InsertedEvent?.IdempotencyKey);
+    }
+
+    [Fact]
+    public async Task Create_RejectsConflictingTopLevelAndPayloadAction()
+    {
+        var repository = new ControllerAuditEventRepository();
+        using var payload = JsonDocument.Parse("""{"action":"delete"}""");
+        var controller = CreateController(repository);
+
+        var result = await controller.Create(
+            new CreateAuditEventRequest
+            {
+                AccountId = "ACCOUNT100",
+                Action = "view",
+                EventType = "ACCOUNT_VIEWED",
+                ResourceType = "ACCOUNT",
+                ResourceId = "ACCOUNT100",
+                EventTimestampUtc = DateTimeOffset.UtcNow,
+                Payload = payload.RootElement.Clone()
+            },
+            CancellationToken.None);
+
+        var objectResult = Assert.IsType<ObjectResult>(result);
+        Assert.Equal(StatusCodes.Status400BadRequest, objectResult.StatusCode);
+        var problem = Assert.IsType<ApiError>(objectResult.Value);
+        Assert.Equal("Validation failed", problem.Title);
+        Assert.Equal(
+            "Payload action must match Action.",
+            problem.Errors[
+                nameof(AuditLog.API.DTOs.CreateAuditEventRequest.Action)]
+                .Single());
+        Assert.Null(repository.InsertedEvent);
     }
 
     [Fact]
@@ -239,6 +276,7 @@ public sealed class AuditEventsControllerTests
         new()
         {
             AccountId = "ACCOUNT100",
+            Action = "view",
             EventType = "ACCOUNT_VIEWED",
             ResourceType = "ACCOUNT",
             ResourceId = "ACCOUNT100",
