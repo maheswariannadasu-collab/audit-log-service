@@ -17,7 +17,8 @@ namespace AuditLog.DAL.Repositories
 
         public async Task<int> ArchiveOlderThanAsync(
             DateTime cutoffUtc,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            string? accountId)
         {
             const string sql = """
             UPDATE dbo.AuditEvents
@@ -26,7 +27,8 @@ namespace AuditLog.DAL.Repositories
                 ArchivedAtUtc = SYSUTCDATETIME()
             WHERE
                 IsArchived = 0
-                AND EventTimestampUtc < @CutoffUtc;
+                AND EventTimestampUtc < @CutoffUtc
+                AND (@AccountId IS NULL OR AccountId = @AccountId);
             """;
 
             await using var connection =
@@ -37,6 +39,8 @@ namespace AuditLog.DAL.Repositories
 
             command.Parameters.Add("@CutoffUtc", SqlDbType.DateTime2)
                 .Value = cutoffUtc;
+            command.Parameters.Add("@AccountId", SqlDbType.NVarChar, 150)
+                .Value = (object?)accountId ?? DBNull.Value;
 
             await connection.OpenAsync(cancellationToken);
 

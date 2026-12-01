@@ -3,6 +3,7 @@ using AuditLog.BLL.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Mvc;
+using AuditLog.API.Errors;
 
 namespace AuditLog.API.Controllers
 {
@@ -22,11 +23,24 @@ namespace AuditLog.API.Controllers
         [HttpPost("archive")]
         [Authorize(Policy = JwtPolicyNames.RetentionManage)]
         public async Task<IActionResult> ArchiveExpiredEvents(
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            string? accountId = null)
         {
+            if (!AccountAccess.TryResolveAccountScope(
+                    User,
+                    accountId,
+                    out var effectiveAccountId,
+                    out _))
+            {
+                return ApiProblemDetailsFactory.Status(
+                    HttpContext, 403, "Forbidden",
+                    "The token is not authorized for this account.");
+            }
+
             var archivedCount =
                 await _retentionService.ArchiveExpiredEventsAsync(
-                    cancellationToken);
+                    cancellationToken,
+                    effectiveAccountId);
 
             return Ok(new
             {

@@ -5,6 +5,7 @@ namespace AuditLog.BLL.Interfaces
     {
         Task<int> ArchiveOlderThanAsync(
             DateTime cutoffUtc,
-            CancellationToken cancellationToken);
+            CancellationToken cancellationToken,
+            string? accountId);
     }
 }

@@ -307,9 +307,13 @@ Execute the SQL scripts available in:
 database/Scripts/
 ```
 
-Apply scripts `001` through `007` in order. Script `004` adds the redacted
+Apply scripts `001` through `008` in order. Script `004` adds the redacted
 content hash; script `006` adds server-verified JWT actor attribution; script
-`007` adds POST audit-event idempotency storage.
+`007` adds POST audit-event idempotency storage; script `008` adds persisted
+account ownership and its query index. It backfills ownership for existing
+`ACCOUNT` resources; older events of other resource types remain unassigned and
+are available only to principals with `audit.accounts.manage` until assigned
+through a trusted migration.
 
 ### Step 4 – Configure Connection String
 

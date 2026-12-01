@@ -25,6 +25,7 @@ public sealed class AuditEventsControllerTests
         var result = await controller.Create(
             new CreateAuditEventRequest
             {
+                AccountId = "ACCOUNT100",
                 EventType = "ACCOUNT_VIEWED",
                 ResourceType = "ACCOUNT",
                 ResourceId = "ACCOUNT100",
@@ -39,6 +40,7 @@ public sealed class AuditEventsControllerTests
         Assert.Equal(42, response.Id);
         Assert.Equal("ACCOUNT_VIEWED", repository.InsertedEvent?.EventType);
         Assert.Equal("ACCOUNT100", repository.InsertedEvent?.ResourceId);
+        Assert.Equal("ACCOUNT100", repository.InsertedEvent?.AccountId);
         Assert.Equal(timestamp, repository.InsertedEvent?.EventTimestampUtc);
         Assert.Equal("demo-auditwriter", repository.InsertedEvent?.CreatedBySubject);
         Assert.Equal("AuditWriter", repository.InsertedEvent?.CreatedByDisplayName);
@@ -236,6 +238,7 @@ public sealed class AuditEventsControllerTests
         DateTimeOffset? timestamp) =>
         new()
         {
+            AccountId = "ACCOUNT100",
             EventType = "ACCOUNT_VIEWED",
             ResourceType = "ACCOUNT",
             ResourceId = "ACCOUNT100",
@@ -273,8 +276,13 @@ public sealed class AuditEventsControllerTests
 
         public Task<AuditEventRecord?> GetByIdAsync(
             long id,
-            CancellationToken cancellationToken = default) =>
-            Task.FromResult<AuditEventRecord?>(_record?.Id == id ? _record : null);
+            CancellationToken cancellationToken = default,
+            string? accountId = null) =>
+            Task.FromResult<AuditEventRecord?>(
+                _record?.Id == id &&
+                (accountId is null || _record.AccountId == accountId)
+                    ? _record
+                    : null);
 
         public Task<AuditEventRecord?> GetRedactedByIdAsync(
             long id,
@@ -283,7 +291,10 @@ public sealed class AuditEventsControllerTests
         {
             GetRedactedCallCount++;
             return Task.FromResult<AuditEventRecord?>(
-                _record?.Id == id ? _record : null);
+                _record?.Id == id &&
+                (accountId is null || _record.AccountId == accountId)
+                    ? _record
+                    : null);
         }
 
         public Task<AuditEventQueryResult> QueryAsync(
@@ -313,6 +324,7 @@ public sealed class AuditEventsControllerTests
             return new AuditEventRecord
             {
                 Id = 42,
+                AccountId = "ACCOUNT100",
                 EventType = "ACCOUNT_VIEWED",
                 ActorId = "USER001",
                 ResourceType = "ACCOUNT",
@@ -383,6 +395,16 @@ public sealed class AuditRetentionControllerTests
     {
         var controller = new AuditRetentionController(
             new StubRetentionService(4));
+        controller.ControllerContext = new ControllerContext
+        {
+            HttpContext = new DefaultHttpContext
+            {
+                User = new ClaimsPrincipal(
+                    new ClaimsIdentity(
+                        [new Claim("accountId", "ACCOUNT100")],
+                        "test"))
+            }
+        };
 
         var result = Assert.IsType<OkObjectResult>(
             await controller.ArchiveExpiredEvents(CancellationToken.None));
@@ -396,7 +418,8 @@ public sealed class AuditRetentionControllerTests
         : IAuditRetentionService
     {
         public Task<int> ArchiveExpiredEventsAsync(
-            CancellationToken cancellationToken) =>
+            CancellationToken cancellationToken,
+            string? accountId = null) =>
             Task.FromResult(count);
     }
 }
@@ -446,7 +469,7 @@ public sealed class AuditRedactionControllerTests
             Status = "Completed",
             RedactedAtUtc = DateTime.UtcNow
         };
-        var controller = new AuditRedactionController(
+        var controller = CreateRedactionController(
             new StubRedactionService { ApplyResult = redactionResult });
 
         var result = Assert.IsType<OkObjectResult>(
@@ -477,7 +500,7 @@ public sealed class AuditRedactionControllerTests
             "json" => new JsonException("invalid json"),
             _ => throw new ArgumentOutOfRangeException(nameof(exceptionKind))
         };
-        var controller = new AuditRedactionController(
+        var controller = CreateRedactionController(
             new StubRedactionService { ApplyException = exception });
 
         var result = await controller.ApplyRedaction(
@@ -496,6 +519,26 @@ public sealed class AuditRedactionControllerTests
             Reason = "privacy request",
             RedactedBy = "USER001"
         };
+
+    private static AuditRedactionController CreateRedactionController(
+        IAuditRedactionService service)
+    {
+        var controller = new AuditRedactionController(service);
+        controller.ControllerContext = new ControllerContext
+        {
+            HttpContext = new DefaultHttpContext
+            {
+                User = new ClaimsPrincipal(
+                    new ClaimsIdentity(
+                        [
+                            new Claim("sub", "demo-securityoperator"),
+                            new Claim("accountId", "ACCOUNT100")
+                        ],
+                        "test"))
+            }
+        };
+        return controller;
+    }
 
     private sealed class StubRedactionService : IAuditRedactionService
     {
@@ -520,7 +563,8 @@ public sealed class AuditRedactionControllerTests
 
         public Task<AuditRedactionResult> ApplyRedactionAsync(
             AuditRedactionRequest request,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            string? accountId = null)
         {
             if (ApplyException is not null)
             {

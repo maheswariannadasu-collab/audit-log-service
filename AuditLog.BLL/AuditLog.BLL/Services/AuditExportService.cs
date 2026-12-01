@@ -25,7 +25,7 @@ namespace AuditLog.BLL.Services
             string? actorId,
             string? resourceId,
             CancellationToken cancellationToken,
-            string? accountId = null)
+            string? accountId)
         {
             ValidateRange(fromUtc, toUtc);
             ValidateFilters(actorId, resourceId);
@@ -49,7 +49,7 @@ namespace AuditLog.BLL.Services
             string? actorId,
             string? resourceId,
             CancellationToken cancellationToken,
-            string? accountId = null)
+            string? accountId)
         {
             ValidateRange(fromUtc, toUtc);
             ValidateFilters(actorId, resourceId);
@@ -93,7 +93,7 @@ namespace AuditLog.BLL.Services
             DateTime? fromUtc,
             DateTime? toUtc,
             CancellationToken cancellationToken,
-            string? accountId = null)
+            string? accountId)
         {
             ValidateRange(fromUtc, toUtc);
             ValidateFilters(actorId, resourceId);

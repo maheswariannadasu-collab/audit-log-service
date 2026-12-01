@@ -8,6 +8,8 @@ namespace AuditLog.BLL.Models
     {
         public long Id { get; init; }
 
+        public string? AccountId { get; init; }
+
         public string EventType { get; init; } = string.Empty;
 
         public string ActorId { get; init; } = string.Empty;

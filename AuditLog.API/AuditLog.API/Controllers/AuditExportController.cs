@@ -26,9 +26,10 @@ namespace AuditLog.API.Controllers
             DateTime? toUtc,
             string? actorId,
             string? resourceId,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            string? accountId = null)
         {
-            var scopeError = GetAccountScope(out var accountId);
+            var scopeError = GetAccountScope(accountId, out var effectiveAccountId);
             if (scopeError is not null)
             {
                 return scopeError;
@@ -38,7 +39,7 @@ namespace AuditLog.API.Controllers
             {
                 var data = await _service.ExportJsonAsync(
                     fromUtc, toUtc, actorId, resourceId, cancellationToken,
-                    accountId);
+                    effectiveAccountId);
 
                 return File(
                     data,
@@ -59,9 +60,10 @@ namespace AuditLog.API.Controllers
             DateTime? toUtc,
             string? actorId,
             string? resourceId,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            string? accountId = null)
         {
-            var scopeError = GetAccountScope(out var accountId);
+            var scopeError = GetAccountScope(accountId, out var effectiveAccountId);
             if (scopeError is not null)
             {
                 return scopeError;
@@ -71,7 +73,7 @@ namespace AuditLog.API.Controllers
             {
                 var data = await _service.ExportCsvAsync(
                     fromUtc, toUtc, actorId, resourceId, cancellationToken,
-                    accountId);
+                    effectiveAccountId);
 
                 return File(
                     data,
@@ -92,9 +94,10 @@ namespace AuditLog.API.Controllers
             string? resourceId,
             DateTime? fromUtc,
             DateTime? toUtc,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            string? accountId = null)
         {
-            var scopeError = GetAccountScope(out var accountId);
+            var scopeError = GetAccountScope(accountId, out var effectiveAccountId);
             if (scopeError is not null)
             {
                 return scopeError;
@@ -108,7 +111,7 @@ namespace AuditLog.API.Controllers
                     fromUtc,
                     toUtc,
                     cancellationToken,
-                    accountId);
+                    effectiveAccountId);
 
                 return File(
                     data,
@@ -122,25 +125,22 @@ namespace AuditLog.API.Controllers
             }
         }
 
-        private IActionResult? GetAccountScope(out string? accountId)
+        private IActionResult? GetAccountScope(
+            string? requestedAccountId,
+            out string? accountId)
         {
-            var hasAccountsManage = User.FindAll("permissions")
-                .Any(claim => claim.Value == JwtPermissions.AccountsManage);
-            if (hasAccountsManage)
-            {
-                accountId = null;
-                return null;
-            }
-
-            accountId = User.FindFirst("accountId")?.Value;
-            if (!string.IsNullOrWhiteSpace(accountId))
+            if (AccountAccess.TryResolveAccountScope(
+                    User,
+                    requestedAccountId,
+                    out accountId,
+                    out _))
             {
                 return null;
             }
 
             return ApiProblemDetailsFactory.Status(
                 HttpContext, 403, "Forbidden",
-                "The token has no account assignment.");
+                "The token is not authorized for this account.");
         }
     }
 }

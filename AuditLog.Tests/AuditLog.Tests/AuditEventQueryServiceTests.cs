@@ -15,11 +15,13 @@ public sealed class AuditEventQueryServiceTests
 
         var result = await service.GetByIdAsync(
             42,
-            cancellationSource.Token);
+            cancellationSource.Token,
+            "ACCOUNT100");
 
         Assert.Null(result);
         Assert.Equal(42, repository.ReceivedId);
         Assert.Equal(cancellationSource.Token, repository.ReceivedToken);
+        Assert.Equal("ACCOUNT100", repository.ReceivedAccountId);
     }
 
     [Theory]
@@ -31,7 +33,7 @@ public sealed class AuditEventQueryServiceTests
         var service = new AuditEventQueryService(repository);
 
         await Assert.ThrowsAsync<ArgumentException>(() =>
-            service.GetByIdAsync(id));
+            service.GetByIdAsync(id, CancellationToken.None, null));
 
         Assert.Null(repository.ReceivedId);
     }
@@ -254,10 +256,12 @@ public sealed class AuditEventQueryServiceTests
 
         public Task<AuditEventRecord?> GetByIdAsync(
             long id,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default,
+            string? accountId = null)
         {
             ReceivedId = id;
             ReceivedToken = cancellationToken;
+            ReceivedAccountId = accountId;
             return Task.FromResult<AuditEventRecord?>(null);
         }
 

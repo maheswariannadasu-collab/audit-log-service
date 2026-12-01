@@ -386,6 +386,57 @@ public sealed class JwtAuthorizationTests
     }
 
     [Fact]
+    public async Task EventById_ReturnsOwnAccountsEvent()
+    {
+        using var request = CreateRequest(
+            HttpMethod.Get,
+            "/api/audit-events/320",
+            JwtAuthorizationApiFactory.CreateToken(
+                "Auditor",
+                "ACCOUNT100"));
+
+        var response = await _client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains(
+            "DOC-A",
+            await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task CollectionQuery_CannotChangeAccountThroughQueryParameter()
+    {
+        using var request = CreateRequest(
+            HttpMethod.Get,
+            "/api/audit-events?accountId=ACCOUNT200",
+            JwtAuthorizationApiFactory.CreateToken(
+                "Auditor",
+                "ACCOUNT100"));
+
+        var response = await _client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task CollectionQuery_ResourceFiltersCannotReturnAnotherAccountsEvent()
+    {
+        using var request = CreateRequest(
+            HttpMethod.Get,
+            "/api/audit-events?resourceId=DOC-B",
+            JwtAuthorizationApiFactory.CreateToken(
+                "Auditor",
+                "ACCOUNT100"));
+
+        var response = await _client.SendAsync(request);
+        var content = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.DoesNotContain("ACCOUNT_B_SECRET", content);
+        Assert.DoesNotContain("DOC-B", content);
+    }
+
+    [Fact]
     public async Task Export_UsesTokenAccountEvenWhenResourceFilterTargetsAnotherAccount()
     {
         using var request = CreateRequest(
@@ -401,6 +452,195 @@ public sealed class JwtAuthorizationTests
         Assert.Equal("ACCOUNT100", _factory.LastExportAccountId);
     }
 
+    [Theory]
+    [InlineData("/api/audit-export/json")]
+    [InlineData("/api/audit-export/csv")]
+    [InlineData("/api/audit-export/bundle?actorId=shared-actor")]
+    public async Task ExportFormats_OnlyIncludeTheClaimedAccountsRecords(
+        string path)
+    {
+        using var request = CreateRequest(
+            HttpMethod.Get,
+            path,
+            JwtAuthorizationApiFactory.CreateToken(
+                "SecurityOperator",
+                "ACCOUNT100"));
+
+        var response = await _client.SendAsync(request);
+        var content = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("ACCOUNT_A_EVENT", content);
+        Assert.DoesNotContain("ACCOUNT_B_SECRET", content);
+        Assert.DoesNotContain("DOC-B", content);
+        Assert.Equal("ACCOUNT100", _factory.LastExportAccountId);
+    }
+
+    [Theory]
+    [InlineData("/api/audit-export/json?accountId=ACCOUNT200")]
+    [InlineData("/api/audit-export/csv?accountId=ACCOUNT200")]
+    [InlineData("/api/audit-export/bundle?actorId=shared-actor&accountId=ACCOUNT200")]
+    public async Task ExportFormats_RejectAnotherAccountsRequestedScope(
+        string path)
+    {
+        using var request = CreateRequest(
+            HttpMethod.Get,
+            path,
+            JwtAuthorizationApiFactory.CreateToken(
+                "SecurityOperator",
+                "ACCOUNT100"));
+
+        var response = await _client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task EventCreation_UsesClaimedAccountAndRejectsAnotherAccount()
+    {
+        var token = JwtAuthorizationApiFactory.CreateToken(
+            "AuditWriter",
+            "ACCOUNT100");
+        using var ownRequest = CreateRequest(
+            HttpMethod.Post,
+            "/api/audit-events",
+            token);
+        ownRequest.Content = JsonContent.Create(new
+        {
+            accountId = "ACCOUNT100",
+            action = "view",
+            eventType = "DOCUMENT_VIEWED",
+            resourceType = "DOCUMENT",
+            resourceId = "DOC-A",
+            eventTimestampUtc = DateTimeOffset.UtcNow,
+            payload = new { outcome = "success" }
+        });
+
+        var ownResponse = await _client.SendAsync(ownRequest);
+
+        Assert.Equal(HttpStatusCode.Created, ownResponse.StatusCode);
+        Assert.Equal("ACCOUNT100", _factory.LastInsertedAccountId);
+
+        using var otherRequest = CreateRequest(
+            HttpMethod.Post,
+            "/api/audit-events",
+            token);
+        otherRequest.Content = JsonContent.Create(new
+        {
+            accountId = "ACCOUNT200",
+            action = "view",
+            eventType = "DOCUMENT_VIEWED",
+            resourceType = "DOCUMENT",
+            resourceId = "DOC-B",
+            eventTimestampUtc = DateTimeOffset.UtcNow,
+            payload = new { outcome = "success" }
+        });
+
+        var otherResponse = await _client.SendAsync(otherRequest);
+
+        Assert.Equal(HttpStatusCode.Forbidden, otherResponse.StatusCode);
+        Assert.Equal("ACCOUNT100", _factory.LastInsertedAccountId);
+    }
+
+    [Fact]
+    public async Task Redaction_CannotAccessAnotherAccountsEventAndUsesJwtActor()
+    {
+        var token = JwtAuthorizationApiFactory.CreateToken(
+            "SecurityOperator",
+            "ACCOUNT100");
+        using var otherRequest = CreateRequest(
+            HttpMethod.Post,
+            "/api/audit-redaction/apply",
+            token);
+        otherRequest.Content = JsonContent.Create(new
+        {
+            auditEventId = 321,
+            fieldsToRedact = new[] { "password" },
+            reason = "Remove sensitive data",
+            redactedBy = "caller-controlled",
+            accountId = "ACCOUNT100"
+        });
+
+        var otherResponse = await _client.SendAsync(otherRequest);
+
+        Assert.Equal(HttpStatusCode.NotFound, otherResponse.StatusCode);
+        Assert.Null(_factory.LastRedactedEventId);
+
+        using var ownRequest = CreateRequest(
+            HttpMethod.Post,
+            "/api/audit-redaction/apply",
+            token);
+        ownRequest.Content = JsonContent.Create(new
+        {
+            auditEventId = 320,
+            fieldsToRedact = new[] { "password" },
+            reason = "Remove sensitive data",
+            redactedBy = "caller-controlled"
+        });
+
+        var ownResponse = await _client.SendAsync(ownRequest);
+
+        Assert.Equal(HttpStatusCode.OK, ownResponse.StatusCode);
+        Assert.Equal(320, _factory.LastRedactedEventId);
+        Assert.Equal("demo-securityoperator", _factory.LastRedactedBy);
+        Assert.Equal("ACCOUNT100", _factory.LastRedactionAccountId);
+    }
+
+    [Fact]
+    public async Task Retention_UsesClaimedAccountAndRejectsAccountOverride()
+    {
+        var token = JwtAuthorizationApiFactory.CreateToken(
+            "SecurityOperator",
+            "ACCOUNT100");
+        using var ownRequest = CreateRequest(
+            HttpMethod.Post,
+            "/api/audit-retention/archive",
+            token);
+
+        var ownResponse = await _client.SendAsync(ownRequest);
+
+        Assert.Equal(HttpStatusCode.OK, ownResponse.StatusCode);
+        Assert.Equal("ACCOUNT100", _factory.LastRetentionAccountId);
+
+        using var otherRequest = CreateRequest(
+            HttpMethod.Post,
+            "/api/audit-retention/archive?accountId=ACCOUNT200",
+            token);
+
+        var otherResponse = await _client.SendAsync(otherRequest);
+
+        Assert.Equal(HttpStatusCode.Forbidden, otherResponse.StatusCode);
+        Assert.Equal("ACCOUNT100", _factory.LastRetentionAccountId);
+    }
+
+    [Fact]
+    public async Task Administrator_CanSelectOtherAccountOnlyWithManagePermission()
+    {
+        using var adminRequest = CreateRequest(
+            HttpMethod.Get,
+            "/api/audit-events?accountId=ACCOUNT200",
+            JwtAuthorizationApiFactory.CreateToken(
+                "Administrator",
+                "*"));
+
+        var adminResponse = await _client.SendAsync(adminRequest);
+        var adminContent = await adminResponse.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, adminResponse.StatusCode);
+        Assert.Contains("ACCOUNT_B_SECRET", adminContent);
+
+        using var wildcardRequest = CreateRequest(
+            HttpMethod.Get,
+            "/api/audit-events/321",
+            JwtAuthorizationApiFactory.CreateToken(
+                "Auditor",
+                "*"));
+
+        var wildcardResponse = await _client.SendAsync(wildcardRequest);
+
+        Assert.Equal(HttpStatusCode.NotFound, wildcardResponse.StatusCode);
+    }
+
     [Fact]
     public async Task ActorSpoofing_IsIgnored()
     {
@@ -412,7 +652,9 @@ public sealed class JwtAuthorizationTests
                 "ACCOUNT100"));
         request.Content = JsonContent.Create(new
         {
+            AccountId = "ACCOUNT100",
             ActorId = "spoofed-user",
+            Action = "view",
             EventType = "TEST_EVENT",
             ResourceType = "ACCOUNT",
             ResourceId = "ACCOUNT100",
@@ -421,11 +663,9 @@ public sealed class JwtAuthorizationTests
         });
 
         var response = await _client.SendAsync(request);
-        Assert.True(
-            response.StatusCode == HttpStatusCode.BadRequest ||
-            response.StatusCode == HttpStatusCode.Created ||
-            response.StatusCode == HttpStatusCode.ServiceUnavailable ||
-            response.StatusCode == HttpStatusCode.InternalServerError);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal("demo-auditwriter", _factory.LastInsertedActor);
+        Assert.Equal("ACCOUNT100", _factory.LastInsertedAccountId);
     }
 
     private static HttpRequestMessage CreateRequest(
@@ -469,6 +709,30 @@ public sealed class JwtAuthorizationApiFactory
 
     public string? LastExportAccountId =>
         Services.GetRequiredService<StubAuditExportRepository>()
+            .LastAccountId;
+
+    public string? LastInsertedAccountId =>
+        Services.GetRequiredService<StubAuditEventRepository>()
+            .LastInsertedAccountId;
+
+    public string? LastInsertedActor =>
+        Services.GetRequiredService<StubAuditEventRepository>()
+            .LastInsertedActor;
+
+    public long? LastRedactedEventId =>
+        Services.GetRequiredService<StubAuditRedactionRepository>()
+            .LastRedactedEventId;
+
+    public string? LastRedactedBy =>
+        Services.GetRequiredService<StubAuditRedactionRepository>()
+            .LastRedactedBy;
+
+    public string? LastRedactionAccountId =>
+        Services.GetRequiredService<StubAuditRedactionRepository>()
+            .LastAccountId;
+
+    public string? LastRetentionAccountId =>
+        Services.GetRequiredService<StubAuditRetentionRepository>()
             .LastAccountId;
 
     public static IEnumerable<object[]> ConfiguredDemoUsers =>
@@ -554,13 +818,25 @@ public sealed class JwtAuthorizationApiFactory
             services.AddSingleton<IComplianceReportService,
                 StubComplianceReportService>();
             services.RemoveAll<IAuditEventRepository>();
-            services.AddSingleton<IAuditEventRepository,
-                StubAuditEventRepository>();
+            services.AddSingleton<StubAuditEventRepository>();
+            services.AddSingleton<IAuditEventRepository>(
+                provider => provider.GetRequiredService<
+                    StubAuditEventRepository>());
             services.RemoveAll<IAuditExportRepository>();
             services.AddSingleton<StubAuditExportRepository>();
             services.AddSingleton<IAuditExportRepository>(
                 provider => provider.GetRequiredService<
                     StubAuditExportRepository>());
+            services.RemoveAll<IAuditRedactionRepository>();
+            services.AddSingleton<StubAuditRedactionRepository>();
+            services.AddSingleton<IAuditRedactionRepository>(
+                provider => provider.GetRequiredService<
+                    StubAuditRedactionRepository>());
+            services.RemoveAll<IAuditRetentionRepository>();
+            services.AddSingleton<StubAuditRetentionRepository>();
+            services.AddSingleton<IAuditRetentionRepository>(
+                provider => provider.GetRequiredService<
+                    StubAuditRetentionRepository>());
         });
     }
 
@@ -598,61 +874,107 @@ public sealed class JwtAuthorizationApiFactory
 
     private sealed class StubAuditEventRepository : IAuditEventRepository
     {
-        private static readonly AuditEventRecord OtherAccountEvent = new()
+        private static readonly AuditEventRecord AccountAEvent = new()
         {
-            Id = 321,
-            EventType = "ACCOUNT_VIEWED",
-            ActorId = "demo-auditor",
-            ResourceType = "ACCOUNT",
-            ResourceId = "ACCOUNT200",
-            PayloadJson = "{}",
+            Id = 320,
+            AccountId = "ACCOUNT100",
+            EventType = "ACCOUNT_A_EVENT",
+            ActorId = "shared-actor",
+            ResourceType = "DOCUMENT",
+            ResourceId = "DOC-A",
+            PayloadJson = """{"marker":"ACCOUNT_A_EVENT"}""",
             EventTimestampUtc = DateTime.UtcNow,
             ContentHash = [],
             PreviousHash = [],
             RecordHash = []
         };
 
+        private static readonly AuditEventRecord AccountBEvent = new()
+        {
+            Id = 321,
+            AccountId = "ACCOUNT200",
+            EventType = "ACCOUNT_B_SECRET",
+            ActorId = "shared-actor",
+            ResourceType = "DOCUMENT",
+            ResourceId = "DOC-B",
+            PayloadJson = """{"marker":"ACCOUNT_B_SECRET"}""",
+            EventTimestampUtc = DateTime.UtcNow,
+            ContentHash = [],
+            PreviousHash = [],
+            RecordHash = []
+        };
+
+        private static readonly AuditEventRecord[] Events =
+            [AccountAEvent, AccountBEvent];
+
+        public string? LastInsertedAccountId { get; private set; }
+
+        public string? LastInsertedActor { get; private set; }
+
         public Task<AuditEventWriteResult> InsertAsync(
             AuditEventData auditEvent,
-            CancellationToken cancellationToken = default) =>
-            Task.FromResult(new AuditEventWriteResult
+            CancellationToken cancellationToken = default)
+        {
+            LastInsertedAccountId = auditEvent.AccountId;
+            LastInsertedActor = auditEvent.ActorId;
+            return Task.FromResult(new AuditEventWriteResult
             {
                 Id = 322,
                 IsReplay = false
             });
+        }
 
         public Task<AuditEventRecord?> GetByIdAsync(
             long id,
-            CancellationToken cancellationToken = default) =>
+            CancellationToken cancellationToken = default,
+            string? accountId = null) =>
             Task.FromResult<AuditEventRecord?>(
-                id == OtherAccountEvent.Id ? OtherAccountEvent : null);
+                Events.SingleOrDefault(record =>
+                    record.Id == id &&
+                    (accountId is null || record.AccountId == accountId)));
 
         public Task<AuditEventRecord?> GetRedactedByIdAsync(
             long id,
             CancellationToken cancellationToken = default,
             string? accountId = null) =>
             Task.FromResult<AuditEventRecord?>(
-                id == OtherAccountEvent.Id &&
-                (accountId is null ||
-                 (OtherAccountEvent.ResourceType == "ACCOUNT" &&
-                  OtherAccountEvent.ResourceId == accountId))
-                    ? OtherAccountEvent
-                    : null);
+                Events.SingleOrDefault(record =>
+                    record.Id == id &&
+                    (accountId is null || record.AccountId == accountId)));
 
         public Task<AuditEventQueryResult> QueryAsync(
             AuditEventQuery query,
             CancellationToken cancellationToken = default) =>
-            Task.FromResult(new AuditEventQueryResult
+            BuildQueryResult(query);
+
+        private static Task<AuditEventQueryResult> BuildQueryResult(
+            AuditEventQuery query)
+        {
+            var filtered = Events.Where(record =>
+                    (query.AccountId is null ||
+                     record.AccountId == query.AccountId) &&
+                    (query.ResourceId is null ||
+                     record.ResourceId == query.ResourceId))
+                .ToArray();
+
+            return Task.FromResult(new AuditEventQueryResult
             {
-                Items = [],
-                TotalCount = 0,
+                Items = filtered,
+                TotalCount = filtered.Length,
                 PageNumber = query.PageNumber,
                 PageSize = query.PageSize
             });
+        }
     }
 
     private sealed class StubAuditExportRepository : IAuditExportRepository
     {
+        private readonly List<AuditExport> _events =
+        [
+            CreateExport(320, "ACCOUNT100", "ACCOUNT_A_EVENT", "DOC-A"),
+            CreateExport(321, "ACCOUNT200", "ACCOUNT_B_SECRET", "DOC-B")
+        ];
+
         public string? LastAccountId { get; private set; }
 
         public Task<List<AuditExport>> GetAuditEventsAsync(
@@ -664,12 +986,112 @@ public sealed class JwtAuthorizationApiFactory
             string? accountId = null)
         {
             LastAccountId = accountId;
-            return Task.FromResult(new List<AuditExport>());
+            var events = _events.Where(record =>
+                    (accountId is null || record.AccountId == accountId) &&
+                    (actorId is null || record.ActorId == actorId) &&
+                    (resourceId is null || record.ResourceId == resourceId))
+                .ToList();
+            return Task.FromResult(events);
         }
 
         public Task<List<AuditExportChainRecord>> GetChainProofAsync(
             long throughId,
             CancellationToken cancellationToken) =>
             Task.FromResult(new List<AuditExportChainRecord>());
+
+        private static AuditExport CreateExport(
+            long id,
+            string accountId,
+            string eventType,
+            string resourceId)
+        {
+            using var payload = System.Text.Json.JsonDocument.Parse(
+                $$"""{"marker":"{{eventType}}"}""");
+            return new AuditExport
+            {
+                Id = id,
+                AccountId = accountId,
+                EventType = eventType,
+                ActorId = "shared-actor",
+                ResourceType = "DOCUMENT",
+                ResourceId = resourceId,
+                Payload = payload.RootElement.Clone(),
+                EventTimestampUtc = DateTime.UtcNow,
+                ContentHash = "11",
+                PreviousHash = "00",
+                RecordHash = "22"
+            };
+        }
+    }
+
+    private sealed class StubAuditRedactionRepository
+        : IAuditRedactionRepository
+    {
+        private static readonly AuditEventRecord[] Events =
+        [
+            CreateRedactionRecord(320, "ACCOUNT100"),
+            CreateRedactionRecord(321, "ACCOUNT200")
+        ];
+
+        public long? LastRedactedEventId { get; private set; }
+
+        public string? LastRedactedBy { get; private set; }
+
+        public string? LastAccountId { get; private set; }
+
+        public Task<AuditEventRecord?> GetEventForRedactionAsync(
+            long auditEventId,
+            CancellationToken cancellationToken,
+            string? accountId = null) =>
+            Task.FromResult<AuditEventRecord?>(
+                Events.SingleOrDefault(record =>
+                    record.Id == auditEventId &&
+                    (accountId is null || record.AccountId == accountId)));
+
+        public Task SaveRedactionAsync(
+            AuditRedactionRequest request,
+            string redactedPayloadJson,
+            byte[] redactedContentHash,
+            CancellationToken cancellationToken,
+            string? accountId = null)
+        {
+            LastRedactedEventId = request.AuditEventId;
+            LastRedactedBy = request.RedactedBy;
+            LastAccountId = accountId;
+            return Task.CompletedTask;
+        }
+
+        private static AuditEventRecord CreateRedactionRecord(
+            long id,
+            string accountId) =>
+            new()
+            {
+                Id = id,
+                AccountId = accountId,
+                EventType = "ACCOUNT_EVENT",
+                ActorId = "shared-actor",
+                ResourceType = "DOCUMENT",
+                ResourceId = $"DOC-{accountId[^1]}",
+                PayloadJson = """{"password":"secret"}""",
+                EventTimestampUtc = DateTime.UtcNow,
+                ContentHash = [],
+                PreviousHash = [],
+                RecordHash = []
+            };
+    }
+
+    private sealed class StubAuditRetentionRepository
+        : IAuditRetentionRepository
+    {
+        public string? LastAccountId { get; private set; }
+
+        public Task<int> ArchiveOlderThanAsync(
+            DateTime cutoffUtc,
+            CancellationToken cancellationToken,
+            string? accountId = null)
+        {
+            LastAccountId = accountId;
+            return Task.FromResult(1);
+        }
     }
 }

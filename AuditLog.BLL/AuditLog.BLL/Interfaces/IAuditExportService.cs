@@ -9,7 +9,7 @@ namespace AuditLog.BLL.Interfaces
             string? actorId,
             string? resourceId,
             CancellationToken cancellationToken,
-            string? accountId = null);
+            string? accountId);
 
         Task<byte[]> ExportCsvAsync(
             DateTime? fromUtc,
@@ -17,7 +17,7 @@ namespace AuditLog.BLL.Interfaces
             string? actorId,
             string? resourceId,
             CancellationToken cancellationToken,
-            string? accountId = null);
+            string? accountId);
 
         Task<byte[]> ExportBundleAsync(
             string? actorId,
@@ -25,6 +25,6 @@ namespace AuditLog.BLL.Interfaces
             DateTime? fromUtc,
             DateTime? toUtc,
             CancellationToken cancellationToken,
-            string? accountId = null);
+            string? accountId);
     }
 }

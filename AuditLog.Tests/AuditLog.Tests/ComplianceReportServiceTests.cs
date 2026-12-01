@@ -50,6 +50,7 @@ public sealed class ComplianceReportServiceTests
 
         Assert.NotNull(repository.ReceivedQuery);
         Assert.Equal("ACCOUNT", repository.ReceivedQuery.ResourceType);
+        Assert.Equal("ACCOUNT100", repository.ReceivedQuery.AccountId);
         Assert.Equal("ACCOUNT100", repository.ReceivedQuery.ResourceId);
         Assert.Equal(fromUtc, repository.ReceivedQuery.FromUtc);
         Assert.Equal(toUtc, repository.ReceivedQuery.ToUtc);
@@ -144,6 +145,7 @@ public sealed class ComplianceReportServiceTests
         Assert.Equal(fromUtc.ToUniversalTime(), result.FromUtc);
         Assert.Equal(toUtc.ToUniversalTime(), result.ToUtc);
         Assert.Equal("ACCOUNT", repository.ReceivedQuery?.ResourceType);
+        Assert.Equal("ACCOUNT100", repository.ReceivedQuery?.AccountId);
         Assert.Equal("ACCOUNT100", repository.ReceivedQuery?.ResourceId);
         Assert.Equal(1, repository.ReceivedQuery?.PageNumber);
         Assert.Equal(AuditEventQuery.DefaultPageSize,
@@ -177,7 +179,8 @@ public sealed class ComplianceReportServiceTests
 
         public Task<AuditEventRecord?> GetByIdAsync(
             long id,
-            CancellationToken cancellationToken = default) =>
+            CancellationToken cancellationToken = default,
+            string? accountId = null) =>
             throw new NotSupportedException();
 
         public Task<AuditEventRecord?> GetRedactedByIdAsync(

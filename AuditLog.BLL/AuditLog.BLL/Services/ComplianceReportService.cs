@@ -31,6 +31,7 @@ public sealed class ComplianceReportService : IComplianceReportService
         var page = await _eventQueryService.QueryAsync(
             new AuditEventQuery
             {
+                AccountId = query.AccountId,
                 ResourceType = "ACCOUNT",
                 ResourceId = query.AccountId,
                 FromUtc = query.FromUtc,

@@ -3,6 +3,7 @@
     public interface IAuditRetentionService
     {
         Task<int> ArchiveExpiredEventsAsync(
-            CancellationToken cancellationToken);
+            CancellationToken cancellationToken,
+            string? accountId);
     }
 }

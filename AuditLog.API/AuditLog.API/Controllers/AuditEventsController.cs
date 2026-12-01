@@ -60,6 +60,32 @@ namespace AuditLog.API.Controllers
                     HttpContext, 401, "Unauthorized", "A valid bearer token is required.");
             }
 
+            if (!AccountAccess.TryResolveAccountScope(
+                    User,
+                    request.AccountId,
+                    out var effectiveAccountId,
+                    out var canManageAccounts))
+            {
+                return ApiProblemDetailsFactory.Status(
+                    HttpContext, 403, "Forbidden",
+                    "The token is not authorized for this account.");
+            }
+
+            if (!canManageAccounts &&
+                string.Equals(
+                    request.ResourceType,
+                    "ACCOUNT",
+                    StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(
+                    request.ResourceId,
+                    effectiveAccountId,
+                    StringComparison.Ordinal))
+            {
+                return ApiProblemDetailsFactory.Status(
+                    HttpContext, 403, "Forbidden",
+                    "The token is not authorized for this account resource.");
+            }
+
             string? idempotencyKey = null;
             if (Request.Headers.TryGetValue("Idempotency-Key",
                     out var idempotencyValues))
@@ -94,6 +120,8 @@ namespace AuditLog.API.Controllers
 
             var auditEvent = new AuditEventData
             {
+                AccountId = effectiveAccountId
+                    ?? request.AccountId,
                 EventType = request.EventType,
                 ActorId = subject,
                 CreatedBySubject = subject,
@@ -153,18 +181,15 @@ namespace AuditLog.API.Controllers
                     "ID must be greater than zero.");
             }
 
-            var hasAccountsManage = User.FindAll("permissions")
-                .Any(claim => claim.Value == JwtPermissions.AccountsManage);
-            string? accountId = null;
-            if (!hasAccountsManage)
+            if (!AccountAccess.TryResolveAccountScope(
+                    User,
+                    null,
+                    out var accountId,
+                    out _))
             {
-                accountId = User.FindFirst("accountId")?.Value;
-                if (string.IsNullOrWhiteSpace(accountId))
-                {
-                    return ApiProblemDetailsFactory.Status(
-                        HttpContext, 403, "Forbidden",
-                        "The token has no account assignment.");
-                }
+                return ApiProblemDetailsFactory.Status(
+                    HttpContext, 403, "Forbidden",
+                    "The token has no account assignment.");
             }
 
             var auditEvent = await _queryService.GetRedactedByIdAsync(
@@ -191,9 +216,6 @@ namespace AuditLog.API.Controllers
             try
             {
                 var subject = User.FindFirst("sub")?.Value;
-                var hasAccountsManage = User.FindAll("permissions")
-                    .Any(claim => claim.Value ==
-                        JwtPermissions.AccountsManage);
 
                 if (string.IsNullOrWhiteSpace(subject))
                 {
@@ -202,29 +224,15 @@ namespace AuditLog.API.Controllers
                         "A valid bearer token is required.");
                 }
 
-                string? effectiveAccountId = request.AccountId;
-                if (!hasAccountsManage)
+                if (!AccountAccess.TryResolveAccountScope(
+                        User,
+                        request.AccountId,
+                        out var effectiveAccountId,
+                        out _))
                 {
-                    var claimedAccountId = User.FindFirst("accountId")?.Value;
-                    if (string.IsNullOrWhiteSpace(claimedAccountId))
-                    {
-                        return ApiProblemDetailsFactory.Status(
-                            HttpContext, 403, "Forbidden",
-                            "The token has no account assignment.");
-                    }
-
-                    if (!string.IsNullOrWhiteSpace(request.AccountId) &&
-                        !string.Equals(
-                            claimedAccountId,
-                            request.AccountId,
-                            StringComparison.Ordinal))
-                    {
-                        return ApiProblemDetailsFactory.Status(
-                            HttpContext, 403, "Forbidden",
-                            "The token is not assigned to this account.");
-                    }
-
-                    effectiveAccountId = claimedAccountId;
+                    return ApiProblemDetailsFactory.Status(
+                        HttpContext, 403, "Forbidden",
+                        "The token is not authorized for this account.");
                 }
 
                 var sortBy = string.Equals(request.SortBy, "action",

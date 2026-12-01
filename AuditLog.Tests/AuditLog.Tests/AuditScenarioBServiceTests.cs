@@ -70,6 +70,7 @@ public sealed class AuditScenarioBServiceTests
         var record = new AuditEventRecord
         {
             Id = 42,
+            AccountId = "ACCOUNT100",
             EventType = "USER_LOGIN",
             ActorId = "USER001",
             ResourceType = "ACCOUNT",
@@ -95,12 +96,15 @@ public sealed class AuditScenarioBServiceTests
                 Reason = "Remove credential data",
                 RedactedBy = "compliance-operator"
             },
-            CancellationToken.None);
+            CancellationToken.None,
+            "ACCOUNT100");
 
         Assert.Equal(record.Id, result.AuditEventId);
         Assert.NotNull(repository.SavedPayload);
         Assert.DoesNotContain("secret-value", repository.SavedPayload);
         Assert.Contains("[REDACTED]", repository.SavedPayload);
+        Assert.Equal("ACCOUNT100", repository.ReceivedAccountId);
+        Assert.Equal("ACCOUNT100", repository.SavedAccountId);
 
         using var redactedPayload = JsonDocument.Parse(repository.SavedPayload);
         var expectedHash = new AuditHashingService().ComputeContentHash(
@@ -126,7 +130,8 @@ public sealed class AuditScenarioBServiceTests
         await Assert.ThrowsAsync<ArgumentException>(() =>
             service.ApplyRedactionAsync(
                 CreateRedactionRequest(auditEventId: 0),
-                CancellationToken.None));
+                CancellationToken.None,
+                null));
     }
 
     [Theory]
@@ -144,7 +149,8 @@ public sealed class AuditScenarioBServiceTests
                 CreateRedactionRequest(
                     reason: reason,
                     redactedBy: redactedBy),
-                CancellationToken.None));
+                CancellationToken.None,
+                null));
     }
 
     [Fact]
@@ -156,7 +162,8 @@ public sealed class AuditScenarioBServiceTests
         await Assert.ThrowsAsync<ArgumentException>(() =>
             service.ApplyRedactionAsync(
                 CreateRedactionRequest(fieldsToRedact: []),
-                CancellationToken.None));
+                CancellationToken.None,
+                null));
     }
 
     [Fact]
@@ -168,7 +175,8 @@ public sealed class AuditScenarioBServiceTests
         await Assert.ThrowsAsync<ArgumentException>(() =>
             service.ApplyRedactionAsync(
                 CreateRedactionRequest(fieldsToRedact: ["accountNumber"]),
-                CancellationToken.None));
+                CancellationToken.None,
+                null));
     }
 
     [Fact]
@@ -180,7 +188,8 @@ public sealed class AuditScenarioBServiceTests
         await Assert.ThrowsAsync<KeyNotFoundException>(() =>
             service.ApplyRedactionAsync(
                 CreateRedactionRequest(),
-                CancellationToken.None));
+                CancellationToken.None,
+                null));
     }
 
     [Fact]
@@ -193,7 +202,8 @@ public sealed class AuditScenarioBServiceTests
         await Assert.ThrowsAnyAsync<JsonException>(() =>
             service.ApplyRedactionAsync(
                 CreateRedactionRequest(),
-                CancellationToken.None));
+                CancellationToken.None,
+                null));
     }
 
     [Fact]
@@ -209,7 +219,8 @@ public sealed class AuditScenarioBServiceTests
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(
             () => service.ApplyRedactionAsync(
                 CreateRedactionRequest(),
-                CancellationToken.None));
+                CancellationToken.None,
+                null));
 
         Assert.Equal("save failed", exception.Message);
     }
@@ -227,7 +238,8 @@ public sealed class AuditScenarioBServiceTests
                 null,
                 null,
                 null,
-                CancellationToken.None));
+                CancellationToken.None,
+                null));
     }
 
     [Fact]
@@ -278,7 +290,8 @@ public sealed class AuditScenarioBServiceTests
             null,
             null,
             null,
-            CancellationToken.None);
+            CancellationToken.None,
+            null);
         var bundle = JsonSerializer.Deserialize<AuditExportBundle>(bytes);
 
         Assert.NotNull(bundle);
@@ -322,7 +335,8 @@ public sealed class AuditScenarioBServiceTests
             toUtc,
             "USER001",
             "ACCOUNT100",
-            CancellationToken.None);
+            CancellationToken.None,
+            null);
         var exported = JsonSerializer.Deserialize<List<AuditExport>>(bytes);
 
         Assert.NotNull(exported);
@@ -368,7 +382,8 @@ public sealed class AuditScenarioBServiceTests
             null,
             null,
             null,
-            CancellationToken.None);
+            CancellationToken.None,
+            null);
         var csv = Encoding.UTF8.GetString(bytes);
 
         Assert.Contains(
@@ -391,7 +406,8 @@ public sealed class AuditScenarioBServiceTests
             null,
             null,
             null,
-            CancellationToken.None);
+            CancellationToken.None,
+            null);
         var bundle = JsonSerializer.Deserialize<AuditExportBundle>(bytes);
 
         Assert.NotNull(bundle);
@@ -416,11 +432,11 @@ public sealed class AuditScenarioBServiceTests
         await Assert.ThrowsAsync<ArgumentException>(() => format switch
         {
             "json" => service.ExportJsonAsync(
-                fromUtc, toUtc, null, null, CancellationToken.None),
+                fromUtc, toUtc, null, null, CancellationToken.None, null),
             "csv" => service.ExportCsvAsync(
-                fromUtc, toUtc, null, null, CancellationToken.None),
+                fromUtc, toUtc, null, null, CancellationToken.None, null),
             "bundle" => service.ExportBundleAsync(
-                "USER001", null, fromUtc, toUtc, CancellationToken.None),
+                "USER001", null, fromUtc, toUtc, CancellationToken.None, null),
             _ => throw new ArgumentOutOfRangeException(nameof(format))
         });
     }
@@ -449,7 +465,8 @@ public sealed class AuditScenarioBServiceTests
                 null,
                 filter == "actor" ? value : null,
                 filter == "resource" ? value : null,
-                CancellationToken.None));
+                CancellationToken.None,
+                null));
     }
 
     [Fact]
@@ -469,7 +486,8 @@ public sealed class AuditScenarioBServiceTests
                 null,
                 null,
                 null,
-                CancellationToken.None));
+                CancellationToken.None,
+                null));
 
         Assert.Equal("export failed", exception.Message);
     }
@@ -484,7 +502,8 @@ public sealed class AuditScenarioBServiceTests
         var beforeCallUtc = DateTime.UtcNow;
 
         var archivedCount = await service.ArchiveExpiredEventsAsync(
-            CancellationToken.None);
+            CancellationToken.None,
+            null);
         var expectedCutoff = DateTime.UtcNow.AddDays(-30);
 
         Assert.Equal(2, archivedCount);
@@ -493,6 +512,21 @@ public sealed class AuditScenarioBServiceTests
             repository.CutoffUtc.Value,
             beforeCallUtc.AddDays(-30).AddSeconds(-1),
             expectedCutoff.AddSeconds(1));
+    }
+
+    [Fact]
+    public async Task ArchiveExpiredEventsAsync_ForwardsAccountScope()
+    {
+        var repository = new RecordingRetentionRepository();
+        var service = new AuditRetentionService(
+            repository,
+            Options.Create(new AuditRetentionOptions { RetentionDays = 30 }));
+
+        await service.ArchiveExpiredEventsAsync(
+            CancellationToken.None,
+            "ACCOUNT100");
+
+        Assert.Equal("ACCOUNT100", repository.ReceivedAccountId);
     }
 
     [Theory]
@@ -522,7 +556,9 @@ public sealed class AuditScenarioBServiceTests
             Options.Create(new AuditRetentionOptions { RetentionDays = 1 }));
 
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(
-            () => service.ArchiveExpiredEventsAsync(CancellationToken.None));
+            () => service.ArchiveExpiredEventsAsync(
+                CancellationToken.None,
+                null));
 
         Assert.Equal("archive failed", exception.Message);
     }
@@ -597,21 +633,31 @@ public sealed class AuditScenarioBServiceTests
 
         public byte[]? SavedContentHash { get; private set; }
 
+        public string? ReceivedAccountId { get; private set; }
+
+        public string? SavedAccountId { get; private set; }
+
         public Exception? SaveException { get; init; }
 
         public Task<AuditEventRecord?> GetEventForRedactionAsync(
             long auditEventId,
-            CancellationToken cancellationToken) =>
-            Task.FromResult<AuditEventRecord?>(
-                record is not null && auditEventId == record.Id
+            CancellationToken cancellationToken,
+            string? accountId = null)
+        {
+            ReceivedAccountId = accountId;
+            return Task.FromResult<AuditEventRecord?>(
+                record is not null && auditEventId == record.Id &&
+                (accountId is null || record.AccountId == accountId)
                     ? record
                     : null);
+        }
 
         public Task SaveRedactionAsync(
             AuditRedactionRequest request,
             string redactedPayloadJson,
             byte[] redactedContentHash,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            string? accountId = null)
         {
             if (SaveException is not null)
             {
@@ -620,6 +666,7 @@ public sealed class AuditScenarioBServiceTests
 
             SavedPayload = redactedPayloadJson;
             SavedContentHash = redactedContentHash;
+            SavedAccountId = accountId;
             return Task.CompletedTask;
         }
     }
@@ -678,11 +725,14 @@ public sealed class AuditScenarioBServiceTests
     {
         public DateTime? CutoffUtc { get; private set; }
 
+        public string? ReceivedAccountId { get; private set; }
+
         public Exception? ExceptionToThrow { get; init; }
 
         public Task<int> ArchiveOlderThanAsync(
             DateTime cutoffUtc,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            string? accountId = null)
         {
             if (ExceptionToThrow is not null)
             {
@@ -690,6 +740,7 @@ public sealed class AuditScenarioBServiceTests
             }
 
             CutoffUtc = cutoffUtc;
+            ReceivedAccountId = accountId;
             return Task.FromResult(2);
         }
     }

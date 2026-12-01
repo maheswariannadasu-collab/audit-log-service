@@ -24,14 +24,16 @@ namespace AuditLog.BLL.Services
         }
 
         public async Task<int> ArchiveExpiredEventsAsync(
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            string? accountId)
         {
             var cutoffUtc = DateTime.UtcNow.AddDays(
                 -_options.RetentionDays);
 
             return await _repository.ArchiveOlderThanAsync(
                 cutoffUtc,
-                cancellationToken);
+                cancellationToken,
+                accountId);
         }
     }
 }

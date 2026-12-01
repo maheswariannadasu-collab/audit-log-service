@@ -10,7 +10,7 @@ namespace AuditLog.BLL.Interfaces
             string? actorId,
             string? resourceId,
             CancellationToken cancellationToken,
-            string? accountId = null);
+            string? accountId);
 
         Task<List<AuditExportChainRecord>> GetChainProofAsync(
             long throughId,

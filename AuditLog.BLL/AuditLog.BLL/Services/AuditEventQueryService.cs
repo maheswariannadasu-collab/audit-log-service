@@ -15,7 +15,8 @@ namespace AuditLog.BLL.Services
 
         public Task<AuditEventRecord?> GetByIdAsync(
             long id,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken,
+            string? accountId)
         {
             if (id <= 0)
             {
@@ -25,13 +26,14 @@ namespace AuditLog.BLL.Services
 
             return _repository.GetByIdAsync(
                 id,
-                cancellationToken);
+                cancellationToken,
+                accountId);
         }
 
         public Task<AuditEventRecord?> GetRedactedByIdAsync(
             long id,
             CancellationToken cancellationToken,
-            string? accountId = null)
+            string? accountId)
         {
             return _repository.GetRedactedByIdAsync(
                 id,

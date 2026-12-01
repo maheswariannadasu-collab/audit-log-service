@@ -9,6 +9,7 @@ namespace AuditLog.BLL.Interfaces
 
         Task<AuditRedactionResult> ApplyRedactionAsync(
         AuditRedactionRequest request,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken,
+        string? accountId);
     }
 }

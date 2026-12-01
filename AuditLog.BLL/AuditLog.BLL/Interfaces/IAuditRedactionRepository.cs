@@ -6,12 +6,14 @@ namespace AuditLog.BLL.Interfaces
     {
         Task<AuditEventRecord?> GetEventForRedactionAsync(
             long auditEventId,
-            CancellationToken cancellationToken);
+            CancellationToken cancellationToken,
+            string? accountId);
 
         Task SaveRedactionAsync(
             AuditRedactionRequest request,
             string redactedPayloadJson,
             byte[] redactedContentHash,
-            CancellationToken cancellationToken);
+            CancellationToken cancellationToken,
+            string? accountId);
     }
 }

@@ -17,7 +17,8 @@ namespace AuditLog.DAL.Repositories
 
         public async Task<AuditEventRecord?> GetEventForRedactionAsync(
             long auditEventId,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            string? accountId)
         {
             const string sql = """
             SELECT
@@ -32,11 +33,13 @@ namespace AuditLog.DAL.Repositories
                 A.EventTimestampUtc,
                 A.ContentHash,
                 A.PreviousHash,
-                A.RecordHash
+                A.RecordHash,
+                A.AccountId
             FROM dbo.AuditEvents A
             LEFT JOIN dbo.AuditEventRedactions R
                 ON A.Id = R.AuditEventId
-            WHERE A.Id = @Id;
+            WHERE A.Id = @Id
+                AND (@AccountId IS NULL OR A.AccountId = @AccountId);
             """;
 
             await using var connection =
@@ -47,6 +50,8 @@ namespace AuditLog.DAL.Repositories
 
             command.Parameters.Add("@Id", SqlDbType.BigInt)
                 .Value = auditEventId;
+            command.Parameters.Add("@AccountId", SqlDbType.NVarChar, 150)
+                .Value = (object?)accountId ?? DBNull.Value;
 
             await connection.OpenAsync(cancellationToken);
 
@@ -73,7 +78,8 @@ namespace AuditLog.DAL.Repositories
                 EventTimestampUtc = reader.GetDateTime(8),
                 ContentHash = (byte[])reader["ContentHash"],
                 PreviousHash = (byte[])reader["PreviousHash"],
-                RecordHash = (byte[])reader["RecordHash"]
+                RecordHash = (byte[])reader["RecordHash"],
+                AccountId = reader.IsDBNull(12) ? null : reader.GetString(12)
             };
         }
 
@@ -81,7 +87,8 @@ namespace AuditLog.DAL.Repositories
             AuditRedactionRequest request,
             string redactedPayloadJson,
             byte[] redactedContentHash,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            string? accountId)
         {
             const string sql = """
             SET XACT_ABORT ON;
@@ -99,7 +106,8 @@ namespace AuditLog.DAL.Repositories
 
             UPDATE dbo.AuditEvents
             SET PayloadJson = @RedactedPayloadJson
-            WHERE Id = @AuditEventId;
+            WHERE Id = @AuditEventId
+              AND (@AccountId IS NULL OR AccountId = @AccountId);
 
             IF @@ROWCOUNT = 0
                 THROW 50002, 'Audit event was not found.', 1;
@@ -154,6 +162,8 @@ namespace AuditLog.DAL.Repositories
 
             command.Parameters.Add("@AuditEventId", SqlDbType.BigInt)
                 .Value = request.AuditEventId;
+            command.Parameters.Add("@AccountId", SqlDbType.NVarChar, 150)
+                .Value = (object?)accountId ?? DBNull.Value;
 
             command.Parameters.Add("@RedactedPayloadJson", SqlDbType.NVarChar, -1)
                 .Value = redactedPayloadJson;

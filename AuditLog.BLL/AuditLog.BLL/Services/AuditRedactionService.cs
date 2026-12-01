@@ -37,7 +37,8 @@ namespace AuditLog.BLL.Services
 
         public async Task<AuditRedactionResult> ApplyRedactionAsync(
             AuditRedactionRequest request,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            string? accountId)
         {
             if (request.AuditEventId <= 0)
                 throw new ArgumentException("Invalid audit event ID.");
@@ -67,7 +68,8 @@ namespace AuditLog.BLL.Services
 
             var auditEventRecord = await _repository.GetEventForRedactionAsync(
                 request.AuditEventId,
-                cancellationToken);
+                cancellationToken,
+                accountId);
 
             if (auditEventRecord is null)
                 throw new KeyNotFoundException("Audit event not found.");
@@ -83,6 +85,7 @@ namespace AuditLog.BLL.Services
             var redactedEvent = new AuditEventData
             {
                 EventType = auditEventRecord.EventType,
+                AccountId = auditEventRecord.AccountId ?? string.Empty,
                 ActorId = auditEventRecord.ActorId,
                 CreatedBySubject = auditEventRecord.CreatedBySubject,
                 CreatedByDisplayName = auditEventRecord.CreatedByDisplayName,
@@ -101,7 +104,8 @@ namespace AuditLog.BLL.Services
                 request,
                 redactedJson,
                 redactedContentHash,
-                cancellationToken);
+                cancellationToken,
+                accountId);
 
             return new AuditRedactionResult
             {

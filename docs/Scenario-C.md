@@ -100,10 +100,12 @@ Authorization: Bearer <local-JWT>
 
 ## Database impact
 
-No new database table or migration is required. The report relies on
-`AuditEvents` and the existing indexes and redaction-aware query implementation.
-For the API to return useful reports, account activity must be written with
-`ResourceType = "ACCOUNT"` and the correct account ID as `ResourceId`.
+Migration `008_AddAuditEventAccountOwnership.sql` adds the nullable
+`AuditEvents.AccountId` column and an account/date index. Existing records with
+`ResourceType = "ACCOUNT"` are backfilled from `ResourceId`; other legacy
+records remain unassigned and are not visible to account-scoped users until
+ownership is assigned by a trusted migration. New records persist the
+server-resolved account independently of resource type and resource ID.
 
 ## Unit test coverage
 

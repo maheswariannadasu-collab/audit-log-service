@@ -288,6 +288,49 @@ public sealed class SqlServerApiIntegrationTests
     }
 
     [SqlServerIntegrationFact]
+    public async Task RetentionEndpoint_ArchivesOnlyTheClaimedAccountForNonAdmin()
+    {
+        var accountA = NewIdentifier("retention-a");
+        var accountB = NewIdentifier("retention-b");
+        var expiredEventA = await CreateEventAsync(
+            "demo-administrator",
+            "ACCOUNT",
+            accountA,
+            DateTimeOffset.UtcNow.AddDays(-3),
+            new { marker = "expired-a" });
+        var expiredEventB = await CreateEventAsync(
+            "demo-administrator",
+            "ACCOUNT",
+            accountB,
+            DateTimeOffset.UtcNow.AddDays(-3),
+            new { marker = "expired-b" });
+        var unassignedExpiredEvent = await CreateEventAsync(
+            "demo-administrator",
+            "ACCOUNT",
+            accountA,
+            DateTimeOffset.UtcNow.AddDays(-3),
+            new { marker = "expired-unassigned" });
+        await _fixture.SetEventOwnershipMetadataAsync(
+            unassignedExpiredEvent,
+            "ACCOUNT",
+            accountA,
+            null);
+        using var request = CreateAuthorizedRequest(
+            HttpMethod.Post,
+            "/api/audit-retention/archive",
+            JwtAuthorizationApiFactory.CreateToken(
+                "SecurityOperator",
+                accountA));
+
+        using var response = await _client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.True(await _fixture.IsArchivedAsync(expiredEventA));
+        Assert.False(await _fixture.IsArchivedAsync(expiredEventB));
+        Assert.False(await _fixture.IsArchivedAsync(unassignedExpiredEvent));
+    }
+
+    [SqlServerIntegrationFact]
     public async Task RedactionEndpoint_OverwritesStoredPayloadAndRetainsChainValidity()
     {
         var secret = "sql-redaction-" + Guid.NewGuid().ToString("N");
@@ -357,6 +400,7 @@ public sealed class SqlServerApiIntegrationTests
         firstRequest.Headers.Add("Idempotency-Key", "integration-idempotency-key");
         firstRequest.Content = JsonContent.Create(new
         {
+            accountId = "ACCOUNT100",
             eventType = "IDEMPOTENCY_TEST",
             resourceType = "ACCOUNT",
             resourceId = "ACCOUNT100",
@@ -379,6 +423,7 @@ public sealed class SqlServerApiIntegrationTests
         replayRequest.Headers.Add("Idempotency-Key", "integration-idempotency-key");
         replayRequest.Content = JsonContent.Create(new
         {
+            accountId = "ACCOUNT100",
             eventType = "IDEMPOTENCY_TEST",
             resourceType = "ACCOUNT",
             resourceId = "ACCOUNT100",
@@ -405,6 +450,7 @@ public sealed class SqlServerApiIntegrationTests
             "integration-idempotency-key");
         conflictRequest.Content = JsonContent.Create(new
         {
+            accountId = "ACCOUNT100",
             eventType = "IDEMPOTENCY_TEST",
             resourceType = "ACCOUNT",
             resourceId = "ACCOUNT100",
@@ -520,6 +566,263 @@ public sealed class SqlServerApiIntegrationTests
         Assert.Equal(
             GetProperty(chainProof[^1], "recordHash").GetString(),
             GetProperty(bundleEvents[0], "recordHash").GetString());
+    }
+
+    [SqlServerIntegrationFact]
+    public async Task AccountAuthorization_ScopesReadsExportsAndRedactionInSqlServer()
+    {
+        var accountA = NewIdentifier("account-a");
+        var accountB = NewIdentifier("account-b");
+        var ownEventId = await CreateEventAsync(
+            "demo-administrator",
+            "ACCOUNT",
+            accountA,
+            DateTimeOffset.UtcNow,
+            new { marker = "account-a-marker", password = "own-secret" });
+        var otherEventId = await CreateEventAsync(
+            "demo-administrator",
+            "ACCOUNT",
+            accountB,
+            DateTimeOffset.UtcNow.AddSeconds(1),
+            new { marker = "account-b-secret", password = "other-secret" });
+        var unassignedEventId = await CreateEventAsync(
+            "demo-administrator",
+            "ACCOUNT",
+            accountA,
+            DateTimeOffset.UtcNow.AddSeconds(2),
+            new { marker = "unassigned-secret", password = "unknown-secret" });
+        await _fixture.SetEventOwnershipMetadataAsync(
+            unassignedEventId,
+            "ACCOUNT",
+            accountA,
+            null);
+
+        var accountReaderToken = JwtAuthorizationApiFactory.CreateToken(
+            "Auditor",
+            accountA);
+        using var ownEventRequest = CreateAuthorizedRequest(
+            HttpMethod.Get,
+            $"/api/audit-events/{ownEventId}",
+            accountReaderToken);
+        using var ownEventResponse =
+            await _client.SendAsync(ownEventRequest);
+        Assert.Equal(HttpStatusCode.OK, ownEventResponse.StatusCode);
+
+        using var otherEventRequest = CreateAuthorizedRequest(
+            HttpMethod.Get,
+            $"/api/audit-events/{otherEventId}",
+            accountReaderToken);
+        using var otherEventResponse =
+            await _client.SendAsync(otherEventRequest);
+        Assert.Equal(HttpStatusCode.NotFound, otherEventResponse.StatusCode);
+
+        using var unassignedEventRequest = CreateAuthorizedRequest(
+            HttpMethod.Get,
+            $"/api/audit-events/{unassignedEventId}",
+            accountReaderToken);
+        using var unassignedEventResponse =
+            await _client.SendAsync(unassignedEventRequest);
+        Assert.Equal(HttpStatusCode.NotFound, unassignedEventResponse.StatusCode);
+
+        using var ownCollectionRequest = CreateAuthorizedRequest(
+            HttpMethod.Get,
+            "/api/audit-events",
+            accountReaderToken);
+        using var ownCollectionResponse =
+            await _client.SendAsync(ownCollectionRequest);
+        var ownCollection = await ownCollectionResponse.Content
+            .ReadAsStringAsync();
+        Assert.Equal(HttpStatusCode.OK, ownCollectionResponse.StatusCode);
+        Assert.Contains("account-a-marker", ownCollection, StringComparison.Ordinal);
+        Assert.DoesNotContain("account-b-secret", ownCollection, StringComparison.Ordinal);
+        Assert.DoesNotContain("unassigned-secret", ownCollection, StringComparison.Ordinal);
+
+        using var queryOverrideRequest = CreateAuthorizedRequest(
+            HttpMethod.Get,
+            $"/api/audit-events?accountId={Uri.EscapeDataString(accountB)}",
+            accountReaderToken);
+        using var queryOverrideResponse =
+            await _client.SendAsync(queryOverrideRequest);
+        Assert.Equal(HttpStatusCode.Forbidden, queryOverrideResponse.StatusCode);
+
+        using var resourceOverrideRequest = CreateAuthorizedRequest(
+            HttpMethod.Get,
+            $"/api/audit-events?resourceId={Uri.EscapeDataString(accountB)}",
+            accountReaderToken);
+        using var resourceOverrideResponse =
+            await _client.SendAsync(resourceOverrideRequest);
+        var resourceOverrideContent = await resourceOverrideResponse.Content
+            .ReadAsStringAsync();
+        Assert.Equal(HttpStatusCode.OK, resourceOverrideResponse.StatusCode);
+        Assert.DoesNotContain("account-b-secret", resourceOverrideContent,
+            StringComparison.Ordinal);
+
+        var exportToken = JwtAuthorizationApiFactory.CreateToken(
+            "SecurityOperator",
+            accountA);
+        foreach (var path in new[]
+                 {
+                     "/api/audit-export/json",
+                     "/api/audit-export/csv",
+                     "/api/audit-export/bundle?actorId=demo-administrator"
+                 })
+        {
+            using var exportRequest = CreateAuthorizedRequest(
+                HttpMethod.Get,
+                path,
+                exportToken);
+            using var exportResponse =
+                await _client.SendAsync(exportRequest);
+            var exportContent = await exportResponse.Content
+                .ReadAsStringAsync();
+            Assert.Equal(HttpStatusCode.OK, exportResponse.StatusCode);
+            Assert.Contains("account-a-marker", exportContent,
+                StringComparison.Ordinal);
+            Assert.DoesNotContain("account-b-secret", exportContent,
+                StringComparison.Ordinal);
+            Assert.DoesNotContain("unassigned-secret", exportContent,
+                StringComparison.Ordinal);
+        }
+
+        using var exportOverrideRequest = CreateAuthorizedRequest(
+            HttpMethod.Get,
+            $"/api/audit-export/json?accountId={Uri.EscapeDataString(accountB)}",
+            exportToken);
+        using var exportOverrideResponse =
+            await _client.SendAsync(exportOverrideRequest);
+        Assert.Equal(HttpStatusCode.Forbidden, exportOverrideResponse.StatusCode);
+
+        var redactionToken = JwtAuthorizationApiFactory.CreateToken(
+            "SecurityOperator",
+            accountA);
+        using var redactOtherRequest = CreateAuthorizedRequest(
+            HttpMethod.Post,
+            "/api/audit-redaction/apply",
+            redactionToken,
+            JsonContent.Create(new
+            {
+                auditEventId = otherEventId,
+                fieldsToRedact = new[] { "password" },
+                reason = "account isolation test",
+                redactedBy = "untrusted-caller"
+            }));
+        using var redactOtherResponse =
+            await _client.SendAsync(redactOtherRequest);
+        Assert.Equal(HttpStatusCode.NotFound, redactOtherResponse.StatusCode);
+
+        using var redactUnassignedRequest = CreateAuthorizedRequest(
+            HttpMethod.Post,
+            "/api/audit-redaction/apply",
+            redactionToken,
+            JsonContent.Create(new
+            {
+                auditEventId = unassignedEventId,
+                fieldsToRedact = new[] { "password" },
+                reason = "account isolation test",
+                redactedBy = "untrusted-caller"
+            }));
+        using var redactUnassignedResponse =
+            await _client.SendAsync(redactUnassignedRequest);
+        Assert.Equal(HttpStatusCode.NotFound, redactUnassignedResponse.StatusCode);
+
+        using var redactOwnRequest = CreateAuthorizedRequest(
+            HttpMethod.Post,
+            "/api/audit-redaction/apply",
+            redactionToken,
+            JsonContent.Create(new
+            {
+                auditEventId = ownEventId,
+                fieldsToRedact = new[] { "password" },
+                reason = "account isolation test",
+                redactedBy = "untrusted-caller"
+            }));
+        using var redactOwnResponse =
+            await _client.SendAsync(redactOwnRequest);
+        Assert.Equal(HttpStatusCode.OK, redactOwnResponse.StatusCode);
+
+        var administratorToken = JwtAuthorizationApiFactory.CreateToken(
+            "Administrator",
+            accountA);
+        using var administratorRequest = CreateAuthorizedRequest(
+            HttpMethod.Get,
+            $"/api/audit-events/{otherEventId}",
+            administratorToken);
+        using var administratorResponse =
+            await _client.SendAsync(administratorRequest);
+        Assert.Equal(HttpStatusCode.OK, administratorResponse.StatusCode);
+    }
+
+    [SqlServerIntegrationFact]
+    public async Task OwnershipMigration_IsIdempotentAndBackfillsOnlyDefinitiveOwnership()
+    {
+        var knownAccountId = NewIdentifier("known-account");
+        var knownOwnershipEventId = await CreateEventAsync(
+            "demo-administrator",
+            "ACCOUNT",
+            knownAccountId,
+            DateTimeOffset.UtcNow,
+            new { marker = "known-ownership" });
+        var blankResourceEventId = await CreateEventAsync(
+            "demo-administrator",
+            "ACCOUNT",
+            NewIdentifier("blank-resource"),
+            DateTimeOffset.UtcNow.AddSeconds(1),
+            new { marker = "blank-resource" });
+        var unrelatedResourceEventId = await CreateEventAsync(
+            "demo-administrator",
+            "USER",
+            NewIdentifier("user-resource"),
+            DateTimeOffset.UtcNow.AddSeconds(2),
+            new { marker = "unrelated-resource" });
+        var explicitlyOwnedEventId = await CreateEventAsync(
+            "demo-administrator",
+            "ACCOUNT",
+            NewIdentifier("resource-owner"),
+            DateTimeOffset.UtcNow.AddSeconds(3),
+            new { marker = "explicit-owner" });
+
+        await _fixture.SetEventOwnershipMetadataAsync(
+            knownOwnershipEventId,
+            "ACCOUNT",
+            knownAccountId,
+            null);
+        await _fixture.SetEventOwnershipMetadataAsync(
+            blankResourceEventId,
+            "ACCOUNT",
+            "",
+            null);
+        await _fixture.SetEventOwnershipMetadataAsync(
+            unrelatedResourceEventId,
+            "USER",
+            NewIdentifier("different-user-resource"),
+            null);
+        await _fixture.SetEventOwnershipMetadataAsync(
+            explicitlyOwnedEventId,
+            "ACCOUNT",
+            NewIdentifier("different-resource-owner"),
+            "trusted-existing-owner");
+
+        await _fixture.ReapplyOwnershipMigrationAsync();
+
+        Assert.Equal(
+            knownAccountId,
+            await _fixture.GetEventAccountIdAsync(knownOwnershipEventId));
+        Assert.Null(await _fixture.GetEventAccountIdAsync(blankResourceEventId));
+        Assert.Null(await _fixture.GetEventAccountIdAsync(unrelatedResourceEventId));
+        Assert.Equal(
+            "trusted-existing-owner",
+            await _fixture.GetEventAccountIdAsync(explicitlyOwnedEventId));
+
+        await _fixture.ReapplyOwnershipMigrationAsync();
+
+        Assert.Equal(
+            knownAccountId,
+            await _fixture.GetEventAccountIdAsync(knownOwnershipEventId));
+        Assert.Null(await _fixture.GetEventAccountIdAsync(blankResourceEventId));
+        Assert.Null(await _fixture.GetEventAccountIdAsync(unrelatedResourceEventId));
+        Assert.Equal(
+            "trusted-existing-owner",
+            await _fixture.GetEventAccountIdAsync(explicitlyOwnedEventId));
     }
 
     [SqlServerIntegrationFact]
@@ -681,6 +984,7 @@ public sealed class SqlServerApiIntegrationTests
             "/api/audit-events",
             new
             {
+                accountId = resourceId,
                 eventType = "INTEGRATION_TEST_EVENT",
                 resourceType,
                 resourceId,
@@ -700,6 +1004,21 @@ public sealed class SqlServerApiIntegrationTests
     private static string NewIdentifier(string prefix)
     {
         return $"{prefix}-{Guid.NewGuid():N}";
+    }
+
+    private static HttpRequestMessage CreateAuthorizedRequest(
+        HttpMethod method,
+        string path,
+        string token,
+        HttpContent? content = null)
+    {
+        var request = new HttpRequestMessage(method, path)
+        {
+            Content = content
+        };
+        request.Headers.Authorization =
+            new AuthenticationHeaderValue("Bearer", token);
+        return request;
     }
 
     private static JsonElement GetProperty(
@@ -834,6 +1153,61 @@ public sealed class SqlServerDatabaseFixture : IAsyncLifetime
             Convert.ToBoolean(result);
     }
 
+    public async Task<string?> GetEventAccountIdAsync(long eventId)
+    {
+        await using var connection =
+            new SqlConnection(TestConnectionString);
+        await connection.OpenAsync();
+
+        await using var command = new SqlCommand(
+            "SELECT AccountId FROM dbo.AuditEvents WHERE Id = @Id;",
+            connection);
+        command.Parameters.Add("@Id", SqlDbType.BigInt).Value = eventId;
+        var result = await command.ExecuteScalarAsync();
+
+        return result is null or DBNull ? null : (string)result;
+    }
+
+    public async Task SetEventOwnershipMetadataAsync(
+        long eventId,
+        string resourceType,
+        string resourceId,
+        string? accountId)
+    {
+        await using var connection =
+            new SqlConnection(TestConnectionString);
+        await connection.OpenAsync();
+
+        await using var command = new SqlCommand(
+            """
+            UPDATE dbo.AuditEvents
+            SET ResourceType = @ResourceType,
+                ResourceId = @ResourceId,
+                AccountId = @AccountId
+            WHERE Id = @Id;
+            """,
+            connection);
+        command.Parameters.Add("@ResourceType", SqlDbType.NVarChar, 100)
+            .Value = resourceType;
+        command.Parameters.Add("@ResourceId", SqlDbType.NVarChar, 150)
+            .Value = resourceId;
+        command.Parameters.Add("@AccountId", SqlDbType.NVarChar, 150)
+            .Value = (object?)accountId ?? DBNull.Value;
+        command.Parameters.Add("@Id", SqlDbType.BigInt).Value = eventId;
+
+        if (await command.ExecuteNonQueryAsync() != 1)
+        {
+            throw new InvalidOperationException(
+                $"Audit event {eventId} was not found in the test database.");
+        }
+    }
+
+    public Task ReapplyOwnershipMigrationAsync()
+    {
+        return ApplyMigrationScriptAsync(
+            "008_AddAuditEventAccountOwnership.sql");
+    }
+
     public async Task<byte[]> GetRedactedContentHashAsync(long eventId)
     {
         await using var connection =
@@ -914,43 +1288,49 @@ public sealed class SqlServerDatabaseFixture : IAsyncLifetime
             "003_CreateAuditEventRedactions.sql",
             "004_AddRedactedContentHash.sql",
             "006_AddAuditActorIdentity.sql",
-            "007_CreateAuditEventIdempotency.sql"
+            "007_CreateAuditEventIdempotency.sql",
+            "008_AddAuditEventAccountOwnership.sql"
         };
 
         foreach (var migrationFile in migrationFiles)
         {
-            var path = Path.Combine(
-                AppContext.BaseDirectory,
-                "DatabaseScripts",
-                migrationFile);
-            var script = await File.ReadAllTextAsync(path);
-            script = Regex.Replace(
-                script,
-                @"(?im)^[ \t]*USE[ \t]+\[?AuditLogDb\]?[ \t]*;[ \t]*\r?$",
-                string.Empty);
+            await ApplyMigrationScriptAsync(migrationFile);
+        }
+    }
 
-            var batches = Regex.Split(
-                script,
-                @"(?im)^[ \t]*GO[ \t]*\r?$");
+    private async Task ApplyMigrationScriptAsync(string migrationFile)
+    {
+        var path = Path.Combine(
+            AppContext.BaseDirectory,
+            "DatabaseScripts",
+            migrationFile);
+        var script = await File.ReadAllTextAsync(path);
+        script = Regex.Replace(
+            script,
+            @"(?im)^[ \t]*USE[ \t]+\[?AuditLogDb\]?[ \t]*;[ \t]*\r?$",
+            string.Empty);
 
-            await using var connection =
-                new SqlConnection(TestConnectionString);
-            await connection.OpenAsync();
+        var batches = Regex.Split(
+            script,
+            @"(?im)^[ \t]*GO[ \t]*\r?$");
 
-            foreach (var batch in batches)
+        await using var connection =
+            new SqlConnection(TestConnectionString);
+        await connection.OpenAsync();
+
+        foreach (var batch in batches)
+        {
+            if (string.IsNullOrWhiteSpace(batch))
             {
-                if (string.IsNullOrWhiteSpace(batch))
-                {
-                    continue;
-                }
-
-                await using var command =
-                    new SqlCommand(batch, connection)
-                    {
-                        CommandTimeout = 60
-                    };
-                await command.ExecuteNonQueryAsync();
+                continue;
             }
+
+            await using var command =
+                new SqlCommand(batch, connection)
+                {
+                    CommandTimeout = 60
+                };
+            await command.ExecuteNonQueryAsync();
         }
     }
 

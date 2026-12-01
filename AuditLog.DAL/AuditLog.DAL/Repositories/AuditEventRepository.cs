@@ -24,6 +24,12 @@ namespace AuditLog.DAL.Repositories
             CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(auditEvent);
+            if (string.IsNullOrWhiteSpace(auditEvent.AccountId))
+            {
+                throw new ArgumentException(
+                    "AccountId is required.",
+                    nameof(auditEvent));
+            }
 
             // Generate event content hash.
             byte[] contentHash =
@@ -153,6 +159,7 @@ namespace AuditLog.DAL.Repositories
                 (
                     EventType,
                     ActorId,
+                    AccountId,
                     CreatedBySubject,
                     CreatedByDisplayName,
                     ResourceType,
@@ -168,6 +175,7 @@ namespace AuditLog.DAL.Repositories
                 (
                     @EventType,
                     @ActorId,
+                    @AccountId,
                     @CreatedBySubject,
                     @CreatedByDisplayName,
                     @ResourceType,
@@ -189,6 +197,10 @@ namespace AuditLog.DAL.Repositories
                 insertCommand.Parameters.Add(
                     "@ActorId", SqlDbType.NVarChar, 150)
                     .Value = auditEvent.ActorId;
+
+                insertCommand.Parameters.Add(
+                    "@AccountId", SqlDbType.NVarChar, 150)
+                    .Value = auditEvent.AccountId;
 
                 insertCommand.Parameters.Add(
                     "@CreatedBySubject", SqlDbType.NVarChar, 150)
@@ -290,7 +302,8 @@ namespace AuditLog.DAL.Repositories
 
         public async Task<AuditEventRecord?> GetByIdAsync(
     long id,
-    CancellationToken cancellationToken = default)
+    CancellationToken cancellationToken,
+    string? accountId)
         {
             const string sql = """
         SELECT
@@ -303,9 +316,11 @@ namespace AuditLog.DAL.Repositories
             EventTimestampUtc,
             ContentHash,
             PreviousHash,
-            RecordHash
+            RecordHash,
+            AccountId
         FROM dbo.AuditEvents
-        WHERE Id = @Id;
+        WHERE Id = @Id
+            AND (@AccountId IS NULL OR AccountId = @AccountId);
         """;
 
             await using var connection =
@@ -317,6 +332,8 @@ namespace AuditLog.DAL.Repositories
                 new SqlCommand(sql, connection);
 
             command.Parameters.Add("@Id", SqlDbType.BigInt).Value = id;
+            command.Parameters.Add("@AccountId", SqlDbType.NVarChar, 150)
+                .Value = (object?)accountId ?? DBNull.Value;
 
             await using var reader =
                 await command.ExecuteReaderAsync(cancellationToken);
@@ -337,14 +354,15 @@ namespace AuditLog.DAL.Repositories
                 EventTimestampUtc = reader.GetDateTime(6),
                 ContentHash = (byte[])reader["ContentHash"],
                 PreviousHash = (byte[])reader["PreviousHash"],
-                RecordHash = (byte[])reader["RecordHash"]
+                RecordHash = (byte[])reader["RecordHash"],
+                AccountId = reader.IsDBNull(10) ? null : reader.GetString(10)
             };
         }
 
         public async Task<AuditEventRecord?> GetRedactedByIdAsync(
     long id,
-    CancellationToken cancellationToken = default,
-    string? accountId = null)
+    CancellationToken cancellationToken,
+    string? accountId)
         {
             const string sql = """
         SELECT
@@ -357,13 +375,13 @@ namespace AuditLog.DAL.Repositories
             A.EventTimestampUtc,
             A.ContentHash,
             A.PreviousHash,
-            A.RecordHash
+            A.RecordHash,
+            A.AccountId
         FROM dbo.AuditEvents A
         LEFT JOIN dbo.AuditEventRedactions R
             ON A.Id = R.AuditEventId
         WHERE A.Id = @Id
-            AND (@AccountId IS NULL OR
-                (A.ResourceType = 'ACCOUNT' AND A.ResourceId = @AccountId));
+            AND (@AccountId IS NULL OR A.AccountId = @AccountId);
         """;
 
             await using var connection =
@@ -395,7 +413,8 @@ namespace AuditLog.DAL.Repositories
                 EventTimestampUtc = reader.GetDateTime(6),
                 ContentHash = (byte[])reader["ContentHash"],
                 PreviousHash = (byte[])reader["PreviousHash"],
-                RecordHash = (byte[])reader["RecordHash"]
+                RecordHash = (byte[])reader["RecordHash"],
+                AccountId = reader.IsDBNull(10) ? null : reader.GetString(10)
             };
         }
 
@@ -408,8 +427,7 @@ namespace AuditLog.DAL.Repositories
                 AND (@ResourceType IS NULL OR A.ResourceType = @ResourceType)
                 AND (@ResourceId IS NULL OR A.ResourceId = @ResourceId)
                 AND (@EventType IS NULL OR A.EventType = @EventType)
-                AND (@AccountId IS NULL OR
-                    (A.ResourceType = 'ACCOUNT' AND A.ResourceId = @AccountId))
+                AND (@AccountId IS NULL OR A.AccountId = @AccountId)
                 AND (@Action IS NULL OR
                     LOWER(COALESCE(
                         NULLIF(JSON_VALUE(A.PayloadJson, '$.action'), ''),
@@ -424,7 +442,7 @@ namespace AuditLog.DAL.Repositories
             var sortExpression = query.SortBy switch
             {
                 "action" => "COALESCE(NULLIF(JSON_VALUE(A.PayloadJson, '$.action'), ''), A.EventType)",
-                "accountId" => "A.ResourceId",
+                "accountId" => "A.AccountId",
                 _ => "A.EventTimestampUtc"
             };
             var sortDirection =
@@ -451,7 +469,8 @@ namespace AuditLog.DAL.Repositories
                     A.EventTimestampUtc,
                     A.ContentHash,
                     A.PreviousHash,
-                    A.RecordHash
+                    A.RecordHash,
+                    A.AccountId
                 FROM dbo.AuditEvents A
                 LEFT JOIN dbo.AuditEventRedactions R
                     ON A.Id = R.AuditEventId
@@ -527,7 +546,10 @@ namespace AuditLog.DAL.Repositories
                         EventTimestampUtc = reader.GetDateTime(6),
                         ContentHash = (byte[])reader["ContentHash"],
                         PreviousHash = (byte[])reader["PreviousHash"],
-                        RecordHash = (byte[])reader["RecordHash"]
+                        RecordHash = (byte[])reader["RecordHash"],
+                        AccountId = reader.IsDBNull(10)
+                            ? null
+                            : reader.GetString(10)
                     });
                 }
             }

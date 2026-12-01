@@ -22,7 +22,7 @@ namespace AuditLog.DAL.Repositories
             string? actorId,
             string? resourceId,
             CancellationToken cancellationToken,
-            string? accountId = null)
+            string? accountId)
         {
             const string sql = """
                 SELECT
@@ -43,7 +43,8 @@ namespace AuditLog.DAL.Repositories
                     CASE WHEN R.AuditEventId IS NULL
                         THEN CAST(0 AS BIT)
                         ELSE CAST(1 AS BIT)
-                    END AS IsRedacted
+                    END AS IsRedacted,
+                    A.AccountId
                 FROM dbo.AuditEvents A
                 LEFT JOIN dbo.AuditEventRedactions R
                     ON A.Id = R.AuditEventId
@@ -53,8 +54,7 @@ namespace AuditLog.DAL.Repositories
                     (@ToUtc IS NULL OR A.EventTimestampUtc < @ToUtc)
                     AND (@ActorId IS NULL OR A.ActorId = @ActorId)
                     AND (@ResourceId IS NULL OR A.ResourceId = @ResourceId)
-                    AND (@AccountId IS NULL OR
-                        (A.ResourceType = 'ACCOUNT' AND A.ResourceId = @AccountId))
+                    AND (@AccountId IS NULL OR A.AccountId = @AccountId)
                 ORDER BY A.EventTimestampUtc, A.Id;
                 """;
 
@@ -107,7 +107,8 @@ namespace AuditLog.DAL.Repositories
                         : reader.GetString(11),
                     PreviousHash = reader.GetString(12),
                     RecordHash = reader.GetString(13),
-                    IsRedacted = reader.GetBoolean(14)
+                    IsRedacted = reader.GetBoolean(14),
+                    AccountId = reader.IsDBNull(15) ? null : reader.GetString(15)
                 });
             }
 
