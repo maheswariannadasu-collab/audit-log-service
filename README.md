@@ -333,7 +333,16 @@ dotnet user-secrets set "Jwt:SigningKey" "<random-key-of-at-least-32-characters>
 ```
 
 The local `Jwt:Mode` setting is `Local`; issuer, audience, and authority are
-configurable in `appsettings.json`. Get a demo token:
+configurable in `appsettings.json`. Local demo authentication is available only
+in Development and Test. For each demo user, configure
+`Jwt:DemoUsers:<username>:PasswordHash` in user secrets or another trusted
+secret store. The value must use the `v1$iterations$salt$hash` format with a
+cryptographically random salt and PBKDF2-HMAC-SHA256 (210,000 to 1,000,000
+iterations); plaintext passwords are not accepted as configuration. Account
+assignments are server-side settings in `Jwt:DemoUsers:<username>:AccountId`.
+Permissions are fixed by the server-side role map.
+
+Get a demo token using the configured username and password:
 
 ```http
 POST /auth/token
@@ -341,9 +350,12 @@ Content-Type: application/json
 
 {
   "username": "AuditWriter",
-  "accountId": "ACCOUNT100"
+  "password": "<configured-demo-password>"
 }
 ```
+
+The endpoint ignores caller-supplied permissions and account IDs; do not send
+either field.
 
 Send the returned token as `Authorization: Bearer <token>`. Missing or invalid
 tokens receive HTTP 401; valid tokens without a required permission receive

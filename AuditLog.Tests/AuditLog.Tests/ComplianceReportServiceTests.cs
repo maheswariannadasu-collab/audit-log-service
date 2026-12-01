@@ -182,7 +182,8 @@ public sealed class ComplianceReportServiceTests
 
         public Task<AuditEventRecord?> GetRedactedByIdAsync(
             long id,
-            CancellationToken cancellationToken = default) =>
+            CancellationToken cancellationToken = default,
+            string? accountId = null) =>
             throw new NotSupportedException();
     }
 }

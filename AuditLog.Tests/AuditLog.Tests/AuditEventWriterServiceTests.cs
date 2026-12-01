@@ -85,7 +85,8 @@ public sealed class AuditEventWriterServiceTests
 
         public Task<AuditEventRecord?> GetRedactedByIdAsync(
             long id,
-            CancellationToken cancellationToken = default) =>
+            CancellationToken cancellationToken = default,
+            string? accountId = null) =>
             throw new NotSupportedException();
 
         public Task<AuditEventQueryResult> QueryAsync(

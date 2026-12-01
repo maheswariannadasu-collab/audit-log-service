@@ -42,9 +42,13 @@ public sealed class AuditEventQueryServiceTests
         var repository = new RecordingAuditEventRepository();
         var service = new AuditEventQueryService(repository);
 
-        await service.GetRedactedByIdAsync(17, CancellationToken.None);
+        await service.GetRedactedByIdAsync(
+            17,
+            CancellationToken.None,
+            "ACCOUNT100");
 
         Assert.Equal(17, repository.ReceivedRedactedId);
+        Assert.Equal("ACCOUNT100", repository.ReceivedAccountId);
     }
 
     [Fact]
@@ -224,6 +228,8 @@ public sealed class AuditEventQueryServiceTests
 
         public long? ReceivedRedactedId { get; private set; }
 
+        public string? ReceivedAccountId { get; private set; }
+
         public CancellationToken ReceivedToken { get; private set; }
 
         public Task<AuditEventQueryResult> QueryAsync(
@@ -257,10 +263,12 @@ public sealed class AuditEventQueryServiceTests
 
         public Task<AuditEventRecord?> GetRedactedByIdAsync(
             long id,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default,
+            string? accountId = null)
         {
             ReceivedRedactedId = id;
             ReceivedToken = cancellationToken;
+            ReceivedAccountId = accountId;
             return Task.FromResult<AuditEventRecord?>(null);
         }
     }

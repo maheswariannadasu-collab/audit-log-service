@@ -2,6 +2,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using AuditLog.API.Auth;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Mvc;
@@ -16,10 +17,17 @@ namespace AuditLog.API.Controllers;
 public sealed class AuthController : ControllerBase
 {
     private readonly IConfiguration _configuration;
+    private readonly IWebHostEnvironment _environment;
+    private readonly ILogger<AuthController> _logger;
 
-    public AuthController(IConfiguration configuration)
+    public AuthController(
+        IConfiguration configuration,
+        IWebHostEnvironment environment,
+        ILogger<AuthController> logger)
     {
         _configuration = configuration;
+        _environment = environment;
+        _logger = logger;
     }
 
     [AllowAnonymous]
@@ -27,15 +35,10 @@ public sealed class AuthController : ControllerBase
     [EnableRateLimiting("auth-token")]
     public IActionResult IssueToken([FromBody] DemoTokenRequest request)
     {
-        if (!JwtPermissions.DemoUsers.TryGetValue(
-                request.Username,
-                out var permissions))
+        if (!_environment.IsDevelopment() &&
+            !_environment.IsEnvironment("Test"))
         {
-            return ApiProblemDetailsFactory.Status(
-                HttpContext,
-                StatusCodes.Status401Unauthorized,
-                "Unauthorized",
-                "Unknown demo user.");
+            return NotFound();
         }
 
         var mode = _configuration["Jwt:Mode"] ?? "Local";
@@ -46,6 +49,55 @@ public sealed class AuthController : ControllerBase
                 StatusCodes.Status400BadRequest,
                 "Validation failed",
                 "Local demo tokens are disabled.");
+        }
+
+        if (!JwtPermissions.DemoUsers.TryGetValue(
+                request.Username,
+                out var permissions))
+        {
+            return ApiProblemDetailsFactory.Status(
+                HttpContext,
+                StatusCodes.Status401Unauthorized,
+                "Unauthorized",
+                "Invalid username or password.");
+        }
+
+        var passwordHash = _configuration[
+            $"Jwt:DemoUsers:{request.Username}:PasswordHash"];
+        if (string.IsNullOrWhiteSpace(passwordHash))
+        {
+            _logger.LogError(
+                "No password hash is configured for demo user {Username}.",
+                request.Username);
+            return ApiProblemDetailsFactory.Status(
+                HttpContext,
+                StatusCodes.Status503ServiceUnavailable,
+                "Service unavailable",
+                "Local demo authentication is not configured.");
+        }
+
+        if (string.IsNullOrWhiteSpace(request.Password) ||
+            !DemoPasswordHashVerifier.Verify(request.Password, passwordHash))
+        {
+            return ApiProblemDetailsFactory.Status(
+                HttpContext,
+                StatusCodes.Status401Unauthorized,
+                "Unauthorized",
+                "Invalid username or password.");
+        }
+
+        var accountId = _configuration[
+            $"Jwt:DemoUsers:{request.Username}:AccountId"];
+        if (string.IsNullOrWhiteSpace(accountId))
+        {
+            _logger.LogError(
+                "No account assignment is configured for demo user {Username}.",
+                request.Username);
+            return ApiProblemDetailsFactory.Status(
+                HttpContext,
+                StatusCodes.Status500InternalServerError,
+                "Internal server error",
+                "An unexpected error occurred.");
         }
 
         var issuer = _configuration["Jwt:Issuer"] ?? "AuditLog.Local";
@@ -67,15 +119,6 @@ public sealed class AuthController : ControllerBase
             : 60;
 
         var subject = GetStableSubject(request.Username);
-        var accountId = request.AccountId?.Trim();
-        if (string.IsNullOrWhiteSpace(accountId))
-        {
-            accountId =
-                string.Equals(request.Username, "Administrator",
-                    StringComparison.Ordinal)
-                    ? "*"
-                    : "ACCOUNT100";
-        }
 
         var claims = new List<Claim>
         {
@@ -128,6 +171,4 @@ public sealed class DemoTokenRequest
     [StringLength(500, MinimumLength = 1,
         ErrorMessage = "Password must contain 1 to 500 characters.")]
     public string Password { get; init; } = string.Empty;
-
-    public string? AccountId { get; init; }
 }

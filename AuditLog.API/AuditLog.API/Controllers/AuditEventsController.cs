@@ -153,9 +153,24 @@ namespace AuditLog.API.Controllers
                     "ID must be greater than zero.");
             }
 
+            var hasAccountsManage = User.FindAll("permissions")
+                .Any(claim => claim.Value == JwtPermissions.AccountsManage);
+            string? accountId = null;
+            if (!hasAccountsManage)
+            {
+                accountId = User.FindFirst("accountId")?.Value;
+                if (string.IsNullOrWhiteSpace(accountId))
+                {
+                    return ApiProblemDetailsFactory.Status(
+                        HttpContext, 403, "Forbidden",
+                        "The token has no account assignment.");
+                }
+            }
+
             var auditEvent = await _queryService.GetRedactedByIdAsync(
                 id,
-                cancellationToken);
+                cancellationToken,
+                accountId);
 
             if (auditEvent is null)
             {

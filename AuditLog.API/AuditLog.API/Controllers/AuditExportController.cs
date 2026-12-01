@@ -28,10 +28,17 @@ namespace AuditLog.API.Controllers
             string? resourceId,
             CancellationToken cancellationToken)
         {
+            var scopeError = GetAccountScope(out var accountId);
+            if (scopeError is not null)
+            {
+                return scopeError;
+            }
+
             try
             {
                 var data = await _service.ExportJsonAsync(
-                    fromUtc, toUtc, actorId, resourceId, cancellationToken);
+                    fromUtc, toUtc, actorId, resourceId, cancellationToken,
+                    accountId);
 
                 return File(
                     data,
@@ -54,10 +61,17 @@ namespace AuditLog.API.Controllers
             string? resourceId,
             CancellationToken cancellationToken)
         {
+            var scopeError = GetAccountScope(out var accountId);
+            if (scopeError is not null)
+            {
+                return scopeError;
+            }
+
             try
             {
                 var data = await _service.ExportCsvAsync(
-                    fromUtc, toUtc, actorId, resourceId, cancellationToken);
+                    fromUtc, toUtc, actorId, resourceId, cancellationToken,
+                    accountId);
 
                 return File(
                     data,
@@ -80,6 +94,12 @@ namespace AuditLog.API.Controllers
             DateTime? toUtc,
             CancellationToken cancellationToken)
         {
+            var scopeError = GetAccountScope(out var accountId);
+            if (scopeError is not null)
+            {
+                return scopeError;
+            }
+
             try
             {
                 var data = await _service.ExportBundleAsync(
@@ -87,7 +107,8 @@ namespace AuditLog.API.Controllers
                     resourceId,
                     fromUtc,
                     toUtc,
-                    cancellationToken);
+                    cancellationToken,
+                    accountId);
 
                 return File(
                     data,
@@ -99,6 +120,27 @@ namespace AuditLog.API.Controllers
                 return ApiProblemDetailsFactory.Status(
                     HttpContext, 400, "Validation failed", ex.Message);
             }
+        }
+
+        private IActionResult? GetAccountScope(out string? accountId)
+        {
+            var hasAccountsManage = User.FindAll("permissions")
+                .Any(claim => claim.Value == JwtPermissions.AccountsManage);
+            if (hasAccountsManage)
+            {
+                accountId = null;
+                return null;
+            }
+
+            accountId = User.FindFirst("accountId")?.Value;
+            if (!string.IsNullOrWhiteSpace(accountId))
+            {
+                return null;
+            }
+
+            return ApiProblemDetailsFactory.Status(
+                HttpContext, 403, "Forbidden",
+                "The token has no account assignment.");
         }
     }
 }

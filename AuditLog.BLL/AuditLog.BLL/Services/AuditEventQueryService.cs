@@ -28,14 +28,16 @@ namespace AuditLog.BLL.Services
                 cancellationToken);
         }
 
-        public async Task<AuditEventRecord?> GetRedactedByIdAsync(
-        long id,
-        CancellationToken cancellationToken)
-            {
-                return await _repository.GetRedactedByIdAsync(
-                    id,
-                    cancellationToken);
-            }
+        public Task<AuditEventRecord?> GetRedactedByIdAsync(
+            long id,
+            CancellationToken cancellationToken,
+            string? accountId = null)
+        {
+            return _repository.GetRedactedByIdAsync(
+                id,
+                cancellationToken,
+                accountId);
+        }
 
         public Task<AuditEventQueryResult> QueryAsync(
             AuditEventQuery query,

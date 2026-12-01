@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using AuditLog.API.Auth;
 using AuditLog.BLL.Interfaces;
@@ -22,9 +23,11 @@ public sealed class JwtAuthorizationTests
     : IClassFixture<JwtAuthorizationApiFactory>
 {
     private readonly HttpClient _client;
+    private readonly JwtAuthorizationApiFactory _factory;
 
     public JwtAuthorizationTests(JwtAuthorizationApiFactory factory)
     {
+        _factory = factory;
         _client = factory.CreateClient();
     }
 
@@ -220,6 +223,184 @@ public sealed class JwtAuthorizationTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
+    [Theory]
+    [MemberData(nameof(ConfiguredDemoUsers))]
+    public async Task ValidCredentialsForEachConfiguredDemoUser_IssueConfiguredToken(
+        string username,
+        string accountId)
+    {
+        using var factory = new JwtAuthorizationApiFactory();
+        using var client = factory.CreateClient();
+        var response = await client.PostAsJsonAsync(
+            "/auth/token",
+            new
+            {
+                username,
+                password = JwtAuthorizationApiFactory.TestPassword(username)
+            });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var tokenResponse =
+            await response.Content.ReadFromJsonAsync<TokenResponse>();
+        Assert.NotNull(tokenResponse);
+
+        var token = new JwtSecurityTokenHandler()
+            .ReadJwtToken(tokenResponse.AccessToken);
+        Assert.Equal($"demo-{username.ToLowerInvariant()}", token.Subject);
+        Assert.Equal("AUDITLOG-DEMO", token.Claims
+            .Single(claim => claim.Type == "tid").Value);
+        Assert.Equal(accountId, token.Claims
+            .Single(claim => claim.Type == "accountId").Value);
+        Assert.Equal(
+            JwtPermissions.DemoUsers[username].OrderBy(permission => permission),
+            token.Claims
+                .Where(claim => claim.Type == "permissions")
+                .Select(claim => claim.Value)
+                .OrderBy(permission => permission));
+        Assert.False(string.IsNullOrWhiteSpace(token.Id));
+        Assert.True(token.Payload.ContainsKey("exp"));
+        Assert.True(token.ValidTo > DateTime.UtcNow);
+    }
+
+    [Fact]
+    public async Task IncorrectAdministratorPassword_ReturnsUnauthorized()
+    {
+        using var factory = new JwtAuthorizationApiFactory();
+        using var client = factory.CreateClient();
+        var response = await client.PostAsJsonAsync(
+            "/auth/token",
+            new { username = "Administrator", password = "incorrect" });
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task EmptyPassword_IsRejected()
+    {
+        using var factory = new JwtAuthorizationApiFactory();
+        using var client = factory.CreateClient();
+        var response = await client.PostAsJsonAsync(
+            "/auth/token",
+            new { username = "AuditWriter", password = "" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task UnknownUsername_ReturnsUnauthorized()
+    {
+        using var factory = new JwtAuthorizationApiFactory();
+        using var client = factory.CreateClient();
+        var response = await client.PostAsJsonAsync(
+            "/auth/token",
+            new { username = "UnknownUser", password = "anything" });
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task RequestingAdministratorPermissions_DoesNotGrantThem()
+    {
+        using var factory = new JwtAuthorizationApiFactory();
+        using var client = factory.CreateClient();
+        var response = await client.PostAsJsonAsync(
+            "/auth/token",
+            new
+            {
+                username = "AuditWriter",
+                password = JwtAuthorizationApiFactory.TestPassword("AuditWriter"),
+                permissions = new[] { JwtPermissions.AccountsManage }
+            });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var tokenResponse =
+            await response.Content.ReadFromJsonAsync<TokenResponse>();
+        Assert.NotNull(tokenResponse);
+        var token = new JwtSecurityTokenHandler()
+            .ReadJwtToken(tokenResponse.AccessToken);
+        Assert.Equal(
+            JwtPermissions.DemoUsers["AuditWriter"],
+            token.Claims
+                .Where(claim => claim.Type == "permissions")
+                .Select(claim => claim.Value));
+        Assert.DoesNotContain(
+            token.Claims,
+            claim => claim.Type == "permissions" &&
+                claim.Value == JwtPermissions.AccountsManage);
+    }
+
+    [Fact]
+    public async Task InjectingAnotherAccountId_DoesNotChangeConfiguredAssignment()
+    {
+        using var factory = new JwtAuthorizationApiFactory();
+        using var client = factory.CreateClient();
+        var response = await client.PostAsJsonAsync(
+            "/auth/token",
+            new
+            {
+                username = "Auditor",
+                password = JwtAuthorizationApiFactory.TestPassword("Auditor"),
+                accountId = "ACCOUNT999"
+            });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var tokenResponse =
+            await response.Content.ReadFromJsonAsync<TokenResponse>();
+        Assert.NotNull(tokenResponse);
+        var token = new JwtSecurityTokenHandler()
+            .ReadJwtToken(tokenResponse.AccessToken);
+        Assert.Equal(
+            "ACCOUNT100",
+            token.Claims.Single(claim => claim.Type == "accountId").Value);
+    }
+
+    [Fact]
+    public async Task DemoAuthentication_IsDisabledOutsideDevelopmentAndTest()
+    {
+        using var factory = new JwtAuthorizationApiFactory("Production");
+        using var client = factory.CreateClient();
+        var response = await client.PostAsJsonAsync(
+            "/auth/token",
+            new
+            {
+                username = "Administrator",
+                password = JwtAuthorizationApiFactory.TestPassword("Administrator")
+            });
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task EventById_DoesNotReturnAnotherAccountsEvent()
+    {
+        using var request = CreateRequest(
+            HttpMethod.Get,
+            "/api/audit-events/321",
+            JwtAuthorizationApiFactory.CreateToken(
+                "Auditor",
+                "ACCOUNT100"));
+
+        var response = await _client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Export_UsesTokenAccountEvenWhenResourceFilterTargetsAnotherAccount()
+    {
+        using var request = CreateRequest(
+            HttpMethod.Get,
+            "/api/audit-export/json?resourceId=ACCOUNT200",
+            JwtAuthorizationApiFactory.CreateToken(
+                "SecurityOperator",
+                "ACCOUNT100"));
+
+        var response = await _client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("ACCOUNT100", _factory.LastExportAccountId);
+    }
+
     [Fact]
     public async Task ActorSpoofing_IsIgnored()
     {
@@ -257,6 +438,14 @@ public sealed class JwtAuthorizationTests
             new AuthenticationHeaderValue("Bearer", token);
         return request;
     }
+
+    public static IEnumerable<object[]> ConfiguredDemoUsers =>
+        JwtAuthorizationApiFactory.ConfiguredDemoUsers;
+
+    private sealed record TokenResponse(
+        string AccessToken,
+        string TokenType,
+        DateTime ExpiresAtUtc);
 }
 
 public sealed class JwtAuthorizationApiFactory
@@ -266,6 +455,34 @@ public sealed class JwtAuthorizationApiFactory
     internal const string Audience = "audit-log-api";
     internal const string SigningKey =
         "assignment-only-test-signing-key-32-characters";
+
+    private readonly string _environment;
+
+    public JwtAuthorizationApiFactory() : this("Test")
+    {
+    }
+
+    internal JwtAuthorizationApiFactory(string environment)
+    {
+        _environment = environment;
+    }
+
+    public string? LastExportAccountId =>
+        Services.GetRequiredService<StubAuditExportRepository>()
+            .LastAccountId;
+
+    public static IEnumerable<object[]> ConfiguredDemoUsers =>
+        new[]
+        {
+            new object[] { "AuditWriter", "ACCOUNT100" },
+            new object[] { "Auditor", "ACCOUNT100" },
+            new object[] { "ComplianceReader", "ACCOUNT100" },
+            new object[] { "SecurityOperator", "ACCOUNT100" },
+            new object[] { "Administrator", "*" }
+        };
+
+    public static string TestPassword(string username) =>
+        $"test-password-{username}";
 
     public static string CreateToken(
         string username,
@@ -305,18 +522,27 @@ public sealed class JwtAuthorizationApiFactory
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        builder.UseEnvironment(_environment);
         builder.ConfigureAppConfiguration((_, configuration) =>
         {
-            configuration.AddInMemoryCollection(
-                new Dictionary<string, string?>
-                {
-                    ["Jwt:Mode"] = "Local",
-                    ["Jwt:Issuer"] = Issuer,
-                    ["Jwt:Audience"] = Audience,
-                    ["Jwt:SigningKey"] = SigningKey,
-                    ["ConnectionStrings:AuditLogDb"] =
-                        "Server=127.0.0.1,1;Connect Timeout=1;Encrypt=False;TrustServerCertificate=True"
-                });
+            var settings = new Dictionary<string, string?>
+            {
+                ["Jwt:Mode"] = "Local",
+                ["Jwt:Issuer"] = Issuer,
+                ["Jwt:Audience"] = Audience,
+                ["Jwt:SigningKey"] = SigningKey,
+                ["ConnectionStrings:AuditLogDb"] =
+                    "Server=127.0.0.1,1;Connect Timeout=1;Encrypt=False;TrustServerCertificate=True"
+            };
+            foreach (var (username, accountId) in ConfiguredDemoUsers
+                .Select(user => ((string)user[0], (string)user[1])))
+            {
+                settings[$"Jwt:DemoUsers:{username}:AccountId"] = accountId;
+                settings[$"Jwt:DemoUsers:{username}:PasswordHash"] =
+                    CreatePasswordHash(TestPassword(username));
+            }
+
+            configuration.AddInMemoryCollection(settings);
         });
 
         builder.ConfigureTestServices(services =>
@@ -327,7 +553,28 @@ public sealed class JwtAuthorizationApiFactory
             services.RemoveAll<IComplianceReportService>();
             services.AddSingleton<IComplianceReportService,
                 StubComplianceReportService>();
+            services.RemoveAll<IAuditEventRepository>();
+            services.AddSingleton<IAuditEventRepository,
+                StubAuditEventRepository>();
+            services.RemoveAll<IAuditExportRepository>();
+            services.AddSingleton<StubAuditExportRepository>();
+            services.AddSingleton<IAuditExportRepository>(
+                provider => provider.GetRequiredService<
+                    StubAuditExportRepository>());
         });
+    }
+
+    private static string CreatePasswordHash(string password)
+    {
+        const int iterations = 210_000;
+        var salt = RandomNumberGenerator.GetBytes(16);
+        var hash = Rfc2898DeriveBytes.Pbkdf2(
+            Encoding.UTF8.GetBytes(password),
+            salt,
+            iterations,
+            HashAlgorithmName.SHA256,
+            32);
+        return $"v1${iterations}${Convert.ToBase64String(salt)}${Convert.ToBase64String(hash)}";
     }
 
     private sealed class StubComplianceReportService
@@ -347,5 +594,82 @@ public sealed class JwtAuthorizationApiFactory
                 PageSize = query.PageSize
             });
         }
+    }
+
+    private sealed class StubAuditEventRepository : IAuditEventRepository
+    {
+        private static readonly AuditEventRecord OtherAccountEvent = new()
+        {
+            Id = 321,
+            EventType = "ACCOUNT_VIEWED",
+            ActorId = "demo-auditor",
+            ResourceType = "ACCOUNT",
+            ResourceId = "ACCOUNT200",
+            PayloadJson = "{}",
+            EventTimestampUtc = DateTime.UtcNow,
+            ContentHash = [],
+            PreviousHash = [],
+            RecordHash = []
+        };
+
+        public Task<AuditEventWriteResult> InsertAsync(
+            AuditEventData auditEvent,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult(new AuditEventWriteResult
+            {
+                Id = 322,
+                IsReplay = false
+            });
+
+        public Task<AuditEventRecord?> GetByIdAsync(
+            long id,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult<AuditEventRecord?>(
+                id == OtherAccountEvent.Id ? OtherAccountEvent : null);
+
+        public Task<AuditEventRecord?> GetRedactedByIdAsync(
+            long id,
+            CancellationToken cancellationToken = default,
+            string? accountId = null) =>
+            Task.FromResult<AuditEventRecord?>(
+                id == OtherAccountEvent.Id &&
+                (accountId is null ||
+                 (OtherAccountEvent.ResourceType == "ACCOUNT" &&
+                  OtherAccountEvent.ResourceId == accountId))
+                    ? OtherAccountEvent
+                    : null);
+
+        public Task<AuditEventQueryResult> QueryAsync(
+            AuditEventQuery query,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult(new AuditEventQueryResult
+            {
+                Items = [],
+                TotalCount = 0,
+                PageNumber = query.PageNumber,
+                PageSize = query.PageSize
+            });
+    }
+
+    private sealed class StubAuditExportRepository : IAuditExportRepository
+    {
+        public string? LastAccountId { get; private set; }
+
+        public Task<List<AuditExport>> GetAuditEventsAsync(
+            DateTime? fromUtc,
+            DateTime? toUtc,
+            string? actorId,
+            string? resourceId,
+            CancellationToken cancellationToken,
+            string? accountId = null)
+        {
+            LastAccountId = accountId;
+            return Task.FromResult(new List<AuditExport>());
+        }
+
+        public Task<List<AuditExportChainRecord>> GetChainProofAsync(
+            long throughId,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(new List<AuditExportChainRecord>());
     }
 }

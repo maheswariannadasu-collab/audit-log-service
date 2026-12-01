@@ -343,7 +343,8 @@ namespace AuditLog.DAL.Repositories
 
         public async Task<AuditEventRecord?> GetRedactedByIdAsync(
     long id,
-    CancellationToken cancellationToken = default)
+    CancellationToken cancellationToken = default,
+    string? accountId = null)
         {
             const string sql = """
         SELECT
@@ -360,7 +361,9 @@ namespace AuditLog.DAL.Repositories
         FROM dbo.AuditEvents A
         LEFT JOIN dbo.AuditEventRedactions R
             ON A.Id = R.AuditEventId
-        WHERE A.Id = @Id;
+        WHERE A.Id = @Id
+            AND (@AccountId IS NULL OR
+                (A.ResourceType = 'ACCOUNT' AND A.ResourceId = @AccountId));
         """;
 
             await using var connection =
@@ -372,6 +375,8 @@ namespace AuditLog.DAL.Repositories
                 new SqlCommand(sql, connection);
 
             command.Parameters.Add("@Id", SqlDbType.BigInt).Value = id;
+            command.Parameters.Add("@AccountId", SqlDbType.NVarChar, 150)
+                .Value = (object?)accountId ?? DBNull.Value;
 
             await using var reader =
                 await command.ExecuteReaderAsync(cancellationToken);
@@ -403,7 +408,8 @@ namespace AuditLog.DAL.Repositories
                 AND (@ResourceType IS NULL OR A.ResourceType = @ResourceType)
                 AND (@ResourceId IS NULL OR A.ResourceId = @ResourceId)
                 AND (@EventType IS NULL OR A.EventType = @EventType)
-                AND (@AccountId IS NULL OR A.ResourceId = @AccountId)
+                AND (@AccountId IS NULL OR
+                    (A.ResourceType = 'ACCOUNT' AND A.ResourceId = @AccountId))
                 AND (@Action IS NULL OR
                     LOWER(COALESCE(
                         NULLIF(JSON_VALUE(A.PayloadJson, '$.action'), ''),

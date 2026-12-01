@@ -35,13 +35,22 @@ first). An account with no matching audit events returns an empty page.
 ### Access control
 
 All Scenario A, B, and C API controllers require JWT Bearer authentication.
-The local token endpoint is `POST /auth/token`. Supported demo users are
-`AuditWriter`, `Auditor`, `ComplianceReader`, `SecurityOperator`, and
-`Administrator`.
+The local token endpoint is `POST /auth/token` and is enabled only in the
+Development and Test environments. Supported demo users are `AuditWriter`,
+`Auditor`, `ComplianceReader`, `SecurityOperator`, and `Administrator`.
 
 ```powershell
 dotnet user-secrets set "Jwt:SigningKey" "<random-key-of-at-least-32-characters>" --project AuditLog.API\AuditLog.API\AuditLog.API.csproj
+dotnet user-secrets set "Jwt:DemoUsers:Auditor:PasswordHash" "<PBKDF2 password hash>" --project AuditLog.API\AuditLog.API\AuditLog.API.csproj
 ```
+
+Configure a PBKDF2-HMAC-SHA256 password hash for every demo user in user
+secrets or another trusted secret store. Hashes use the
+`v1$iterations$salt$hash` format with 210,000 to 1,000,000 iterations. Never
+put plaintext demo passwords in application settings. The demo user's account
+assignment is configured server-side under
+`Jwt:DemoUsers:<username>:AccountId`; permissions are fixed by the server-side
+role map. Token requests contain only `username` and `password`.
 
 The local mode validates issuer, audience, signature, expiry, and lifetime
 with zero clock skew. The issuer and audience come from `Jwt:Issuer` and
@@ -51,7 +60,9 @@ Requests without a valid token receive HTTP 401. A valid token without
 
 For account access, the route account ID must equal the JWT `accountId` claim
 unless the token has `audit.accounts.manage`. The report service always receives
-the authorized route account ID as its account filter.
+the authorized route account ID as its account filter. Event-by-ID reads and
+exports are scoped to the JWT account for non-administrators; an optional
+resource filter cannot broaden that scope.
 
 ### Example request
 

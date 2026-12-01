@@ -278,7 +278,8 @@ public sealed class AuditEventsControllerTests
 
         public Task<AuditEventRecord?> GetRedactedByIdAsync(
             long id,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default,
+            string? accountId = null)
         {
             GetRedactedCallCount++;
             return Task.FromResult<AuditEventRecord?>(
@@ -536,7 +537,7 @@ public sealed class AuditExportControllerTests
     [Fact]
     public async Task ExportJson_ReturnsJsonFile()
     {
-        var controller = new AuditExportController(
+        var controller = CreateController(
             new StubExportService { Data = [1, 2, 3] });
 
         var result = Assert.IsType<FileContentResult>(
@@ -550,7 +551,7 @@ public sealed class AuditExportControllerTests
     [Fact]
     public async Task ExportCsv_ReturnsCsvFile()
     {
-        var controller = new AuditExportController(
+        var controller = CreateController(
             new StubExportService { Data = [4, 5] });
 
         var result = Assert.IsType<FileContentResult>(
@@ -564,7 +565,7 @@ public sealed class AuditExportControllerTests
     [Fact]
     public async Task ExportBundle_ReturnsJsonBundleFile()
     {
-        var controller = new AuditExportController(
+        var controller = CreateController(
             new StubExportService { Data = [6] });
 
         var result = Assert.IsType<FileContentResult>(
@@ -586,7 +587,7 @@ public sealed class AuditExportControllerTests
     [InlineData("bundle")]
     public async Task ExportActions_MapArgumentExceptionToBadRequest(string format)
     {
-        var controller = new AuditExportController(
+        var controller = CreateController(
             new StubExportService
             {
                 ExceptionToThrow = new ArgumentException("invalid filter")
@@ -607,6 +608,23 @@ public sealed class AuditExportControllerTests
         Assert.Equal(StatusCodes.Status400BadRequest, problem.StatusCode);
     }
 
+    private static AuditExportController CreateController(
+        IAuditExportService service)
+    {
+        var controller = new AuditExportController(service);
+        controller.ControllerContext = new ControllerContext
+        {
+            HttpContext = new DefaultHttpContext
+            {
+                User = new ClaimsPrincipal(
+                    new ClaimsIdentity(
+                        [new Claim("accountId", "ACCOUNT100")],
+                        "test"))
+            }
+        };
+        return controller;
+    }
+
     private sealed class StubExportService : IAuditExportService
     {
         public byte[] Data { get; init; } = [];
@@ -618,7 +636,8 @@ public sealed class AuditExportControllerTests
             DateTime? toUtc,
             string? actorId,
             string? resourceId,
-            CancellationToken cancellationToken) =>
+            CancellationToken cancellationToken,
+            string? accountId = null) =>
             GetData();
 
         public Task<byte[]> ExportCsvAsync(
@@ -626,7 +645,8 @@ public sealed class AuditExportControllerTests
             DateTime? toUtc,
             string? actorId,
             string? resourceId,
-            CancellationToken cancellationToken) =>
+            CancellationToken cancellationToken,
+            string? accountId = null) =>
             GetData();
 
         public Task<byte[]> ExportBundleAsync(
@@ -634,7 +654,8 @@ public sealed class AuditExportControllerTests
             string? resourceId,
             DateTime? fromUtc,
             DateTime? toUtc,
-            CancellationToken cancellationToken) =>
+            CancellationToken cancellationToken,
+            string? accountId = null) =>
             GetData();
 
         private Task<byte[]> GetData()

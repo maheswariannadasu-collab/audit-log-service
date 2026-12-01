@@ -17,7 +17,8 @@ namespace AuditLog.BLL.Interfaces
 
         Task<AuditEventRecord?> GetRedactedByIdAsync(
         long id,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default,
+        string? accountId = null);
 
         Task<AuditEventQueryResult> QueryAsync(
             AuditEventQuery query,

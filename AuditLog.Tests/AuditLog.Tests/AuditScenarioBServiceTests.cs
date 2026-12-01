@@ -335,6 +335,25 @@ public sealed class AuditScenarioBServiceTests
     }
 
     [Fact]
+    public async Task ExportJsonAsync_ForwardsAccountScopeToRepository()
+    {
+        var repository = new RecordingExportRepository();
+        var service = new AuditExportService(
+            repository,
+            new AuditHashingService());
+
+        await service.ExportJsonAsync(
+            null,
+            null,
+            null,
+            null,
+            CancellationToken.None,
+            "ACCOUNT100");
+
+        Assert.Equal("ACCOUNT100", repository.ReceivedAccountId);
+    }
+
+    [Fact]
     public async Task ExportCsvAsync_EscapesFieldsAndIncludesHeaders()
     {
         var record = CreateExportRecord(
@@ -618,6 +637,8 @@ public sealed class AuditScenarioBServiceTests
 
         public string? ReceivedResourceId { get; private set; }
 
+        public string? ReceivedAccountId { get; private set; }
+
         public long? ReceivedThroughId { get; private set; }
 
         public Exception? ExceptionToThrow { get; init; }
@@ -627,7 +648,8 @@ public sealed class AuditScenarioBServiceTests
             DateTime? toUtc,
             string? actorId,
             string? resourceId,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            string? accountId = null)
         {
             if (ExceptionToThrow is not null)
             {
@@ -638,6 +660,7 @@ public sealed class AuditScenarioBServiceTests
             ReceivedToUtc = toUtc;
             ReceivedActorId = actorId;
             ReceivedResourceId = resourceId;
+            ReceivedAccountId = accountId;
             return Task.FromResult(events ?? []);
         }
 

@@ -21,7 +21,8 @@ namespace AuditLog.DAL.Repositories
             DateTime? toUtc,
             string? actorId,
             string? resourceId,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            string? accountId = null)
         {
             const string sql = """
                 SELECT
@@ -52,6 +53,8 @@ namespace AuditLog.DAL.Repositories
                     (@ToUtc IS NULL OR A.EventTimestampUtc < @ToUtc)
                     AND (@ActorId IS NULL OR A.ActorId = @ActorId)
                     AND (@ResourceId IS NULL OR A.ResourceId = @ResourceId)
+                    AND (@AccountId IS NULL OR
+                        (A.ResourceType = 'ACCOUNT' AND A.ResourceId = @AccountId))
                 ORDER BY A.EventTimestampUtc, A.Id;
                 """;
 
@@ -72,6 +75,8 @@ namespace AuditLog.DAL.Repositories
                 .Value = (object?)actorId ?? DBNull.Value;
             command.Parameters.Add("@ResourceId", SqlDbType.NVarChar, 150)
                 .Value = (object?)resourceId ?? DBNull.Value;
+            command.Parameters.Add("@AccountId", SqlDbType.NVarChar, 150)
+                .Value = (object?)accountId ?? DBNull.Value;
 
             await connection.OpenAsync(cancellationToken);
 

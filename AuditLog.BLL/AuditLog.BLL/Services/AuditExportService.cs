@@ -24,13 +24,15 @@ namespace AuditLog.BLL.Services
             DateTime? toUtc,
             string? actorId,
             string? resourceId,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            string? accountId = null)
         {
             ValidateRange(fromUtc, toUtc);
             ValidateFilters(actorId, resourceId);
 
             var records = await _repository.GetAuditEventsAsync(
-                fromUtc, toUtc, actorId, resourceId, cancellationToken);
+                fromUtc, toUtc, actorId, resourceId, cancellationToken,
+                accountId);
             AddMissingRedactedHashes(records);
 
             return JsonSerializer.SerializeToUtf8Bytes(
@@ -46,13 +48,15 @@ namespace AuditLog.BLL.Services
             DateTime? toUtc,
             string? actorId,
             string? resourceId,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            string? accountId = null)
         {
             ValidateRange(fromUtc, toUtc);
             ValidateFilters(actorId, resourceId);
 
             var records = await _repository.GetAuditEventsAsync(
-                fromUtc, toUtc, actorId, resourceId, cancellationToken);
+                fromUtc, toUtc, actorId, resourceId, cancellationToken,
+                accountId);
             AddMissingRedactedHashes(records);
 
             var csv = new StringBuilder();
@@ -88,7 +92,8 @@ namespace AuditLog.BLL.Services
             string? resourceId,
             DateTime? fromUtc,
             DateTime? toUtc,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            string? accountId = null)
         {
             ValidateRange(fromUtc, toUtc);
             ValidateFilters(actorId, resourceId);
@@ -101,7 +106,8 @@ namespace AuditLog.BLL.Services
             }
 
             var events = await _repository.GetAuditEventsAsync(
-                fromUtc, toUtc, actorId, resourceId, cancellationToken);
+                fromUtc, toUtc, actorId, resourceId, cancellationToken,
+                accountId);
             AddMissingRedactedHashes(events);
 
             var throughId = events.Count == 0
