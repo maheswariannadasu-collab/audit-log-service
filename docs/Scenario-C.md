@@ -114,12 +114,11 @@ date-bound and pagination forwarding, report-field projection, invalid account
 and date-range handling, and JWT permission/account assignment behavior.
 
 SQL Server integration tests exercise the report endpoint against persisted
-account events, including date filtering and pagination. The engineer confirmed
-Scenario C was also tested against the target SQL Server database and that
-migrations `001`–`004` were historically confirmed applied. Scripts `006` and
-`007` have not been separately confirmed against the target database. See
-[Test-Coverage.md](Test-Coverage.md) for the integration-test command and
-results.
+account events, including date filtering and pagination. Earlier target
+database checks were developer-reported; no command output or result artifact
+was supplied for those manual checks. They are not current automated
+validation evidence. See [Test-Coverage.md](Test-Coverage.md) for the
+integration-test command and current/historical results.
 
 ## Remaining production considerations
 

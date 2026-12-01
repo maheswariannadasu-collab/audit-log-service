@@ -1,29 +1,54 @@
 # Test Execution and Coverage
 
-## Latest verified test run
+## Latest automated test run
 
-- Run: 2026-12-01
+The latest Copilot-controlled full-suite run was performed on 2026-12-01 with
+SQL Server integration enabled:
+
 - Target framework: .NET 10
-- Discovered: **222**
-- Passed: **222**
-- Failed: **0**
+- Total: **226**
+- Passed: **207**
+- Failed: **19**
 - Skipped: **0**
-- SQL Server integration tests: **16 passed, 0 failed, 0 skipped**.
-- Full-suite TRX: [full-suite.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/meaningful-bll-coverage-20261201-2120/full-suite.trx)
-- Cobertura report: [coverage.cobertura.xml](../AuditLog.Tests/AuditLog.Tests/TestResults/meaningful-bll-coverage-20261201-2120/67e26600-a908-4071-9647-44c3f9ea8332/coverage.cobertura.xml)
+- Duration: **31.55 seconds**
+- TRX: [full-suite-after.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/integrity-scan-final/full-suite-after.trx)
 
-The previous full-suite attempt passed 214 tests and failed one SQL integration
-test on a SQL command timeout (`SqlException`, error -2) while creating an
-event in `AccountAuthorization_ScopesReadsExportsAndRedactionInSqlServer`.
-That run is preserved in
-[AuditLog.Tests-20261201-historical-migration-full.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/20261201-historical-migration-full/AuditLog.Tests-20261201-historical-migration-full.trx).
-The current 222/222 full-suite run, including all 16 SQL Server integration
-tests, is recorded in the TRX linked above.
+All 19 SQL Server integration cases failed during LocalDB connection or
+fixture/database setup. They did not reach their test assertions. The build
+completed, and the 207 non-SQL tests passed. The full suite is therefore not a
+passing validation.
+
+The separate SQL integration filter recorded **0 passed, 19 failed, 0
+skipped** in [sql-integration-after.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/integrity-scan-final/sql-integration-after.trx).
+The targeted concurrent-writer test also failed before executing its body
+during fixture setup; see
+[concurrent-writers-post-full-retry.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/integrity-scan-final/concurrent-writers-post-full-retry.trx).
+Focused `AuditIntegrityServiceTests` passed **15/15** in
+[integrity-service-focused.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/integrity-scan-final/integrity-service-focused.trx).
+
+LocalDB diagnostics during these attempts reported a buffer-pool memory error,
+slow database recovery, and login/database-creation timeouts. These failures
+are recorded as test-environment setup failures, not successful SQL
+application-level validation.
+
+## Historical successful test and coverage run
+
+The earlier Copilot-controlled run on 2026-12-01 passed **222/222**, including
+**16 SQL Server integration tests**. This is historical evidence and does not
+supersede the later failed run:
+
+- TRX: [full-suite.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/meaningful-bll-coverage-20261201-2120/full-suite.trx)
+- Cobertura: [coverage.cobertura.xml](../AuditLog.Tests/AuditLog.Tests/TestResults/meaningful-bll-coverage-20261201-2120/67e26600-a908-4071-9647-44c3f9ea8332/coverage.cobertura.xml)
+
+The developer also reported earlier manual validation against a target SQL
+Server. No command output or result artifact was supplied for those checks;
+they are distinguished from the Copilot-controlled test runs in
+[AI-Usage-Log.md](AI-Usage-Log.md).
 
 The integration tests use a real SQL Server database. The fixture creates a
 uniquely named disposable database (`AuditLogIntegration_<id>`), applies
 scripts `001`, `002`, `003`, `004`, `006`, `007`, and `008`, runs the tests,
-and drops the database afterward.
+and drops the database afterward when fixture cleanup completes.
 The historical ownership migration test also creates and drops its own
 disposable `AuditLogUpgrade_<id>` database. It applies scripts through `007`,
 inserts three synthetic pre-008 audit records, applies `008`, and verifies
@@ -44,8 +69,9 @@ dotnet test AuditLog.Tests\AuditLog.Tests\AuditLog.Tests.csproj
 
 Both variables are required to run the SQL Server integration tests. Do not
 point the admin connection at a production or shared development instance.
-The latest full-suite run used the opt-in configuration against LocalDB; all
-16 SQL integration tests passed. No production database was used.
+The historical 16/16 run used the opt-in configuration against disposable
+LocalDB databases. The latest run did not complete fixture setup; no production
+database was used.
 
 To run only the SQL Server integration tests, use the same environment
 variables and add:
@@ -78,14 +104,17 @@ uses the real API and SQL repositories. It covers:
   definitive `ACCOUNT` ownership backfill, preservation of event IDs/payloads/
   hashes, and denial of account-scoped reads for unassigned events.
 
-The latest SQL validation is against disposable LocalDB databases. It does not
-represent a migration run against an application, shared-development, or
-production database.
+The latest SQL run targeted disposable LocalDB databases, but failed during
+connection/fixture setup before the test bodies executed. Earlier successful
+SQL tests also used disposable LocalDB databases. Neither run represents a
+migration against an application, shared-development, or production database.
 
-## Latest coverage collection
+## Latest collected coverage (historical)
 
-The fresh report was collected during the successful 222-test full-suite run,
-including all 16 SQL Server integration tests.
+The report below was collected during the historical successful 222-test
+full-suite run, including 16 SQL Server integration tests. No coverage report
+was collected during the later 226-test run or after the subsequent integrity
+streaming change.
 
 | Assembly | Line coverage | Branch coverage |
 |---|---:|---:|
@@ -106,9 +135,11 @@ requirement-specific coverage percentages.
 
 ## Remaining limitations
 
-- The new migration test covers a synthetic populated pre-008 schema, not a
+- The migration test covers a synthetic populated pre-008 schema, not a
   historical production database snapshot. Upgrade paths from other schema
-  frontiers are not verified; concurrent database writers are not stress-tested.
+  frontiers are not verified.
+- The concurrent-writer regression test is present, but the latest SQL run
+  failed during fixture setup before it could execute.
 - Legacy redaction content with a null stored hash remains readable but cannot
   be independently verified; no historical hashes are inferred or backfilled.
 - The export proof is recomputed in tests, but bundles are not digitally

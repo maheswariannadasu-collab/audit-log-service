@@ -96,42 +96,19 @@ The application follows a layered architecture with separate controllers for dif
 
 ```text
 AuditLogService/
-│
-├── AuditLog.API/
+├── AuditLog.API/AuditLog.API/
 │   ├── Controllers/
-│   │   ├── AuditEventsController.cs
-│   │   ├── AuditIntegrityController.cs
-│   │   ├── AuditRetentionController.cs
-│   │   ├── AuditRedactionController.cs
-│   │   ├── AuditExportController.cs
-│   │   └── ComplianceReportsController.cs
 │   ├── Auth/
-│   │
-│   ├── Program.cs
-│   ├── appsettings.json
 │   └── AuditLog.API.csproj
-│
-├── AuditLog.BLL/
-│   ├── Interfaces/
-│   ├── Models/
-│   └── Services/
-│
-├── AuditLog.DAL/
-│   └── Repositories/
-│
-├── AuditLog.Tests/
-│
-├── database/
-│   └── Scripts/
-│
+├── AuditLog.BLL/AuditLog.BLL/
+├── AuditLog.DAL/AuditLog.DAL/
+├── AuditLog.Tests/AuditLog.Tests/
+├── database/Scripts/
 ├── docs/
-│
 ├── ATTESTATION.md
 ├── README.md
-└── AuditLogService.sln
+└── AuditLogService.slnx
 ```
-
-*The structure above shows the intended separation of responsibilities. Keep the controller filenames aligned with your actual source files.*
 
 ## 4. Implementation Scenarios
 
@@ -144,7 +121,9 @@ The assignment is divided into three scenarios.
 Implemented functionality:
 
 - Create and retrieve audit events.
-- Capture event type, actor, resource, payload and timestamp.
+- Capture event type, action, actor, resource, payload and timestamp; the
+  required top-level action is stored as `payload.action`, and conflicting
+  action values are rejected.
 - Generate SHA-256 content hashes.
 - Maintain hash chaining using previous record hashes.
 - Use a genesis hash for the first event.
@@ -160,9 +139,12 @@ Implemented functionality:
 - AuditIntegrityRepository
 - AuditEventQueryService
 
-**Status:** Core implementation and SQL Server validation are complete,
-including integration tests and engineer-reported target-database checks.
-Concurrent-writer stress testing remains pending.
+**Status:** The implementation and regression tests are present. The latest
+SQL-enabled full-suite run did not validate the SQL paths: its 19 integration
+tests failed during LocalDB setup/login. See
+[Test-Coverage.md](docs/Test-Coverage.md) for current and historical evidence.
+An earlier SQL-enabled run passed 16 integration tests; that result is
+historical, not the current validation.
 
 ### Scenario B – Retention, Redaction and Export
 
@@ -196,10 +178,12 @@ Concurrent-writer stress testing remains pending.
 - AuditRedactionRepository
 - AuditExportRepository
 
-**Status:** Retention, redaction, and export APIs are implemented and covered
-by SQL Server integration tests, including bundle-proof recomputation.
-External signing or anchoring of bundles and production deployment validation
-remain pending.
+**Status:** Retention, redaction, and export APIs and their tests are present.
+The latest SQL-enabled full-suite run did not execute the SQL test bodies
+because LocalDB setup/login timed out. A prior 16-test SQL run passed; see
+[Test-Coverage.md](docs/Test-Coverage.md) for the distinction between current
+and historical results. External bundle signing/anchoring and production
+deployment validation remain pending.
 
 ### Scenario C – Compliance Reporting
 
@@ -219,10 +203,11 @@ Implemented functionality:
 - Reuses the existing audit-event table and query repository; no new DB
   migration is required.
 
-**Status:** Implemented for the local assessment and exercised by SQL Server
-integration tests; the engineer also confirmed validation against the target
-SQL Server database. Account assignments come from the JWT `accountId` claim
-and will require a database lookup in production.
+**Status:** Implemented with unit/API and SQL integration tests. The latest
+SQL-enabled full-suite run did not complete SQL fixture setup, so its SQL
+coverage is not current validation. Account assignments use the JWT
+`accountId` claim for this local assessment; production requires a
+database-backed assignment lookup.
 
 ## 5. Database Design
 
@@ -239,11 +224,14 @@ Database: `AuditLogDb`
 | ActorId | User or system performing the action |
 | ResourceType | Type of affected resource |
 | ResourceId | Identifier of affected resource |
+| AccountId | Persisted server-resolved account owner |
 | PayloadJson | Structured event information |
 | EventTimestampUtc | Event occurrence timestamp |
 | ContentHash | SHA-256 content hash |
 | PreviousHash | Previous record hash |
 | RecordHash | Current record hash |
+| CreatedBySubject | Authenticated JWT subject |
+| CreatedByDisplayName | Server-resolved actor display name |
 | CreatedAtUtc | Database insertion timestamp |
 | IsArchived | Archive status |
 | ArchivedAtUtc | Archive timestamp |
@@ -253,6 +241,11 @@ Database: `AuditLogDb`
 Stores redacted payload information, request metadata, and the hash of the
 current redacted payload. `ContentHash` on the event remains the original chain
 anchor.
+
+**dbo.AuditEventIdempotency**
+
+Stores idempotency keys and request hashes used to safely replay eligible
+event-creation requests.
 
 ### Hash Chain Design
 
@@ -285,8 +278,8 @@ Hash chaining helps detect modifications to stored audit records. External integ
 ### Step 1 – Clone Repository
 
 ```bash
-git clone YOUR_PRIVATE_REPOSITORY_URL
-cd AuditLogService
+git clone https://github.com/maheswariannadasu-collab/audit-log-service.git
+cd audit-log-service
 ```
 
 ### Step 2 – Restore Dependencies
@@ -307,27 +300,26 @@ Execute the SQL scripts available in:
 database/Scripts/
 ```
 
-Apply scripts `001` through `008` in order. Script `004` adds the redacted
-content hash; script `006` adds server-verified JWT actor attribution; script
-`007` adds POST audit-event idempotency storage; script `008` adds persisted
-account ownership and its query index. It backfills ownership for existing
-`ACCOUNT` resources; older events of other resource types remain unassigned and
-are available only to principals with `audit.accounts.manage` until assigned
+Apply the available scripts in this order: `001`, `002`, `003`, `004`, `006`,
+`007`, and `008` (`005` is not present). Script `004` adds the redacted content
+hash; script `006` adds server-verified JWT actor attribution; script `007`
+adds POST audit-event idempotency storage; script `008` adds persisted account
+ownership and its query index. It backfills ownership for existing `ACCOUNT`
+resources; older events of other resource types remain unassigned and are
+available only to principals with `audit.accounts.manage` until assigned
 through a trusted migration.
 
 ### Step 4 – Configure Connection String
 
-Update the connection string in `AuditLog.API/appsettings.json`.
+Configure `ConnectionStrings:AuditLogDb` in User Secrets or another trusted
+local configuration provider. For LocalDB:
 
-```json
-{
-  "ConnectionStrings": {
-    "AuditLogDb": "Server=.\\SQLEXPRESS;Database=AuditLogDb;Trusted_Connection=True;TrustServerCertificate=True;Encrypt=True;"
-  }
-}
+```powershell
+dotnet user-secrets set "ConnectionStrings:AuditLogDb" "Server=(localdb)\MSSQLLocalDB;Database=AuditLogDb;Trusted_Connection=True;TrustServerCertificate=True;Encrypt=False" --project AuditLog.API\AuditLog.API\AuditLog.API.csproj
 ```
 
-Replace the server name with your SQL Server instance.
+For SQL Server Express, substitute your local instance name. Avoid putting
+credentials in tracked configuration files.
 
 Configure a local JWT signing key using user secrets. The signing key is not
 stored in source control:
@@ -374,7 +366,7 @@ dotnet build
 ### Step 6 – Run Application
 
 ```bash
-dotnet run --project AuditLog.API
+dotnet run --project AuditLog.API\AuditLog.API\AuditLog.API.csproj
 ```
 
 Open Scalar at the development route `/scalar` or retrieve `/openapi/v1.json`
@@ -396,7 +388,7 @@ The application uses separate controllers to keep responsibilities independent.
 Example working endpoint:
 
 ```http
-GET /api/audit-events/1?id=1
+GET /api/audit-events/1
 ```
 
 Audit-event list query examples:
@@ -413,10 +405,13 @@ Supported list parameters are `accountId`, `action`, `search`, `from`, `to`,
 `action`, or `accountId`; invalid values default to `createdAt desc`.
 `page` defaults to 1, `pageSize` defaults to 50 and is capped at 100.
 The response includes `items`, `totalCount`, `pageNumber`, `pageSize`, and
-`totalPages`.
+`totalPages`. A query-string `accountId` is not proof of authorization:
+non-administrator scope comes from the JWT `accountId` claim. Cross-account
+access requires the explicit `audit.accounts.manage` permission.
 
-The current controller routes are covered by the authorization tests; see
-[Test-Coverage.md](docs/Test-Coverage.md) for the verified test results.
+Authorization tests cover the controller routes. The latest full-suite
+results and their SQL Server setup limitation are documented in
+[Test-Coverage.md](docs/Test-Coverage.md).
 
 ### Rate Limiting
 
@@ -467,7 +462,8 @@ The opt-in integration suite exercises the API against SQL Server, including
 JWT authorization, database queries, retention, redaction, exports,
 compliance reports, health checks, and tampering detection. The admin
 connection uses `master` only for database setup. The suite creates a temporary
-database named `AuditLogIntegration_<id>`, applies scripts `001`–`007`, runs the
+database named `AuditLogIntegration_<id>`, applies scripts `001`, `002`, `003`,
+`004`, `006`, `007`, and `008`, runs the
 tests against it, then drops it. The application's `AuditLogDB` is not used or
 modified. Use a dedicated test SQL Server instance, not a production or shared
 development instance.
@@ -481,7 +477,7 @@ dotnet test AuditLog.Tests\AuditLog.Tests\AuditLog.Tests.csproj
 ```
 
 The admin connection must connect to `master` and have permission to create
-and drop databases. Without both environment variables, the 11 SQL Server
+and drop databases. Without both environment variables, the 19 SQL Server
 integration tests are skipped.
 
 ### Security Testing
@@ -509,7 +505,8 @@ Usage includes:
 
 All AI-generated suggestions are reviewed and validated by the engineer before acceptance.
 
-AI usage details are maintained in the documentation folder.
+AI usage details are maintained in
+[docs/AI-Usage-Log.md](docs/AI-Usage-Log.md).
 
 ## 10. Azure Deployment Plan
 
@@ -550,18 +547,20 @@ The following areas remain limitations or require further validation:
   chain tips.
 - Redaction does not erase values from historical SQL backups or transaction
   logs.
-- Concurrent database-writer stress testing.
+- The SQL-backed concurrent-writer regression test is present, but a successful
+  run against SQL Server is still required; the latest SQL-enabled run failed
+  during LocalDB setup before that test could execute.
 - Production Azure deployment.
 
 ## 13. Project Status
 
 | Scenario | Status |
 |---|---|
-| Scenario A – Core Audit Logging | Implemented; SQL Server integration tests passed |
-| Scenario B – Retention, Redaction and Export | Implemented; SQL Server integration tests passed |
-| Scenario C – Compliance Reporting | Implemented; SQL Server integration tests passed |
+| Scenario A – Core Audit Logging | Implemented; latest SQL-enabled suite blocked during LocalDB setup |
+| Scenario B – Retention, Redaction and Export | Implemented; latest SQL-enabled suite blocked during LocalDB setup |
+| Scenario C – Compliance Reporting | Implemented; latest SQL-enabled suite blocked during LocalDB setup |
 | Architecture Documentation | Prepared |
-| Automated Testing | Unit tests and opt-in SQL Server integration tests; latest default run: 132 passed |
+| Automated Testing | Latest full run: 207 passed, 19 failed, 0 skipped; all 19 failures were SQL integration setup/login timeouts |
 | Azure Deployment | Planned |
 
 ## 14. Author and Ownership

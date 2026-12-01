@@ -89,11 +89,12 @@ or sign chain checkpoints with a separately protected key.
 
 ## Database setup
 
-Apply scripts `001` through `007` in order. Script `004` adds the
-redacted-content hash used by verification and export; script `006` adds
-server-verified JWT actor attribution; script `007` adds audit-event
-idempotency storage. No script removes old redaction values
-from backups or transaction logs.
+Apply the available scripts in this order: `001`, `002`, `003`, `004`, `006`,
+`007`, and `008` (`005` is not present). Script `004` adds the redacted-content
+hash used by verification and export; script `006` adds server-verified JWT
+actor attribution; script `007` adds audit-event idempotency storage; and
+script `008` adds persisted account ownership. No script removes old redaction
+values from backups or transaction logs.
 
 ## Validation
 
@@ -107,14 +108,17 @@ directly changes stored payload data and verifies that chain checking detects
 the tampering.
 
 Run the integration suite as documented in
-[Test-Coverage.md](Test-Coverage.md). The engineer confirmed migrations
-`001`–`004` were historically confirmed applied to the target database and Scenario B operations were
-validated against SQL Server.
+[Test-Coverage.md](Test-Coverage.md). Earlier target-database checks were
+developer-reported; no command output or result artifact was supplied for
+those manual checks. They are not current automated validation evidence.
 
 ## Status and remaining limitations
 
-The retention, redaction, and export APIs are implemented and covered by
-passing SQL Server integration tests. Hash-only bundle proofs are verified by
-the tests, but bundles are not digitally signed or externally anchored.
-Redaction does not erase historical values from SQL backups or transaction
-logs.
+The retention, redaction, and export APIs and their regression tests are
+present. The latest SQL-enabled full-suite run failed all 19 SQL integration
+cases during LocalDB connection/fixture setup, before their assertions; an
+earlier run passed 16 SQL integration tests. Hash-only bundle proofs were
+verified in that historical run, but bundles are not digitally signed or
+externally anchored. Redaction does not erase historical values from SQL
+backups or transaction logs. See
+[Test-Coverage.md](Test-Coverage.md) for run evidence.

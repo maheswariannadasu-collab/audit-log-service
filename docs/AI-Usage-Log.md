@@ -21,8 +21,9 @@ change; they do not prove that AI authored every line in those files.
   inferred.
 - The full commit-history audit in Task 14 covers all commits from `d1f18a1`
   through `ead40b3` (`HEAD` on 2026-11-27).
-- The subsequent 2026-12-01 commits are recorded in Tasks 21–24 below;
-  the latest repository commit inspected for this revision is `2fe533a`.
+- Subsequent 2026-12-01 work is recorded in Tasks 21–27 below. The latest
+  repository commit inspected for this revision is `a2c00e0`; documentation
+  edits in Task 27 are uncommitted.
 
 ## Repository baseline and attribution boundary
 
@@ -1031,17 +1032,70 @@ services, focused unit and SQL Server integration tests, and the Scenario B,
 coverage, traceability, and AI-use documents. No new commit hash is claimed;
 `ATTESTATION.md` was not changed.
 
+### 27. Prepare submission documentation and reconcile current evidence
+
+**Date / commit:** 2026-12-01; repository HEAD inspected as `a2c00e0`.
+Documentation edits are uncommitted; no files were staged or committed.
+
+**Task request summary:** Prepare the project for submission by reviewing
+setup and assignment documentation, reconciling test evidence, checking
+repository status and submission artifacts, and making only necessary
+documentation changes.
+
+**AI contribution:** Updated the README, scenario documents, test-coverage
+report, requirement traceability, and attestation to distinguish latest failed
+SQL setup from historical passing runs. Updated this log to record current
+evidence. No application source, tests, or migrations were changed.
+
+**Engineer decisions:** No additional tests or application changes were
+requested. The historical owner signature was retained as a historical record
+and is not treated as approval of the current revision.
+
+**Verification evidence:** The latest Copilot-controlled full-suite run
+reported **207 passed, 19 failed, 0 skipped** out of 226, in **31.55 seconds**.
+All 19 SQL integration tests failed during LocalDB connection or fixture
+setup before their test assertions. The build completed. The TRX is
+[full-suite-after.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/integrity-scan-final/full-suite-after.trx).
+The focused integrity-service run passed **15/15**:
+[integrity-service-focused.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/integrity-scan-final/integrity-service-focused.trx).
+The earlier **222/222** run, including 16 SQL tests, and its Cobertura report
+are historical evidence only. Earlier developer-reported target-database
+checks have no supplied command output or result artifacts and are not
+presented as current Copilot-controlled validation.
+
+**Submission review:** No original assignment PDF/DOCX is present in the
+repository; the available assignment-oriented material is in the scenario
+and requirement-traceability documents. `TestResults` TRX files are committed
+repository artifacts. A comprehensive secret scan was not completed; no
+claim that such a scan passed is made. A bounded scan for private-key,
+provider-token, and literal connection-password patterns found no matches;
+this is not a comprehensive secret audit. The project still requires a
+successful SQL-enabled full-suite run and current project-owner review before
+submission readiness can be confirmed.
+
+**Files changed:** `README.md`, `ATTESTATION.md`,
+`docs/Scenario-A.md`, `docs/Scenario-B.md`, `docs/Scenario-C.md`,
+`docs/Test-Coverage.md`, `docs/Requirement-Test-Traceability.md`, and this
+file. No tests were run during this documentation-only step.
+
 ## Current pending validation
 
-- Concurrent SQL Server writer stress testing.
-- Actual historical production database snapshots and migration upgrades
-  from schema frontiers other than the synthetic pre-008 state.
+- The SQL-enabled full suite must complete successfully. In particular, the
+  concurrent-writer regression test is present but did not execute in the
+  latest run because its LocalDB fixture failed during setup.
+- Historical production database snapshots and migration frontiers other
+  than the synthetic pre-008 state have not been verified.
 - Production identity-provider integration and database-backed account
-  authorization; this assignment uses JWT account claims.
-- Production deployment and operational validation.
-- Project-owner review and confirmation of this updated attestation.
+  authorization remain outside the local assignment implementation.
+- Production deployment and operational validation remain outstanding.
+- Project-owner review and confirmation of the current attestation remain
+  outstanding.
+- The original assignment document is not present in the repository; confirm
+  whether it is supplied separately for final requirement-by-requirement
+  verification.
 
 Task 24 recorded earlier updates to this log and `ATTESTATION.md` without a
-commit hash. `ATTESTATION.md` was not modified for Task 25, as requested.
+commit hash. The current `ATTESTATION.md` retains the historical signature
+without representing it as approval of this revision.
 
 

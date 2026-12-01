@@ -17,7 +17,7 @@ queries, and detect changes to stored events through hash-chain verification.
 
 | Method and route | Behavior |
 |---|---|
-| `POST /api/audit-events` | Append an event with event type, actor, resource, timestamp, and JSON-object payload. |
+| `POST /api/audit-events` | Append an event with event type, actor, resource, timestamp, required top-level action, and JSON-object payload. The action is normalized into `payload.action` before hashing and persistence; a conflicting payload action is rejected. |
 | `GET /api/audit-events/{id}` | Retrieve one event by ID. |
 | `GET /api/audit-events` | Filter and sort with account, action, search, date, actor/resource/event fields, then paginate. |
 | `GET /audit/verify` | Verify the full chain; returns `200` when intact and `409` with the first failure when invalid. |
@@ -26,11 +26,11 @@ queries, and detect changes to stored events through hash-chain verification.
 ## Access control
 
 `POST /api/audit-events` supports an optional `Idempotency-Key` header. Reusing
-the same key with the same authenticated user and identical event data returns
-the original event ID and adds `Idempotent-Replayed: true`. Reusing a key for
-different event data returns HTTP 409. `X-Idempotency-Key` is accepted as a
-compatibility alias. Without a key, event creation remains a normal append
-operation.
+the same key with the same authenticated user, account, and identical event
+data returns the original event ID and adds `Idempotent-Replayed: true`.
+Reusing a key for different event data or another account returns HTTP 409.
+`X-Idempotency-Key` is accepted as a compatibility alias. Without a key, event
+creation remains a normal append operation.
 
 Scenario A endpoints require JWT Bearer authentication and the matching
 permission claims:
@@ -96,17 +96,22 @@ rate limiting. The public `/health` endpoint performs no database call and is
 not rate limited; `/health/database` performs the existing `SELECT 1` check.
 
 Run the integration suite as documented in
-[Test-Coverage.md](Test-Coverage.md). The engineer confirmed the target
-database historically had migrations `001`–`004` confirmed applied and Scenario A was tested against
-SQL Server.
+[Test-Coverage.md](Test-Coverage.md). Earlier target-database checks were
+developer-reported; no command output or result artifact was supplied for
+those manual checks. They are not current automated validation evidence.
 
-Concurrent database-writer stress testing and direct database permission
-restrictions are not covered by the current automated tests. The API does not
-provide an event update or delete operation; database hash verification detects
-changes but does not prevent privileged direct SQL changes.
+The concurrent-writer regression test is present, but the latest SQL-enabled
+run failed during LocalDB fixture setup before the test body executed. Direct
+database permission restrictions are not covered by the current automated
+tests. The API does not provide an event update or delete operation; database
+hash verification detects changes but does not prevent privileged direct SQL
+changes.
 
 ## Status
 
 The write API, hash-chain creation and verification, filtered/paginated query
-API, and required verification route are implemented. Scenario A's SQL Server
-integration tests pass; concurrent-writer stress testing remains pending.
+API, and required verification route are implemented. The latest full suite
+passed 207 tests and failed 19 SQL integration tests during LocalDB
+connection/fixture setup; those tests did not reach their assertions. An
+earlier run passed 16 SQL integration tests. See
+[Test-Coverage.md](Test-Coverage.md) for the current and historical evidence.

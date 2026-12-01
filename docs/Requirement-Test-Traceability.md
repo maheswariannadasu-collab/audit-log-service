@@ -2,18 +2,34 @@
 
 ## Evidence baseline
 
-Latest full .NET 10 test run: **222 passed, 0 failed, 0 skipped**. It included
-all 16 opt-in SQL Server integration tests against disposable LocalDB
-databases. The historical migration test uses a separate database built
-through migration `007` before applying `008`.
+Latest full .NET 10 run: **207 passed, 19 failed, 0 skipped** out of 226.
+All 19 SQL integration cases failed during LocalDB connection or fixture
+setup, before reaching their assertions. The build completed. The suite did
+not pass.
 
-- TRX: [full-suite.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/meaningful-bll-coverage-20261201-2120/full-suite.trx)
-- Cobertura: [coverage.cobertura.xml](../AuditLog.Tests/AuditLog.Tests/TestResults/meaningful-bll-coverage-20261201-2120/67e26600-a908-4071-9647-44c3f9ea8332/coverage.cobertura.xml)
-- Initial full-suite attempt: [AuditLog.Tests-20261201-historical-migration-full.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/20261201-historical-migration-full/AuditLog.Tests-20261201-historical-migration-full.trx) records 214 passed and one SQL command timeout; the full suite was rerun successfully.
+- Latest full-suite TRX:
+  [full-suite-after.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/integrity-scan-final/full-suite-after.trx)
+- Separate SQL-filter TRX: **0 passed, 19 failed, 0 skipped**:
+  [sql-integration-after.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/integrity-scan-final/sql-integration-after.trx)
+- Focused integrity-service tests: **15 passed**:
+  [integrity-service-focused.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/integrity-scan-final/integrity-service-focused.trx)
+- Historical successful full-suite TRX: **222 passed, 0 failed, 0 skipped**,
+  including 16 SQL integration tests:
+  [full-suite.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/meaningful-bll-coverage-20261201-2120/full-suite.trx)
+- Historical Cobertura:
+  [coverage.cobertura.xml](../AuditLog.Tests/AuditLog.Tests/TestResults/meaningful-bll-coverage-20261201-2120/67e26600-a908-4071-9647-44c3f9ea8332/coverage.cobertura.xml)
+- The earlier migration run and retry remain available in their respective
+  TRX files under
+  [TestResults](../AuditLog.Tests/AuditLog.Tests/TestResults/).
 - SQL integration implementation and test methods: [SqlServerApiIntegrationTests.cs](../AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs)
 
 Cobertura reports assembly-level line/branch coverage only; these figures do
-not prove coverage of an individual requirement.
+not prove coverage of an individual requirement. The coverage figures below
+come from the historical 222-test run, not the latest source revision.
+The requirement rows list tests present in the current source; the historical
+run predates some current SQL integration cases. Historical pass labels apply
+only to tests that were present in that run. No current SQL assertion pass is
+claimed because the latest SQL run failed during fixture setup.
 
 | Assembly | Line | Branch |
 |---|---:|---:|
@@ -24,7 +40,7 @@ not prove coverage of an individual requirement.
 
 ## Traceability
 
-| ID | Requirement and component | Existing tests (class and exact method) | Latest test run | Relevant coverage evidence (line/branch) | Requirement status |
+| ID | Requirement and component | Existing tests (class and exact method) | Historical 222-test run | Relevant coverage evidence (line/branch) | Requirement status |
 |---|---|---|---|---|---|
 | AUTH-01 | Local JWT issuance, credential validation, token validation; `/auth/token` and protected endpoints | [JwtAuthorizationTests.cs](../AuditLog.Tests/AuditLog.Tests/JwtAuthorizationTests.cs): `ValidCredentialsForEachConfiguredDemoUser_IssueConfiguredToken`, `IncorrectAdministratorPassword_ReturnsUnauthorized`, `MissingTokenCredentials_ReturnBadRequestWithoutToken`, `AuditWriterCredentialsCannotGenerateAdministratorToken`, `EmptyPassword_IsRejected`, `UnknownUsername_ReturnsUnauthorized`, `RequestingAdministratorPermissions_DoesNotGrantThem`, `InjectingAnotherAccountId_DoesNotChangeConfiguredAssignment`, `DemoAuthentication_IsDisabledOutsideDevelopmentAndTest`, `ExpiredToken_ReturnsUnauthorized`, `MalformedBearerToken_ReturnsUnauthorizedWithoutData`, `WrongAudience_ReturnsUnauthorized`, `WrongIssuer_ReturnsUnauthorized`, `InvalidSignature_ReturnsUnauthorized`, `AnonymousProtectedEndpoints_ReturnUnauthorizedWithoutData`; [SqlServerApiIntegrationTests.cs](../AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs): `EveryApiEndpoint_RejectsMissingAndInvalidTokens` | Passed in full run | API assembly: 64.83% / 39.36% | **Covered** for configured local demo JWT; production identity-provider integration is outside this implementation and unverified. |
 | AUTH-02 | Permission policies, account ownership/BOLA/IDOR, explicit administrator rule; audit, export, redaction, retention endpoints | [JwtAuthorizationTests.cs](../AuditLog.Tests/AuditLog.Tests/JwtAuthorizationTests.cs): `EventById_DoesNotReturnAnotherAccountsEvent`, `CollectionQuery_CannotChangeAccountThroughQueryParameter`, `ExportFormats_OnlyIncludeTheClaimedAccountsRecords`, `EventCreation_UsesClaimedAccountAndRejectsAnotherAccount`, `Redaction_CannotAccessAnotherAccountsEventAndUsesJwtActor`, `Retention_UsesClaimedAccountAndRejectsAccountOverride`, `Administrator_CanSelectOtherAccountOnlyWithManagePermission`; [SqlServerApiIntegrationTests.cs](../AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs): `AccountAuthorization_ScopesReadsExportsAndRedactionInSqlServer`, `RetentionEndpoint_ArchivesOnlyTheClaimedAccountForNonAdmin` | Passed in full run | API 64.83% / 39.36%; DAL 92.02% / 82.22% | **Covered** for JWT `accountId` ownership and configured administrator permission. Production account-directory mapping is not tested. |
@@ -34,15 +50,17 @@ not prove coverage of an individual requirement.
 | INTEGRITY-01 | Hash-chain verification and tamper detection, including redacted content | [AuditIntegrityServiceTests.cs](../AuditLog.Tests/AuditLog.Tests/AuditIntegrityServiceTests.cs): `VerifyAsync_AcceptsIntactChain`, `VerifyAsync_ReportsFirstRecordWithChangedPayload`, `VerifyAsync_ReportsPreviousHashMismatch`, `VerifyAsync_ReportsRecordHashMismatch`, `VerifyAsync_AcceptsRedactedPayloadWithOriginalChainHash`, `VerifyAsync_DetectsChangedRedactedPayload`, `VerifyAsync_DetectsRedactionTablePayloadTampering`, `VerifyAsync_ReportsLegacyRedactionAsUnverified`, `VerifyAsync_ReportsPartiallyVerifiedRedactions`, `VerifyAsync_DetectsChangedLegacyEventPayload`, `VerifyAsync_ReportsMalformedRedactionJsonAsInvalid`; [SqlServerApiIntegrationTests.cs](../AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs): `BothIntegrityRoutes_VerifySqlServerChain`, `IntegrityEndpoint_DetectsSqlServerPayloadTampering`, `IntegrityEndpoint_DetectsTamperingWithRedactedSqlPayload`, `IntegrityEndpoint_IdentifiesLegacyRedactionAsUnverified` | Passed in full run | API 64.83% / 39.36%; BLL 97.09% / 95.65%; DAL 92.02% / 82.22% | **Partially Covered**: current redaction hashes and table-payload tampering are checked; pre-004 redacted content remains explicitly unverified because no historical hash exists. |
 | COMPLY-01 | Account-scoped compliance reporting, date filtering, pagination | [ComplianceReportServiceTests.cs](../AuditLog.Tests/AuditLog.Tests/ComplianceReportServiceTests.cs): `GetAccountAccessReportAsync_FiltersByAccountAndMapsResults`, `GetAccountAccessReportAsync_MapsEmptyPageAndNormalizesDateBounds`; [ApiControllerTests.cs](../AuditLog.Tests/AuditLog.Tests/ApiControllerTests.cs): `GetAccountAccessReport_ReturnsReport`; [SqlServerApiIntegrationTests.cs](../AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs): `ComplianceReport_FiltersAccountDateRangeAndPagination` | Passed in full run | API 64.83% / 39.36%; BLL 97.09% / 95.65%; DAL 92.02% / 82.22% | **Covered** for tested SQL-backed report filters and paging. |
 | DB-01 | SQL persistence and schema migrations | [SqlServerApiIntegrationTests.cs](../AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs): `CreateReadAndFilterEvents_PersistThroughSqlServer`, `OwnershipMigration_IsIdempotentAndBackfillsOnlyDefinitiveOwnership`, `OwnershipMigration_UpgradesHistoricalDatabaseWithoutLosingEvents`; fixture applies `001`, `002`, `003`, `004`, `006`, `007`, and `008` to disposable databases | Passed in full run; historical upgrade test passed | DAL 92.02% / 82.22% | **Partially Covered**: the new test upgrades a synthetic populated schema through `007` to `008` and verifies preservation, definitive ownership backfill, and account-scoped reads. The assignment explicitly requires the ownership schema migration; this historical-upgrade regression is additional quality assurance. It does not establish compatibility with production snapshots or other schema frontiers. |
-| TEST-01 | Unit/integration suite execution and coverage evidence | [SqlServerApiIntegrationTests.cs](../AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs) (16 SQL integration methods); complete run recorded in the TRX linked above | Passed: 222/222, no skips; SQL: 16/16 | Overall: 79.40% / 61.78% | **Covered** for this recorded run; this is one execution, not evidence of concurrency or production-scale behavior. |
-| EVID-01 | Owner attestation and AI-use evidence | No automated test applies. Documentary evidence: [ATTESTATION.md](../ATTESTATION.md) and [AI-Usage-Log.md](AI-Usage-Log.md) | No test; AI log updated with current test evidence | Not applicable | **Partially Covered**: the AI log records the current work and evidence; the attestation was not changed and still requires owner review/confirmation for the current revision. |
+| TEST-01 | Unit/integration suite execution and coverage evidence | [SqlServerApiIntegrationTests.cs](../AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs) (19 SQL integration methods); latest and historical runs linked above | Historical: 222/222, SQL 16/16. Latest: 207/226; SQL 0/19 successful | Historical overall: 79.40% / 61.78% | **Partially covered**: automated coverage exists, but the latest full run is not green and the latest SQL tests failed during setup. |
+| EVID-01 | Owner attestation and AI-use evidence | No automated test applies. Documentary evidence: [ATTESTATION.md](../ATTESTATION.md) and [AI-Usage-Log.md](AI-Usage-Log.md) | Documentation review; owner approval still pending | Not applicable | **Partially Covered**: the AI log records available evidence; the attestation still requires owner review/confirmation for the current revision. |
 
 ## Remaining gaps
 
-- The new migration test uses synthetic rows in a disposable database; it does
+- The migration test uses synthetic rows in a disposable database; it does
   not verify an actual historical production snapshot or upgrade paths from
-  other schema frontiers. Concurrent SQL writers, production identity-provider
-  integration, and production account-directory mapping are also unverified.
+  other schema frontiers. The concurrent-writer test is present but has not
+  completed successfully in the latest SQL-enabled run. Production
+  identity-provider integration and production account-directory mapping are
+  also unverified.
 - Legacy redaction content without a stored hash is intentionally reported as
   unverified; integrity of that historical redacted representation cannot be
   established from current database evidence.
