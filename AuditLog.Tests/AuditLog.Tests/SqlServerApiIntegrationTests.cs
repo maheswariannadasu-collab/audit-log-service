@@ -94,42 +94,47 @@ public sealed class SqlServerApiIntegrationTests
                 "/api/compliance-reports/accounts/ACCOUNT100/access"),
         };
 
-        using var anonymousClient = _fixture.Factory.CreateClient();
-
-        foreach (var endpoint in endpoints)
+        foreach (var endpointGroup in endpoints.Chunk(8))
         {
-            using var missingKeyRequest = new HttpRequestMessage(
-                endpoint.Method,
-                endpoint.Path);
-            using var missingKeyResponse =
-                await anonymousClient.SendAsync(missingKeyRequest);
+            using var anonymousFactory =
+                new SqlServerApiFactory(_fixture.TestConnectionString);
+            using var anonymousClient = anonymousFactory.CreateClient();
 
-            Assert.True(
-                missingKeyResponse.StatusCode == HttpStatusCode.Unauthorized,
-                $"{endpoint.Method} {endpoint.Path} without a key returned " +
-                $"{(int)missingKeyResponse.StatusCode}.");
+            foreach (var endpoint in endpointGroup)
+            {
+                using var missingKeyRequest = new HttpRequestMessage(
+                    endpoint.Method,
+                    endpoint.Path);
+                using var missingKeyResponse =
+                    await anonymousClient.SendAsync(missingKeyRequest);
 
-            using var invalidKeyRequest = new HttpRequestMessage(
-                endpoint.Method,
-                endpoint.Path);
-            invalidKeyRequest.Headers.Authorization =
-                new AuthenticationHeaderValue(
-                    "Bearer",
-                    "invalid-integration-test-token");
-            using var invalidKeyResponse =
-                await anonymousClient.SendAsync(invalidKeyRequest);
+                Assert.True(
+                    missingKeyResponse.StatusCode == HttpStatusCode.Unauthorized,
+                    $"{endpoint.Method} {endpoint.Path} without a key returned " +
+                    $"{(int)missingKeyResponse.StatusCode}.");
 
-            Assert.True(
-                invalidKeyResponse.StatusCode == HttpStatusCode.Unauthorized,
-                $"{endpoint.Method} {endpoint.Path} with an invalid key returned " +
-                $"{(int)invalidKeyResponse.StatusCode}.");
+                using var invalidKeyRequest = new HttpRequestMessage(
+                    endpoint.Method,
+                    endpoint.Path);
+                invalidKeyRequest.Headers.Authorization =
+                    new AuthenticationHeaderValue(
+                        "Bearer",
+                        "invalid-integration-test-token");
+                using var invalidKeyResponse =
+                    await anonymousClient.SendAsync(invalidKeyRequest);
+
+                Assert.True(
+                    invalidKeyResponse.StatusCode == HttpStatusCode.Unauthorized,
+                    $"{endpoint.Method} {endpoint.Path} with an invalid key returned " +
+                    $"{(int)invalidKeyResponse.StatusCode}.");
+            }
         }
     }
 
     [SqlServerIntegrationFact]
     public async Task HealthEndpoint_ReportsSqlServerHealthy()
     {
-        using var response = await _client.GetAsync("/api/health/database");
+        using var response = await _client.GetAsync("/health/database");
         var body = await response.Content.ReadAsStringAsync();
 
         Assert.True(
@@ -401,6 +406,7 @@ public sealed class SqlServerApiIntegrationTests
         firstRequest.Content = JsonContent.Create(new
         {
             accountId = "ACCOUNT100",
+            action = "IDEMPOTENCY_TEST",
             eventType = "IDEMPOTENCY_TEST",
             resourceType = "ACCOUNT",
             resourceId = "ACCOUNT100",
@@ -424,6 +430,7 @@ public sealed class SqlServerApiIntegrationTests
         replayRequest.Content = JsonContent.Create(new
         {
             accountId = "ACCOUNT100",
+            action = "IDEMPOTENCY_TEST",
             eventType = "IDEMPOTENCY_TEST",
             resourceType = "ACCOUNT",
             resourceId = "ACCOUNT100",
@@ -451,6 +458,7 @@ public sealed class SqlServerApiIntegrationTests
         conflictRequest.Content = JsonContent.Create(new
         {
             accountId = "ACCOUNT100",
+            action = "IDEMPOTENCY_TEST",
             eventType = "IDEMPOTENCY_TEST",
             resourceType = "ACCOUNT",
             resourceId = "ACCOUNT100",
@@ -932,10 +940,16 @@ public sealed class SqlServerApiIntegrationTests
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         using var document = JsonDocument.Parse(
             await response.Content.ReadAsStringAsync());
-        Assert.False(GetProperty(document.RootElement, "isValid").GetBoolean());
         Assert.Equal(
-            eventId,
-            GetProperty(document.RootElement, "failedRecordId").GetInt64());
+            "Content hash mismatch.",
+            GetProperty(document.RootElement, "detail").GetString());
+        Assert.Contains(
+            "Content hash mismatch.",
+            GetProperty(
+                GetProperty(document.RootElement, "errors"),
+                "integrity")
+                .EnumerateArray()
+                .Select(error => error.GetString()));
     }
 
     [SqlServerIntegrationFact]
@@ -967,10 +981,16 @@ public sealed class SqlServerApiIntegrationTests
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         using var document = JsonDocument.Parse(
             await response.Content.ReadAsStringAsync());
-        Assert.False(GetProperty(document.RootElement, "isValid").GetBoolean());
         Assert.Equal(
-            eventId,
-            GetProperty(document.RootElement, "failedRecordId").GetInt64());
+            "Redacted content hash mismatch.",
+            GetProperty(document.RootElement, "detail").GetString());
+        Assert.Contains(
+            "Redacted content hash mismatch.",
+            GetProperty(
+                GetProperty(document.RootElement, "errors"),
+                "integrity")
+                .EnumerateArray()
+                .Select(error => error.GetString()));
     }
 
     private async Task<long> CreateEventAsync(
@@ -985,6 +1005,7 @@ public sealed class SqlServerApiIntegrationTests
             new
             {
                 accountId = resourceId,
+                action = "INTEGRATION_TEST_ACTION",
                 eventType = "INTEGRATION_TEST_EVENT",
                 resourceType,
                 resourceId,

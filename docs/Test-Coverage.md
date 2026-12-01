@@ -4,14 +4,15 @@
 
 - Run: 2026-12-01
 - Target framework: .NET 10
-- Discovered: **194**
-- Passed: **180**
+- Discovered: **214**
+- Passed: **200**
 - Failed: **0**
 - Skipped: **14**
 - All 14 skipped tests require SQL Server integration configuration. The
   required SQL Server instance was unavailable, so SQL integration tests remain
   unverified; no SQL integration results are claimed.
-- Full-suite TRX: [AuditLog.Tests-20261201-1911.trx](../TestResults/AuditLog.Tests-20261201-1911.trx)
+- Full-suite TRX: [AuditLog.Tests-Coverage-20261201-final2.trx](../TestResults/AuditLog.Tests-Coverage-20261201-final2.trx)
+- Cobertura report: [coverage.cobertura.xml](../TestResults/3546ed5d-179a-4d26-b1ed-5e7a2f7ff4d1/coverage.cobertura.xml)
 
 The integration tests use a real SQL Server database. The fixture creates a
 uniquely named disposable database (`AuditLogIntegration_<id>`), applies
@@ -66,19 +67,18 @@ against SQL Server. This is recorded as engineer-confirmed validation; no
 separate target-database run log was supplied for migrations `006` or `007`
 or for the latest filtering/validation implementation.
 
-## Recorded coverage collection
+## Latest coverage collection
 
-The percentages below are from the earlier **132-test** coverage run, before
-the SQL Server integration tests were added. Coverage has not yet been
-re-collected for the latest **194-test** run; these figures do not reflect the
-latest suite or include executed SQL integration tests.
+The report includes the 200 tests that executed; SQL-backed tests were skipped.
+Repository SQL query, mapping, and mutation paths therefore remain largely
+uncovered.
 
 | Assembly | Line coverage | Branch coverage |
 |---|---:|---:|
-| All instrumented assemblies | 56.20% (1,101 / 1,959) | 32.36% (156 / 482) |
-| AuditLog.API | 51.25% | 12.91% |
-| AuditLog.BLL | 99.69% | 96.87% |
-| AuditLog.DAL | 3.23% | 0.87% |
+| All instrumented assemblies | 58.35% (1,677 / 2,874) | 38.53% (289 / 750) |
+| AuditLog.API | 62.36% | 36.30% |
+| AuditLog.BLL | 98.30% | 95.52% |
+| AuditLog.DAL | 3.04% | 1.12% |
 
 Coverage command:
 
@@ -87,9 +87,9 @@ dotnet test AuditLog.Tests\AuditLog.Tests\AuditLog.Tests.csproj --collect:"XPlat
 ```
 
 The API assembly total includes source-generated OpenAPI and application
-startup/registration code. SQL-backed repository behavior is now exercised by
-the integration suite, but a new coverage collection is needed to measure its
-effect on the DAL percentages.
+startup/registration code. SQL-backed repository behavior requires the
+configured SQL Server integration suite to execute before its DAL coverage can
+be measured meaningfully.
 
 ## Remaining limitations
 

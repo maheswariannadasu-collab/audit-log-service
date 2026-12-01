@@ -176,6 +176,12 @@ public sealed class AuditEventQueryServiceTests
     [Theory]
     [InlineData("actor", " ")]
     [InlineData("actor", "too-long")]
+    [InlineData("account-id", " ")]
+    [InlineData("account-id", "too-long")]
+    [InlineData("action", " ")]
+    [InlineData("action", "too-long")]
+    [InlineData("search", " ")]
+    [InlineData("search", "too-long")]
     [InlineData("resource-type", " ")]
     [InlineData("resource-type", "too-long")]
     [InlineData("resource-id", " ")]
@@ -190,8 +196,10 @@ public sealed class AuditEventQueryServiceTests
         {
             value = new string('x', filter switch
             {
-                "actor" or "resource-id" => 151,
+                "actor" or "account-id" or "resource-id" => 151,
                 "resource-type" or "event-type" => 101,
+                "action" => 101,
+                "search" => 501,
                 _ => throw new ArgumentOutOfRangeException(nameof(filter))
             });
         }
@@ -199,6 +207,9 @@ public sealed class AuditEventQueryServiceTests
         var query = filter switch
         {
             "actor" => new AuditEventQuery { ActorId = value },
+            "account-id" => new AuditEventQuery { AccountId = value },
+            "action" => new AuditEventQuery { Action = value },
+            "search" => new AuditEventQuery { Search = value },
             "resource-type" => new AuditEventQuery { ResourceType = value },
             "resource-id" => new AuditEventQuery { ResourceId = value },
             "event-type" => new AuditEventQuery { EventType = value },

@@ -640,6 +640,66 @@ public sealed class JwtAuthorizationTests
             "ACCOUNT_B_SECRET");
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("too-long")]
+    public async Task CollectionQuery_RejectsMalformedAccountScope(
+        string accountIdInput)
+    {
+        var accountId = accountIdInput == "too-long"
+            ? new string('A', 151)
+            : accountIdInput;
+        using var request = CreateRequest(
+            HttpMethod.Get,
+            $"/api/audit-events?accountId={Uri.EscapeDataString(accountId)}",
+            JwtAuthorizationApiFactory.CreateToken(
+                "Auditor",
+                "ACCOUNT100"));
+
+        using var response = await _client.SendAsync(request);
+        var content = await response.Content.ReadAsStringAsync();
+        if (accountIdInput == "too-long")
+        {
+            await AssertProblemResponseAsync(
+                response,
+                HttpStatusCode.BadRequest,
+                "ACCOUNT_A_EVENT",
+                "ACCOUNT_B_SECRET");
+            return;
+        }
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("ACCOUNT_A_EVENT", content, StringComparison.Ordinal);
+        Assert.DoesNotContain("ACCOUNT_B_SECRET", content, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("  ")]
+    [InlineData("too-long")]
+    public void AccountAccess_RejectsMalformedRequestedScope(
+        string requestedScopeInput)
+    {
+        var requestedScope = requestedScopeInput == "too-long"
+            ? new string('A', 151)
+            : requestedScopeInput;
+        var user = new ClaimsPrincipal(new ClaimsIdentity(
+        [
+            new Claim("accountId", "ACCOUNT100")
+        ],
+        "test"));
+
+        var allowed = AccountAccess.TryResolveAccountScope(
+            user,
+            requestedScope,
+            out var effectiveAccountId,
+            out var canManageAccounts);
+
+        Assert.False(allowed);
+        Assert.Null(effectiveAccountId);
+        Assert.False(canManageAccounts);
+    }
+
     [Fact]
     public async Task CollectionQuery_ResourceFiltersCannotReturnAnotherAccountsEvent()
     {
@@ -773,6 +833,36 @@ public sealed class JwtAuthorizationTests
     }
 
     [Fact]
+    public async Task EventCreationWithoutSubject_ReturnsUnauthorizedWithoutWriting()
+    {
+        var insertedEventCount = _factory.InsertedEventCount;
+        using var request = CreateRequest(
+            HttpMethod.Post,
+            "/api/audit-events",
+            JwtAuthorizationApiFactory.CreateToken(
+                "AuditWriter",
+                "ACCOUNT100",
+                includeSubject: false));
+        request.Content = JsonContent.Create(new
+        {
+            accountId = "ACCOUNT100",
+            action = "view",
+            eventType = "DOCUMENT_VIEWED",
+            resourceType = "DOCUMENT",
+            resourceId = "DOC-A",
+            eventTimestampUtc = DateTimeOffset.UtcNow,
+            payload = new { marker = "must-not-write" }
+        });
+
+        using var response = await _client.SendAsync(request);
+        await AssertProblemResponseAsync(
+            response,
+            HttpStatusCode.Unauthorized,
+            "must-not-write");
+        Assert.Equal(insertedEventCount, _factory.InsertedEventCount);
+    }
+
+    [Fact]
     public async Task Redaction_CannotAccessAnotherAccountsEventAndUsesJwtActor()
     {
         var token = JwtAuthorizationApiFactory.CreateToken(
@@ -818,6 +908,58 @@ public sealed class JwtAuthorizationTests
         Assert.Equal(320, _factory.LastRedactedEventId);
         Assert.Equal("demo-securityoperator", _factory.LastRedactedBy);
         Assert.Equal("ACCOUNT100", _factory.LastRedactionAccountId);
+    }
+
+    [Fact]
+    public async Task RedactionWithoutAccountClaim_ReturnsForbiddenWithoutRedacting()
+    {
+        using var request = CreateRequest(
+            HttpMethod.Post,
+            "/api/audit-redaction/apply",
+            JwtAuthorizationApiFactory.CreateToken(
+                "SecurityOperator",
+                "ACCOUNT100",
+                includeAccountId: false));
+        request.Content = JsonContent.Create(new
+        {
+            auditEventId = 320,
+            fieldsToRedact = new[] { "password" },
+            reason = "authorization regression",
+            redactedBy = "caller"
+        });
+
+        using var response = await _client.SendAsync(request);
+        await AssertProblemResponseAsync(
+            response,
+            HttpStatusCode.Forbidden,
+            "secret");
+        Assert.Null(_factory.LastRedactedEventId);
+    }
+
+    [Fact]
+    public async Task RedactionWithoutSubject_ReturnsUnauthorizedWithoutRedacting()
+    {
+        using var request = CreateRequest(
+            HttpMethod.Post,
+            "/api/audit-redaction/apply",
+            JwtAuthorizationApiFactory.CreateToken(
+                "SecurityOperator",
+                "ACCOUNT100",
+                includeSubject: false));
+        request.Content = JsonContent.Create(new
+        {
+            auditEventId = 320,
+            fieldsToRedact = new[] { "password" },
+            reason = "authorization regression",
+            redactedBy = "caller"
+        });
+
+        using var response = await _client.SendAsync(request);
+        await AssertProblemResponseAsync(
+            response,
+            HttpStatusCode.Unauthorized,
+            "secret");
+        Assert.Null(_factory.LastRedactedEventId);
     }
 
     [Fact]
@@ -985,6 +1127,10 @@ public sealed class JwtAuthorizationApiFactory
         Services.GetRequiredService<StubAuditEventRepository>()
             .LastInsertedAccountId;
 
+    public int InsertedEventCount =>
+        Services.GetRequiredService<StubAuditEventRepository>()
+            .InsertedEventCount;
+
     public string? LastInsertedActor =>
         Services.GetRequiredService<StubAuditEventRepository>()
             .LastInsertedActor;
@@ -1026,15 +1172,20 @@ public sealed class JwtAuthorizationApiFactory
         string? audience = null,
         string? signingKey = null,
         IEnumerable<string>? permissions = null,
-        bool includeAccountId = true)
+        bool includeAccountId = true,
+        bool includeSubject = true)
     {
         var claims = new List<Claim>
         {
-            new("sub", $"demo-{username.ToLowerInvariant()}"),
             new("tid", "AUDITLOG-DEMO"),
             new("preferred_username", username),
             new("jti", Guid.NewGuid().ToString())
         };
+        if (includeSubject)
+        {
+            claims.Add(new Claim("sub", $"demo-{username.ToLowerInvariant()}"));
+        }
+
         if (includeAccountId)
         {
             claims.Add(new Claim("accountId", accountId));
@@ -1186,10 +1337,13 @@ public sealed class JwtAuthorizationApiFactory
 
         public string? LastInsertedActor { get; private set; }
 
+        public int InsertedEventCount { get; private set; }
+
         public Task<AuditEventWriteResult> InsertAsync(
             AuditEventData auditEvent,
             CancellationToken cancellationToken = default)
         {
+            InsertedEventCount++;
             LastInsertedAccountId = auditEvent.AccountId;
             LastInsertedActor = auditEvent.ActorId;
             return Task.FromResult(new AuditEventWriteResult
