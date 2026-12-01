@@ -100,18 +100,16 @@ Run the integration suite as documented in
 developer-reported; no command output or result artifact was supplied for
 those manual checks. They are not current automated validation evidence.
 
-The concurrent-writer regression test is present, but the latest SQL-enabled
-run failed during LocalDB fixture setup before the test body executed. Direct
-database permission restrictions are not covered by the current automated
-tests. The API does not provide an event update or delete operation; database
-hash verification detects changes but does not prevent privileged direct SQL
-changes.
+The concurrent-writer regression test passed in the latest SQL integration
+run. Direct database permission restrictions are not covered by the current
+automated tests. The API does not provide an event update or delete operation;
+database hash verification detects changes but does not prevent privileged
+direct SQL changes.
 
 ## Status
 
 The write API, hash-chain creation and verification, filtered/paginated query
-API, and required verification route are implemented. The latest full suite
-passed 207 tests and failed 19 SQL integration tests during LocalDB
-connection/fixture setup; those tests did not reach their assertions. An
-earlier run passed 16 SQL integration tests. See
-[Test-Coverage.md](Test-Coverage.md) for the current and historical evidence.
+API, and required verification route are implemented. The latest reported
+full suite passed 226/226 tests, including 19/19 SQL integration tests. Earlier
+SQL setup failures associated with LocalDB resource exhaustion are retained as
+historical evidence in [Test-Coverage.md](Test-Coverage.md).

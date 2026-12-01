@@ -1,6 +1,6 @@
 # AI Assistance and Project Attestation
 
-**Evidence revision updated:** 2026-12-01
+**Evidence revision updated:** 2026-12-02
 
 This revision refreshes implementation and validation evidence from repository
 source, Git history, TRX results, and Cobertura. It was prepared with AI
@@ -24,9 +24,9 @@ deployment.
 
 | Scenario | Implemented scope | Test evidence | Current validation status |
 |---|---|---|---|
-| A – Core audit logging | Event creation and retrieval/query; JWT actor attribution; SQL filtering/sorting/pagination; idempotent writes; hash-chain creation and verification. | [AuditEventWriterServiceTests.cs](AuditLog.Tests/AuditLog.Tests/AuditEventWriterServiceTests.cs), [AuditEventQueryServiceTests.cs](AuditLog.Tests/AuditLog.Tests/AuditEventQueryServiceTests.cs), [AuditHashingServiceTests.cs](AuditLog.Tests/AuditLog.Tests/AuditHashingServiceTests.cs), [AuditIntegrityServiceTests.cs](AuditLog.Tests/AuditLog.Tests/AuditIntegrityServiceTests.cs), JWT/controller tests, and [SQL Server integration tests](AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs). See [Scenario A](docs/Scenario-A.md). | Latest full run: 207 passed, 19 failed, 0 skipped. The SQL tests failed during LocalDB setup before assertions. An earlier run passed 16 SQL tests. |
-| B – Retention, redaction, and export | Configurable archival, payload redaction with a redacted-content hash, JSON/CSV export, and filtered export bundles with chain proof. | [AuditScenarioBServiceTests.cs](AuditLog.Tests/AuditLog.Tests/AuditScenarioBServiceTests.cs), controller/authorization tests, and [SQL Server integration tests](AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs). See [Scenario B](docs/Scenario-B.md). | Latest full run: 207 passed, 19 failed, 0 skipped; SQL fixture setup failed before assertions. Earlier SQL run passed 16 tests. Redaction does not erase historical backup/log copies; bundles are not signed or externally anchored. |
-| C – Compliance reporting | Account-scoped, date-filterable, paginated access reports using the redaction-aware query path. | [ComplianceReportServiceTests.cs](AuditLog.Tests/AuditLog.Tests/ComplianceReportServiceTests.cs), JWT/controller tests, and [SQL Server integration tests](AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs). See [Scenario C](docs/Scenario-C.md). | Latest full run: 207 passed, 19 failed, 0 skipped; SQL fixture setup failed before assertions. Production identity-provider integration and database-backed account assignment remain pending. |
+| A – Core audit logging | Event creation and retrieval/query; JWT actor attribution; SQL filtering/sorting/pagination; idempotent writes; hash-chain creation and verification. | [AuditEventWriterServiceTests.cs](AuditLog.Tests/AuditLog.Tests/AuditEventWriterServiceTests.cs), [AuditEventQueryServiceTests.cs](AuditLog.Tests/AuditLog.Tests/AuditEventQueryServiceTests.cs), [AuditHashingServiceTests.cs](AuditLog.Tests/AuditLog.Tests/AuditHashingServiceTests.cs), [AuditIntegrityServiceTests.cs](AuditLog.Tests/AuditLog.Tests/AuditIntegrityServiceTests.cs), JWT/controller tests, and [SQL Server integration tests](AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs). See [Scenario A](docs/Scenario-A.md). | Latest reported full suite: 226/226 passed; latest SQL integration run: 19/19 passed. |
+| B – Retention, redaction, and export | Configurable archival, payload redaction with a redacted-content hash, JSON/CSV export, and filtered export bundles with chain proof. | [AuditScenarioBServiceTests.cs](AuditLog.Tests/AuditLog.Tests/AuditScenarioBServiceTests.cs), controller/authorization tests, and [SQL Server integration tests](AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs). See [Scenario B](docs/Scenario-B.md). | Latest reported full suite: 226/226 passed; latest SQL integration run: 19/19 passed. Redaction does not erase historical backup/log copies; bundles are not signed or externally anchored. |
+| C – Compliance reporting | Account-scoped, date-filterable, paginated access reports using the redaction-aware query path. | [ComplianceReportServiceTests.cs](AuditLog.Tests/AuditLog.Tests/ComplianceReportServiceTests.cs), JWT/controller tests, and [SQL Server integration tests](AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs). See [Scenario C](docs/Scenario-C.md). | Latest reported full suite: 226/226 passed; latest SQL integration run: 19/19 passed. Production identity-provider integration and database-backed account assignment remain pending. |
 
 The scenarios use local JWT Bearer authentication and permission claims. Account
 assignment comes from the JWT `accountId` claim for this assignment. A production
@@ -39,13 +39,17 @@ existing SQL `SELECT 1` check.
 
 ## Verified test and coverage evidence
 
-The latest Copilot-controlled .NET 10 full-suite run on 2026-12-01 reports
-**207 passed, 19 failed, and 0 skipped** out of 226 tests. All 19 SQL Server
-integration cases failed during LocalDB connection or fixture/database setup
-before reaching their assertions. The build completed, but the full suite did
-not pass. See
-[full-suite-after.trx](AuditLog.Tests/AuditLog.Tests/TestResults/integrity-scan-final/full-suite-after.trx)
-and [Test-Coverage.md](docs/Test-Coverage.md) for details.
+The latest results supplied for 2026-12-02 report **226 passed, 0 failed, and
+0 skipped** in the full .NET 10 suite, in **8.0 seconds**, with a successful
+build. The separate SQL Server integration run reports **19 passed, 0 failed,
+and 0 skipped** in **5.3 seconds**, also with a successful build. The SQL
+result is corroborated by
+[sql-integration-final.trx](AuditLog.Tests/AuditLog.Tests/TestResults/sql-integration-final/sql-integration-final.trx).
+A corresponding fresh full-suite TRX was not found in `TestResults`; its
+result and duration are recorded from the supplied run summary. Earlier
+LocalDB failures associated with resource exhaustion, including SQL errors
+701/802, are historical development evidence; the later SQL run passed after
+LocalDB recovered. See [Test-Coverage.md](docs/Test-Coverage.md).
 
 An earlier Copilot-controlled run passed **222/222**, including 16 SQL Server
 integration tests. It is historical evidence, not the latest validation. The
@@ -71,8 +75,8 @@ available in [Test-Coverage.md](docs/Test-Coverage.md) and
 
 ## Remaining validation
 
-- The concurrent-writer regression test is present, but the latest SQL run
-  failed during fixture setup before it could execute.
+- The concurrent-writer regression test passed in the latest SQL integration
+  run. Production-scale concurrency and availability remain unverified.
 - Migration upgrades against historical production database snapshots.
 - Production identity-provider integration and database-backed account
   authorization; the local implementation uses claim-based account assignment.
@@ -82,7 +86,7 @@ available in [Test-Coverage.md](docs/Test-Coverage.md) and
 
 The confirmation below is retained as a historical record. Its date and
 signature predate this evidence revision and do not signify owner review or
-approval of the 2026-12-01 implementation and test results. A current owner
+approval of the 2026-12-02 implementation and test results. A current owner
 review, date, and signature require manual confirmation.
 
 - **Project owner:** Annadasu Umamaheswari

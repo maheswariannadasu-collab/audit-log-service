@@ -126,3 +126,14 @@ The JWT implementation is intentionally local and claim-based for this
 assignment. Production deployment should use an identity provider, replace
 the claim mapping with database-backed account assignments, store secrets in
 a secret manager, and separate read/write permissions.
+
+## Latest automated validation
+
+The latest reported full suite passed **226/226** tests in **8.0 seconds**,
+and the latest SQL Server integration run passed **19/19** in **5.3 seconds**;
+both builds succeeded. The SQL result is supported by
+[sql-integration-final.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/sql-integration-final/sql-integration-final.trx).
+The full-suite result was supplied for this documentation update; a matching
+fresh full-suite TRX was not found in `TestResults`. Earlier SQL failures
+associated with LocalDB resource exhaustion and the later passing run are
+recorded in [Test-Coverage.md](Test-Coverage.md).

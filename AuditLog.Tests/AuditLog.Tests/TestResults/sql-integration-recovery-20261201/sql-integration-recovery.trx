@@ -1,0 +1,771 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="3d5fe06d-fd3b-46d7-9011-b813d5443eb0" name="UmaSri@LAPTOP-HJ07CE5O 2026-12-01 23:44:53" runUser="LAPTOP-HJ07CE5O\UmaSri" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-01T23:44:53.4082002+05:30" queuing="2026-12-01T23:44:53.4082005+05:30" start="2026-12-01T23:44:16.3366095+05:30" finish="2026-12-01T23:44:53.4872425+05:30" />
+  <TestSettings name="default" id="21420d08-71a3-42ba-b941-a3f380ce020f">
+    <Deployment runDeploymentRoot="UmaSri_LAPTOP-HJ07CE5O_2026-12-01_23_44_53" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="9332d79c-30c2-4f35-ae27-b2fb24b3588a" testId="afda6d5f-0fce-aa1a-773e-c80bdb86b6da" testName="AuditLog.Tests.SqlServerApiIntegrationTests.BothIntegrityRoutes_VerifySqlServerChain" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T23:44:53.3760161+05:30" endTime="2026-12-01T23:44:53.3760424+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9332d79c-30c2-4f35-ae27-b2fb24b3588a">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+---- System.ComponentModel.Win32Exception : The wait operation timed out.</Message>
+          <StackTrace>   at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+   at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1942&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1706&#xD;
+----- Inner Stack Trace -----&#xD;
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="3b51c9bc-cc80-4bc4-9198-de1bd07c8ec7" testId="c35ae99d-5953-207c-4a8e-9d05023e3a34" testName="AuditLog.Tests.SqlServerApiIntegrationTests.CreateReadAndFilterEvents_PersistThroughSqlServer" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T23:44:53.3907137+05:30" endTime="2026-12-01T23:44:53.3907361+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3b51c9bc-cc80-4bc4-9198-de1bd07c8ec7">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+---- System.ComponentModel.Win32Exception : The wait operation timed out.</Message>
+          <StackTrace>   at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+   at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1942&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1706&#xD;
+----- Inner Stack Trace -----&#xD;
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="34f892ae-2a79-4a75-8488-e5c1cdfeddeb" testId="1794608c-20bd-17b0-019d-063638422daa" testName="AuditLog.Tests.SqlServerApiIntegrationTests.RedactionEndpoint_OverwritesStoredPayloadAndRetainsChainValidity" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T23:44:53.3900490+05:30" endTime="2026-12-01T23:44:53.3900801+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="34f892ae-2a79-4a75-8488-e5c1cdfeddeb">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+---- System.ComponentModel.Win32Exception : The wait operation timed out.</Message>
+          <StackTrace>   at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+   at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1942&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1706&#xD;
+----- Inner Stack Trace -----&#xD;
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="e72639f9-a417-4b6d-83a6-403b103e40a0" testId="7c2dabfa-9baa-98c7-5a39-c4daae16cb2e" testName="AuditLog.Tests.SqlServerApiIntegrationTests.OwnershipMigration_UpgradesHistoricalDatabaseWithoutLosingEvents" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T23:44:53.3702442+05:30" endTime="2026-12-01T23:44:53.3702737+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e72639f9-a417-4b6d-83a6-403b103e40a0">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+---- System.ComponentModel.Win32Exception : The wait operation timed out.</Message>
+          <StackTrace>   at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+   at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1942&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1706&#xD;
+----- Inner Stack Trace -----&#xD;
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="75759299-eb9d-4afc-ad08-91140d16e3a8" testId="81cd7b55-e57a-35ea-9cb6-f4035bd7b880" testName="AuditLog.Tests.SqlServerApiIntegrationTests.CreateEventWithIdempotencyKey_ReplaysOriginalAuditEvent" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T23:44:53.3305877+05:30" endTime="2026-12-01T23:44:53.3405219+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="75759299-eb9d-4afc-ad08-91140d16e3a8">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+---- System.ComponentModel.Win32Exception : The wait operation timed out.</Message>
+          <StackTrace>   at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+   at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1942&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1706&#xD;
+----- Inner Stack Trace -----&#xD;
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="3ae5d209-4160-4d60-9562-9d7210a0b359" testId="d0d0d416-beb9-db06-cd2e-f4d1cad80102" testName="AuditLog.Tests.SqlServerApiIntegrationTests.AccountAuthorization_ScopesReadsExportsAndRedactionInSqlServer" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T23:44:53.3921848+05:30" endTime="2026-12-01T23:44:53.3922096+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3ae5d209-4160-4d60-9562-9d7210a0b359">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+---- System.ComponentModel.Win32Exception : The wait operation timed out.</Message>
+          <StackTrace>   at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+   at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1942&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1706&#xD;
+----- Inner Stack Trace -----&#xD;
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="2e4ef10d-162e-4a35-92e8-f880184f5832" testId="450a00ef-4b4a-8f46-4c0b-3943f7bbf8a9" testName="AuditLog.Tests.SqlServerApiIntegrationTests.IntegrityEndpoint_DetectsSqlServerPayloadTampering" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T23:44:53.3726982+05:30" endTime="2026-12-01T23:44:53.3727629+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2e4ef10d-162e-4a35-92e8-f880184f5832">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+---- System.ComponentModel.Win32Exception : The wait operation timed out.</Message>
+          <StackTrace>   at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+   at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1942&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1706&#xD;
+----- Inner Stack Trace -----&#xD;
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="5cc1ef96-002b-4d43-9a7b-95d5950f2f55" testId="f61925f2-ff7d-86b2-ab35-d15e388461c4" testName="AuditLog.Tests.SqlServerApiIntegrationTests.IntegrityEndpoint_IdentifiesLegacyRedactionAsUnverified" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T23:44:53.3748263+05:30" endTime="2026-12-01T23:44:53.3748549+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="5cc1ef96-002b-4d43-9a7b-95d5950f2f55">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+---- System.ComponentModel.Win32Exception : The wait operation timed out.</Message>
+          <StackTrace>   at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+   at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1942&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1706&#xD;
+----- Inner Stack Trace -----&#xD;
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="0862491b-e648-4548-b3f8-43b6fec70a5f" testId="a290326a-76b1-24e2-78d4-de83e7762773" testName="AuditLog.Tests.SqlServerApiIntegrationTests.RetentionEndpoint_ArchivesOnlyExpiredEventsAndIsIdempotent" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T23:44:53.3880287+05:30" endTime="2026-12-01T23:44:53.3880542+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="0862491b-e648-4548-b3f8-43b6fec70a5f">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+---- System.ComponentModel.Win32Exception : The wait operation timed out.</Message>
+          <StackTrace>   at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+   at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1942&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1706&#xD;
+----- Inner Stack Trace -----&#xD;
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="4c9654c6-4023-40af-ab1b-5abacbcff996" testId="f8144e84-55da-f9e2-9c3a-31859991c8ec" testName="AuditLog.Tests.SqlServerApiIntegrationTests.OwnershipMigration_IsIdempotentAndBackfillsOnlyDefinitiveOwnership" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T23:44:53.4024131+05:30" endTime="2026-12-01T23:44:53.4024787+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="4c9654c6-4023-40af-ab1b-5abacbcff996">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+---- System.ComponentModel.Win32Exception : The wait operation timed out.</Message>
+          <StackTrace>   at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+   at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1942&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1706&#xD;
+----- Inner Stack Trace -----&#xD;
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="6bba08d1-59b4-4b7e-b3a3-dedd69f2cf38" testId="69107da8-dff4-92f9-b120-e6d03938f471" testName="AuditLog.Tests.SqlServerApiIntegrationTests.HealthEndpoint_ReportsSqlServerHealthy" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T23:44:53.3892788+05:30" endTime="2026-12-01T23:44:53.3893011+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6bba08d1-59b4-4b7e-b3a3-dedd69f2cf38">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+---- System.ComponentModel.Win32Exception : The wait operation timed out.</Message>
+          <StackTrace>   at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+   at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1942&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1706&#xD;
+----- Inner Stack Trace -----&#xD;
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="d42b8ab0-6004-4706-894a-636451bde306" testId="59712265-983b-be1d-eb70-0a653f551e39" testName="AuditLog.Tests.SqlServerApiIntegrationTests.ComplianceReport_FiltersAccountDateRangeAndPagination" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T23:44:53.3864589+05:30" endTime="2026-12-01T23:44:53.3865038+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d42b8ab0-6004-4706-894a-636451bde306">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+---- System.ComponentModel.Win32Exception : The wait operation timed out.</Message>
+          <StackTrace>   at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+   at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1942&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1706&#xD;
+----- Inner Stack Trace -----&#xD;
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="35a3d8cd-fe77-4cb6-b934-80cfc2599448" testId="975ba56f-f46d-f410-9e1b-d1e9640370cc" testName="AuditLog.Tests.SqlServerApiIntegrationTests.IdempotencyKey_CannotReplayAcrossManagedAccounts" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T23:44:53.3693180+05:30" endTime="2026-12-01T23:44:53.3693439+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="35a3d8cd-fe77-4cb6-b934-80cfc2599448">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+---- System.ComponentModel.Win32Exception : The wait operation timed out.</Message>
+          <StackTrace>   at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+   at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1942&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1706&#xD;
+----- Inner Stack Trace -----&#xD;
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="18623c85-e139-4cbe-b135-b6cdcf0bdb6a" testId="7c6096dd-1b77-fb25-6f5a-65414a199539" testName="AuditLog.Tests.SqlServerApiIntegrationTests.RetentionEndpoint_ArchivesOnlyTheClaimedAccountForNonAdmin" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T23:44:53.3715775+05:30" endTime="2026-12-01T23:44:53.3716081+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="18623c85-e139-4cbe-b135-b6cdcf0bdb6a">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+---- System.ComponentModel.Win32Exception : The wait operation timed out.</Message>
+          <StackTrace>   at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+   at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1942&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1706&#xD;
+----- Inner Stack Trace -----&#xD;
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="95643b42-e132-4ac0-90a4-bde43f48b060" testId="30b99b07-ff89-c8bb-daf6-1691b03f07ca" testName="AuditLog.Tests.SqlServerApiIntegrationTests.ExportEndpoints_ReturnFilteredDataAndVerifiableChainProof" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T23:44:53.3872613+05:30" endTime="2026-12-01T23:44:53.3872923+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="95643b42-e132-4ac0-90a4-bde43f48b060">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+---- System.ComponentModel.Win32Exception : The wait operation timed out.</Message>
+          <StackTrace>   at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+   at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1942&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1706&#xD;
+----- Inner Stack Trace -----&#xD;
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="25e165d2-b8b0-4537-bd48-0b333a6bd215" testId="87422b49-9577-d225-7eb8-e8163ae1a630" testName="AuditLog.Tests.SqlServerApiIntegrationTests.IntegrityEndpoint_DetectsTamperingWithRedactedSqlPayload" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T23:44:53.3913867+05:30" endTime="2026-12-01T23:44:53.3914267+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="25e165d2-b8b0-4537-bd48-0b333a6bd215">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+---- System.ComponentModel.Win32Exception : The wait operation timed out.</Message>
+          <StackTrace>   at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+   at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1942&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1706&#xD;
+----- Inner Stack Trace -----&#xD;
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="e9f946fb-7ee9-45dd-ac83-606c44b6d87c" testId="e634433d-e5c2-3a77-77d1-d7bcc56c2825" testName="AuditLog.Tests.SqlServerApiIntegrationTests.FailedIdempotencyInsert_RollsBackAuditEvent" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T23:44:53.3668681+05:30" endTime="2026-12-01T23:44:53.3669610+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e9f946fb-7ee9-45dd-ac83-606c44b6d87c">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+---- System.ComponentModel.Win32Exception : The wait operation timed out.</Message>
+          <StackTrace>   at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+   at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1942&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1706&#xD;
+----- Inner Stack Trace -----&#xD;
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="6f815d03-86c7-4501-8a9d-893a3700cd78" testId="acc61ca8-f7da-bd91-de1d-fa8ead9a0a79" testName="AuditLog.Tests.SqlServerApiIntegrationTests.EveryApiEndpoint_RejectsMissingAndInvalidTokens" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T23:44:53.3886660+05:30" endTime="2026-12-01T23:44:53.3886891+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6f815d03-86c7-4501-8a9d-893a3700cd78">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+---- System.ComponentModel.Win32Exception : The wait operation timed out.</Message>
+          <StackTrace>   at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+   at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1942&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1706&#xD;
+----- Inner Stack Trace -----&#xD;
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="aa3c7463-44d2-4dea-ab83-1ff6c268bd51" testId="c8e0016c-5809-097f-897f-4f47d1b7ee3e" testName="AuditLog.Tests.SqlServerApiIntegrationTests.ConcurrentWriters_PreserveAccountOwnershipAndHashChain" computerName="LAPTOP-HJ07CE5O" duration="00:00:00.0010000" startTime="2026-12-01T23:44:53.3738819+05:30" endTime="2026-12-01T23:44:53.3739120+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="aa3c7463-44d2-4dea-ab83-1ff6c268bd51">
+      <Output>
+        <ErrorInfo>
+          <Message>Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+---- System.ComponentModel.Win32Exception : The wait operation timed out.</Message>
+          <StackTrace>   at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+   at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1942&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1943&#xD;
+   at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync() in C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs:line 1706&#xD;
+----- Inner Stack Trace -----&#xD;
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.CreateEventWithIdempotencyKey_ReplaysOriginalAuditEvent" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="81cd7b55-e57a-35ea-9cb6-f4035bd7b880">
+      <Execution id="75759299-eb9d-4afc-ad08-91140d16e3a8" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="CreateEventWithIdempotencyKey_ReplaysOriginalAuditEvent" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.IdempotencyKey_CannotReplayAcrossManagedAccounts" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="975ba56f-f46d-f410-9e1b-d1e9640370cc">
+      <Execution id="35a3d8cd-fe77-4cb6-b934-80cfc2599448" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="IdempotencyKey_CannotReplayAcrossManagedAccounts" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.EveryApiEndpoint_RejectsMissingAndInvalidTokens" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="acc61ca8-f7da-bd91-de1d-fa8ead9a0a79">
+      <Execution id="6f815d03-86c7-4501-8a9d-893a3700cd78" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="EveryApiEndpoint_RejectsMissingAndInvalidTokens" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.OwnershipMigration_UpgradesHistoricalDatabaseWithoutLosingEvents" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="7c2dabfa-9baa-98c7-5a39-c4daae16cb2e">
+      <Execution id="e72639f9-a417-4b6d-83a6-403b103e40a0" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="OwnershipMigration_UpgradesHistoricalDatabaseWithoutLosingEvents" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.FailedIdempotencyInsert_RollsBackAuditEvent" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="e634433d-e5c2-3a77-77d1-d7bcc56c2825">
+      <Execution id="e9f946fb-7ee9-45dd-ac83-606c44b6d87c" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="FailedIdempotencyInsert_RollsBackAuditEvent" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.IntegrityEndpoint_IdentifiesLegacyRedactionAsUnverified" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="f61925f2-ff7d-86b2-ab35-d15e388461c4">
+      <Execution id="5cc1ef96-002b-4d43-9a7b-95d5950f2f55" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="IntegrityEndpoint_IdentifiesLegacyRedactionAsUnverified" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.CreateReadAndFilterEvents_PersistThroughSqlServer" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="c35ae99d-5953-207c-4a8e-9d05023e3a34">
+      <Execution id="3b51c9bc-cc80-4bc4-9198-de1bd07c8ec7" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="CreateReadAndFilterEvents_PersistThroughSqlServer" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.ConcurrentWriters_PreserveAccountOwnershipAndHashChain" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="c8e0016c-5809-097f-897f-4f47d1b7ee3e">
+      <Execution id="aa3c7463-44d2-4dea-ab83-1ff6c268bd51" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="ConcurrentWriters_PreserveAccountOwnershipAndHashChain" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.OwnershipMigration_IsIdempotentAndBackfillsOnlyDefinitiveOwnership" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="f8144e84-55da-f9e2-9c3a-31859991c8ec">
+      <Execution id="4c9654c6-4023-40af-ab1b-5abacbcff996" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="OwnershipMigration_IsIdempotentAndBackfillsOnlyDefinitiveOwnership" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.ExportEndpoints_ReturnFilteredDataAndVerifiableChainProof" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="30b99b07-ff89-c8bb-daf6-1691b03f07ca">
+      <Execution id="95643b42-e132-4ac0-90a4-bde43f48b060" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="ExportEndpoints_ReturnFilteredDataAndVerifiableChainProof" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.ComplianceReport_FiltersAccountDateRangeAndPagination" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="59712265-983b-be1d-eb70-0a653f551e39">
+      <Execution id="d42b8ab0-6004-4706-894a-636451bde306" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="ComplianceReport_FiltersAccountDateRangeAndPagination" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.IntegrityEndpoint_DetectsSqlServerPayloadTampering" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="450a00ef-4b4a-8f46-4c0b-3943f7bbf8a9">
+      <Execution id="2e4ef10d-162e-4a35-92e8-f880184f5832" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="IntegrityEndpoint_DetectsSqlServerPayloadTampering" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.BothIntegrityRoutes_VerifySqlServerChain" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="afda6d5f-0fce-aa1a-773e-c80bdb86b6da">
+      <Execution id="9332d79c-30c2-4f35-ae27-b2fb24b3588a" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="BothIntegrityRoutes_VerifySqlServerChain" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.RetentionEndpoint_ArchivesOnlyExpiredEventsAndIsIdempotent" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="a290326a-76b1-24e2-78d4-de83e7762773">
+      <Execution id="0862491b-e648-4548-b3f8-43b6fec70a5f" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="RetentionEndpoint_ArchivesOnlyExpiredEventsAndIsIdempotent" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.HealthEndpoint_ReportsSqlServerHealthy" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="69107da8-dff4-92f9-b120-e6d03938f471">
+      <Execution id="6bba08d1-59b4-4b7e-b3a3-dedd69f2cf38" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="HealthEndpoint_ReportsSqlServerHealthy" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.RetentionEndpoint_ArchivesOnlyTheClaimedAccountForNonAdmin" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="7c6096dd-1b77-fb25-6f5a-65414a199539">
+      <Execution id="18623c85-e139-4cbe-b135-b6cdcf0bdb6a" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="RetentionEndpoint_ArchivesOnlyTheClaimedAccountForNonAdmin" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.IntegrityEndpoint_DetectsTamperingWithRedactedSqlPayload" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="87422b49-9577-d225-7eb8-e8163ae1a630">
+      <Execution id="25e165d2-b8b0-4537-bd48-0b333a6bd215" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="IntegrityEndpoint_DetectsTamperingWithRedactedSqlPayload" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.RedactionEndpoint_OverwritesStoredPayloadAndRetainsChainValidity" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="1794608c-20bd-17b0-019d-063638422daa">
+      <Execution id="34f892ae-2a79-4a75-8488-e5c1cdfeddeb" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="RedactionEndpoint_OverwritesStoredPayloadAndRetainsChainValidity" />
+    </UnitTest>
+    <UnitTest name="AuditLog.Tests.SqlServerApiIntegrationTests.AccountAuthorization_ScopesReadsExportsAndRedactionInSqlServer" storage="c:\users\umasri\source\repos\audit-log-service\auditlog.tests\auditlog.tests\bin\debug\net10.0\auditlog.tests.dll" id="d0d0d416-beb9-db06-cd2e-f4d1cad80102">
+      <Execution id="3ae5d209-4160-4d60-9562-9d7210a0b359" />
+      <TestMethod codeBase="C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\bin\Debug\net10.0\AuditLog.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="AuditLog.Tests.SqlServerApiIntegrationTests" name="AccountAuthorization_ScopesReadsExportsAndRedactionInSqlServer" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="afda6d5f-0fce-aa1a-773e-c80bdb86b6da" executionId="9332d79c-30c2-4f35-ae27-b2fb24b3588a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c35ae99d-5953-207c-4a8e-9d05023e3a34" executionId="3b51c9bc-cc80-4bc4-9198-de1bd07c8ec7" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1794608c-20bd-17b0-019d-063638422daa" executionId="34f892ae-2a79-4a75-8488-e5c1cdfeddeb" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7c2dabfa-9baa-98c7-5a39-c4daae16cb2e" executionId="e72639f9-a417-4b6d-83a6-403b103e40a0" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="81cd7b55-e57a-35ea-9cb6-f4035bd7b880" executionId="75759299-eb9d-4afc-ad08-91140d16e3a8" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d0d0d416-beb9-db06-cd2e-f4d1cad80102" executionId="3ae5d209-4160-4d60-9562-9d7210a0b359" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="450a00ef-4b4a-8f46-4c0b-3943f7bbf8a9" executionId="2e4ef10d-162e-4a35-92e8-f880184f5832" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f61925f2-ff7d-86b2-ab35-d15e388461c4" executionId="5cc1ef96-002b-4d43-9a7b-95d5950f2f55" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a290326a-76b1-24e2-78d4-de83e7762773" executionId="0862491b-e648-4548-b3f8-43b6fec70a5f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f8144e84-55da-f9e2-9c3a-31859991c8ec" executionId="4c9654c6-4023-40af-ab1b-5abacbcff996" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="69107da8-dff4-92f9-b120-e6d03938f471" executionId="6bba08d1-59b4-4b7e-b3a3-dedd69f2cf38" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="59712265-983b-be1d-eb70-0a653f551e39" executionId="d42b8ab0-6004-4706-894a-636451bde306" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="975ba56f-f46d-f410-9e1b-d1e9640370cc" executionId="35a3d8cd-fe77-4cb6-b934-80cfc2599448" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7c6096dd-1b77-fb25-6f5a-65414a199539" executionId="18623c85-e139-4cbe-b135-b6cdcf0bdb6a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="30b99b07-ff89-c8bb-daf6-1691b03f07ca" executionId="95643b42-e132-4ac0-90a4-bde43f48b060" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="87422b49-9577-d225-7eb8-e8163ae1a630" executionId="25e165d2-b8b0-4537-bd48-0b333a6bd215" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e634433d-e5c2-3a77-77d1-d7bcc56c2825" executionId="e9f946fb-7ee9-45dd-ac83-606c44b6d87c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="acc61ca8-f7da-bd91-de1d-fa8ead9a0a79" executionId="6f815d03-86c7-4501-8a9d-893a3700cd78" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c8e0016c-5809-097f-897f-4f47d1b7ee3e" executionId="aa3c7463-44d2-4dea-ab83-1ff6c268bd51" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="19" executed="19" passed="0" failed="19" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)&#xD;
+[xUnit.net 00:00:00.47]   Discovering: AuditLog.Tests&#xD;
+[xUnit.net 00:00:00.60]   Discovered:  AuditLog.Tests&#xD;
+[xUnit.net 00:00:00.65]   Starting:    AuditLog.Tests&#xD;
+[xUnit.net 00:00:36.11]       Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+[xUnit.net 00:00:36.11]       ---- System.ComponentModel.Win32Exception : The wait operation timed out.&#xD;
+[xUnit.net 00:00:36.11]       Stack Trace:&#xD;
+[xUnit.net 00:00:36.11]            at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.11]            at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.11]            at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+[xUnit.net 00:00:36.11]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:36.11]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1942,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.11]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.11]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.11]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1706,0): at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync()&#xD;
+[xUnit.net 00:00:36.11]         ----- Inner Stack Trace -----&#xD;
+[xUnit.net 00:00:36.11]         &#xD;
+[xUnit.net 00:00:36.13]       Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+[xUnit.net 00:00:36.13]       ---- System.ComponentModel.Win32Exception : The wait operation timed out.&#xD;
+[xUnit.net 00:00:36.13]       Stack Trace:&#xD;
+[xUnit.net 00:00:36.13]            at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.13]            at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.13]            at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+[xUnit.net 00:00:36.13]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:36.13]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1942,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.13]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.13]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.13]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1706,0): at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync()&#xD;
+[xUnit.net 00:00:36.13]         ----- Inner Stack Trace -----&#xD;
+[xUnit.net 00:00:36.13]         &#xD;
+[xUnit.net 00:00:36.13]       Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+[xUnit.net 00:00:36.13]       ---- System.ComponentModel.Win32Exception : The wait operation timed out.&#xD;
+[xUnit.net 00:00:36.13]       Stack Trace:&#xD;
+[xUnit.net 00:00:36.13]            at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.13]            at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.13]            at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+[xUnit.net 00:00:36.13]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:36.13]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1942,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.13]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.13]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.13]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1706,0): at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync()&#xD;
+[xUnit.net 00:00:36.13]         ----- Inner Stack Trace -----&#xD;
+[xUnit.net 00:00:36.13]         &#xD;
+[xUnit.net 00:00:36.13]       Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+[xUnit.net 00:00:36.13]       ---- System.ComponentModel.Win32Exception : The wait operation timed out.&#xD;
+[xUnit.net 00:00:36.13]       Stack Trace:&#xD;
+[xUnit.net 00:00:36.13]            at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.13]            at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.13]            at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+[xUnit.net 00:00:36.13]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:36.13]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1942,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.13]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.13]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.13]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1706,0): at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync()&#xD;
+[xUnit.net 00:00:36.13]         ----- Inner Stack Trace -----&#xD;
+[xUnit.net 00:00:36.13]         &#xD;
+[xUnit.net 00:00:36.13]       Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+[xUnit.net 00:00:36.13]       ---- System.ComponentModel.Win32Exception : The wait operation timed out.&#xD;
+[xUnit.net 00:00:36.13]       Stack Trace:&#xD;
+[xUnit.net 00:00:36.13]            at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.14]            at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.14]            at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+[xUnit.net 00:00:36.14]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:36.14]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1942,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.14]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.14]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.14]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1706,0): at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync()&#xD;
+[xUnit.net 00:00:36.14]         ----- Inner Stack Trace -----&#xD;
+[xUnit.net 00:00:36.14]         &#xD;
+[xUnit.net 00:00:36.14]       Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+[xUnit.net 00:00:36.14]       ---- System.ComponentModel.Win32Exception : The wait operation timed out.&#xD;
+[xUnit.net 00:00:36.14]       Stack Trace:&#xD;
+[xUnit.net 00:00:36.14]            at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.14]            at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.14]            at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+[xUnit.net 00:00:36.14]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:36.14]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1942,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.14]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.14]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.14]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1706,0): at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync()&#xD;
+[xUnit.net 00:00:36.14]         ----- Inner Stack Trace -----&#xD;
+[xUnit.net 00:00:36.14]         &#xD;
+[xUnit.net 00:00:36.14]       Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+[xUnit.net 00:00:36.14]       ---- System.ComponentModel.Win32Exception : The wait operation timed out.&#xD;
+[xUnit.net 00:00:36.14]       Stack Trace:&#xD;
+[xUnit.net 00:00:36.14]            at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.14]            at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.14]            at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+[xUnit.net 00:00:36.14]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:36.14]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1942,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.14]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.14]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.14]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1706,0): at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync()&#xD;
+[xUnit.net 00:00:36.14]         ----- Inner Stack Trace -----&#xD;
+[xUnit.net 00:00:36.14]         &#xD;
+[xUnit.net 00:00:36.14]       Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+[xUnit.net 00:00:36.14]       ---- System.ComponentModel.Win32Exception : The wait operation timed out.&#xD;
+[xUnit.net 00:00:36.14]       Stack Trace:&#xD;
+[xUnit.net 00:00:36.14]            at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.14]            at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.14]            at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+[xUnit.net 00:00:36.14]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:36.14]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1942,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.14]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.14]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.14]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1706,0): at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync()&#xD;
+[xUnit.net 00:00:36.14]         ----- Inner Stack Trace -----&#xD;
+[xUnit.net 00:00:36.14]         &#xD;
+[xUnit.net 00:00:36.14]       Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+[xUnit.net 00:00:36.14]       ---- System.ComponentModel.Win32Exception : The wait operation timed out.&#xD;
+[xUnit.net 00:00:36.14]       Stack Trace:&#xD;
+[xUnit.net 00:00:36.14]            at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.14]            at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.14]            at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+[xUnit.net 00:00:36.14]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:36.14]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1942,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.14]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.14]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.14]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1706,0): at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync()&#xD;
+[xUnit.net 00:00:36.14]         ----- Inner Stack Trace -----&#xD;
+[xUnit.net 00:00:36.14]         &#xD;
+[xUnit.net 00:00:36.15]       Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+[xUnit.net 00:00:36.15]       ---- System.ComponentModel.Win32Exception : The wait operation timed out.&#xD;
+[xUnit.net 00:00:36.15]       Stack Trace:&#xD;
+[xUnit.net 00:00:36.15]            at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.15]            at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.15]            at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+[xUnit.net 00:00:36.15]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:36.15]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1942,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.15]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.15]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.15]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1706,0): at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync()&#xD;
+[xUnit.net 00:00:36.15]         ----- Inner Stack Trace -----&#xD;
+[xUnit.net 00:00:36.15]         &#xD;
+[xUnit.net 00:00:36.15]       Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+[xUnit.net 00:00:36.15]       ---- System.ComponentModel.Win32Exception : The wait operation timed out.&#xD;
+[xUnit.net 00:00:36.15]       Stack Trace:&#xD;
+[xUnit.net 00:00:36.15]            at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.15]            at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.15]            at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+[xUnit.net 00:00:36.15]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:36.15]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1942,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.15]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.15]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.15]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1706,0): at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync()&#xD;
+[xUnit.net 00:00:36.15]         ----- Inner Stack Trace -----&#xD;
+[xUnit.net 00:00:36.15]         &#xD;
+[xUnit.net 00:00:36.15]       Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+[xUnit.net 00:00:36.15]       ---- System.ComponentModel.Win32Exception : The wait operation timed out.&#xD;
+[xUnit.net 00:00:36.15]       Stack Trace:&#xD;
+[xUnit.net 00:00:36.15]            at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.15]            at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.15]            at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+[xUnit.net 00:00:36.15]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:36.15]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1942,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.15]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.15]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.15]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1706,0): at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync()&#xD;
+[xUnit.net 00:00:36.15]         ----- Inner Stack Trace -----&#xD;
+[xUnit.net 00:00:36.15]         &#xD;
+[xUnit.net 00:00:36.15]       Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+[xUnit.net 00:00:36.15]       ---- System.ComponentModel.Win32Exception : The wait operation timed out.&#xD;
+[xUnit.net 00:00:36.15]       Stack Trace:&#xD;
+[xUnit.net 00:00:36.15]            at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.15]            at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.15]            at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+[xUnit.net 00:00:36.15]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:36.15]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1942,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.15]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.15]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.15]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1706,0): at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync()&#xD;
+[xUnit.net 00:00:36.15]         ----- Inner Stack Trace -----&#xD;
+[xUnit.net 00:00:36.15]         &#xD;
+[xUnit.net 00:00:36.15]       Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+[xUnit.net 00:00:36.15]       ---- System.ComponentModel.Win32Exception : The wait operation timed out.&#xD;
+[xUnit.net 00:00:36.15]       Stack Trace:&#xD;
+[xUnit.net 00:00:36.15]            at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.15]            at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.15]            at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+[xUnit.net 00:00:36.15]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:36.15]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1942,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.15]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.15]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.15]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1706,0): at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync()&#xD;
+[xUnit.net 00:00:36.15]         ----- Inner Stack Trace -----&#xD;
+[xUnit.net 00:00:36.15]         &#xD;
+[xUnit.net 00:00:36.15]       Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+[xUnit.net 00:00:36.15]       ---- System.ComponentModel.Win32Exception : The wait operation timed out.&#xD;
+[xUnit.net 00:00:36.15]       Stack Trace:&#xD;
+[xUnit.net 00:00:36.15]            at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.15]            at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.15]            at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+[xUnit.net 00:00:36.15]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:36.15]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1942,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.15]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.15]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.15]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1706,0): at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync()&#xD;
+[xUnit.net 00:00:36.15]         ----- Inner Stack Trace -----&#xD;
+[xUnit.net 00:00:36.15]         &#xD;
+[xUnit.net 00:00:36.15]       Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+[xUnit.net 00:00:36.15]       ---- System.ComponentModel.Win32Exception : The wait operation timed out.&#xD;
+[xUnit.net 00:00:36.15]       Stack Trace:&#xD;
+[xUnit.net 00:00:36.15]            at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.15]            at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.15]            at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+[xUnit.net 00:00:36.15]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:36.15]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1942,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.15]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.15]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.15]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1706,0): at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync()&#xD;
+[xUnit.net 00:00:36.15]         ----- Inner Stack Trace -----&#xD;
+[xUnit.net 00:00:36.15]         &#xD;
+[xUnit.net 00:00:36.15]       Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+[xUnit.net 00:00:36.15]       ---- System.ComponentModel.Win32Exception : The wait operation timed out.&#xD;
+[xUnit.net 00:00:36.15]       Stack Trace:&#xD;
+[xUnit.net 00:00:36.15]            at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.15]            at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.15]            at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+[xUnit.net 00:00:36.15]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:36.15]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1942,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.15]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.15]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.15]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1706,0): at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync()&#xD;
+[xUnit.net 00:00:36.15]         ----- Inner Stack Trace -----&#xD;
+[xUnit.net 00:00:36.16]         &#xD;
+[xUnit.net 00:00:36.16]       Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+[xUnit.net 00:00:36.16]       ---- System.ComponentModel.Win32Exception : The wait operation timed out.&#xD;
+[xUnit.net 00:00:36.16]       Stack Trace:&#xD;
+[xUnit.net 00:00:36.16]            at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.16]            at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.16]            at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+[xUnit.net 00:00:36.16]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:36.16]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1942,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.16]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.16]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.16]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1706,0): at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync()&#xD;
+[xUnit.net 00:00:36.16]         ----- Inner Stack Trace -----&#xD;
+[xUnit.net 00:00:36.16]         &#xD;
+[xUnit.net 00:00:36.17]       Microsoft.Data.SqlClient.SqlException : Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.&#xD;
+[xUnit.net 00:00:36.17]       ---- System.ComponentModel.Win32Exception : The wait operation timed out.&#xD;
+[xUnit.net 00:00:36.17]       Stack Trace:&#xD;
+[xUnit.net 00:00:36.17]            at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.17]            at Microsoft.Data.SqlClient.SqlCommand.&lt;&gt;c.&lt;InternalExecuteNonQueryAsync&gt;b__251_1(IAsyncResult asyncResult)&#xD;
+[xUnit.net 00:00:36.17]            at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)&#xD;
+[xUnit.net 00:00:36.17]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:36.17]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1942,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.17]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.17]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1943,0): at AuditLog.Tests.SqlServerDatabaseFixture.CreateDatabaseAsync()&#xD;
+[xUnit.net 00:00:36.17]         C:\Users\UmaSri\source\repos\audit-log-service\AuditLog.Tests\AuditLog.Tests\SqlServerApiIntegrationTests.cs(1706,0): at AuditLog.Tests.SqlServerDatabaseFixture.InitializeAsync()&#xD;
+[xUnit.net 00:00:36.17]         ----- Inner Stack Trace -----&#xD;
+[xUnit.net 00:00:36.17]         &#xD;
+[xUnit.net 00:00:36.17]   Finished:    AuditLog.Tests&#xD;
+</StdOut>
+    </Output>
+    <RunInfos>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Error" timestamp="2026-12-01T23:44:53.3581999+05:30">
+        <Text>[xUnit.net 00:00:36.11]     AuditLog.Tests.SqlServerApiIntegrationTests.CreateEventWithIdempotencyKey_ReplaysOriginalAuditEvent [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Error" timestamp="2026-12-01T23:44:53.3677477+05:30">
+        <Text>[xUnit.net 00:00:36.13]     AuditLog.Tests.SqlServerApiIntegrationTests.FailedIdempotencyInsert_RollsBackAuditEvent [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Error" timestamp="2026-12-01T23:44:53.3697124+05:30">
+        <Text>[xUnit.net 00:00:36.13]     AuditLog.Tests.SqlServerApiIntegrationTests.IdempotencyKey_CannotReplayAcrossManagedAccounts [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Error" timestamp="2026-12-01T23:44:53.3706081+05:30">
+        <Text>[xUnit.net 00:00:36.13]     AuditLog.Tests.SqlServerApiIntegrationTests.OwnershipMigration_UpgradesHistoricalDatabaseWithoutLosingEvents [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Error" timestamp="2026-12-01T23:44:53.3719335+05:30">
+        <Text>[xUnit.net 00:00:36.13]     AuditLog.Tests.SqlServerApiIntegrationTests.RetentionEndpoint_ArchivesOnlyTheClaimedAccountForNonAdmin [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Error" timestamp="2026-12-01T23:44:53.3730600+05:30">
+        <Text>[xUnit.net 00:00:36.14]     AuditLog.Tests.SqlServerApiIntegrationTests.IntegrityEndpoint_DetectsSqlServerPayloadTampering [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Error" timestamp="2026-12-01T23:44:53.3742460+05:30">
+        <Text>[xUnit.net 00:00:36.14]     AuditLog.Tests.SqlServerApiIntegrationTests.ConcurrentWriters_PreserveAccountOwnershipAndHashChain [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Error" timestamp="2026-12-01T23:44:53.3753156+05:30">
+        <Text>[xUnit.net 00:00:36.14]     AuditLog.Tests.SqlServerApiIntegrationTests.IntegrityEndpoint_IdentifiesLegacyRedactionAsUnverified [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Error" timestamp="2026-12-01T23:44:53.3764020+05:30">
+        <Text>[xUnit.net 00:00:36.14]     AuditLog.Tests.SqlServerApiIntegrationTests.BothIntegrityRoutes_VerifySqlServerChain [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Error" timestamp="2026-12-01T23:44:53.4305311+05:30">
+        <Text>[xUnit.net 00:00:36.15]     AuditLog.Tests.SqlServerApiIntegrationTests.ComplianceReport_FiltersAccountDateRangeAndPagination [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Error" timestamp="2026-12-01T23:44:53.4309164+05:30">
+        <Text>[xUnit.net 00:00:36.15]     AuditLog.Tests.SqlServerApiIntegrationTests.ExportEndpoints_ReturnFilteredDataAndVerifiableChainProof [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Error" timestamp="2026-12-01T23:44:53.4312592+05:30">
+        <Text>[xUnit.net 00:00:36.15]     AuditLog.Tests.SqlServerApiIntegrationTests.RetentionEndpoint_ArchivesOnlyExpiredEventsAndIsIdempotent [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Error" timestamp="2026-12-01T23:44:53.4316120+05:30">
+        <Text>[xUnit.net 00:00:36.15]     AuditLog.Tests.SqlServerApiIntegrationTests.EveryApiEndpoint_RejectsMissingAndInvalidTokens [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Error" timestamp="2026-12-01T23:44:53.4319678+05:30">
+        <Text>[xUnit.net 00:00:36.15]     AuditLog.Tests.SqlServerApiIntegrationTests.HealthEndpoint_ReportsSqlServerHealthy [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Error" timestamp="2026-12-01T23:44:53.4323133+05:30">
+        <Text>[xUnit.net 00:00:36.15]     AuditLog.Tests.SqlServerApiIntegrationTests.RedactionEndpoint_OverwritesStoredPayloadAndRetainsChainValidity [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Error" timestamp="2026-12-01T23:44:53.4326410+05:30">
+        <Text>[xUnit.net 00:00:36.15]     AuditLog.Tests.SqlServerApiIntegrationTests.CreateReadAndFilterEvents_PersistThroughSqlServer [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Error" timestamp="2026-12-01T23:44:53.4330361+05:30">
+        <Text>[xUnit.net 00:00:36.15]     AuditLog.Tests.SqlServerApiIntegrationTests.IntegrityEndpoint_DetectsTamperingWithRedactedSqlPayload [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Error" timestamp="2026-12-01T23:44:53.4334126+05:30">
+        <Text>[xUnit.net 00:00:36.16]     AuditLog.Tests.SqlServerApiIntegrationTests.AccountAuthorization_ScopesReadsExportsAndRedactionInSqlServer [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-HJ07CE5O" outcome="Error" timestamp="2026-12-01T23:44:53.4371598+05:30">
+        <Text>[xUnit.net 00:00:36.17]     AuditLog.Tests.SqlServerApiIntegrationTests.OwnershipMigration_IsIdempotentAndBackfillsOnlyDefinitiveOwnership [FAIL]</Text>
+      </RunInfo>
+    </RunInfos>
+  </ResultSummary>
+</TestRun>

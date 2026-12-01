@@ -139,12 +139,10 @@ Implemented functionality:
 - AuditIntegrityRepository
 - AuditEventQueryService
 
-**Status:** The implementation and regression tests are present. The latest
-SQL-enabled full-suite run did not validate the SQL paths: its 19 integration
-tests failed during LocalDB setup/login. See
-[Test-Coverage.md](docs/Test-Coverage.md) for current and historical evidence.
-An earlier SQL-enabled run passed 16 integration tests; that result is
-historical, not the current validation.
+**Status:** The latest reported full suite passed 226/226 tests; the latest
+SQL integration run passed 19/19. Earlier LocalDB resource exhaustion caused
+fixture setup failures; see [Test-Coverage.md](docs/Test-Coverage.md) for
+current and historical evidence.
 
 ### Scenario B – Retention, Redaction and Export
 
@@ -179,11 +177,10 @@ historical, not the current validation.
 - AuditExportRepository
 
 **Status:** Retention, redaction, and export APIs and their tests are present.
-The latest SQL-enabled full-suite run did not execute the SQL test bodies
-because LocalDB setup/login timed out. A prior 16-test SQL run passed; see
-[Test-Coverage.md](docs/Test-Coverage.md) for the distinction between current
-and historical results. External bundle signing/anchoring and production
-deployment validation remain pending.
+The latest reported full suite passed 226/226 tests, with all 19 SQL
+integration tests passing. Earlier LocalDB resource-exhaustion failures are
+preserved in [Test-Coverage.md](docs/Test-Coverage.md). External bundle
+signing/anchoring and production deployment validation remain pending.
 
 ### Scenario C – Compliance Reporting
 
@@ -204,10 +201,9 @@ Implemented functionality:
   migration is required.
 
 **Status:** Implemented with unit/API and SQL integration tests. The latest
-SQL-enabled full-suite run did not complete SQL fixture setup, so its SQL
-coverage is not current validation. Account assignments use the JWT
-`accountId` claim for this local assessment; production requires a
-database-backed assignment lookup.
+reported full suite passed 226/226 tests, including the 19 passing SQL
+integration tests. Account assignments use the JWT `accountId` claim for this
+local assessment; production requires a database-backed assignment lookup.
 
 ## 5. Database Design
 
@@ -486,8 +482,12 @@ integration tests are skipped.
   combinations.
 - The database health endpoint remains accessible without authentication.
 
-The latest verified test and coverage results are documented in
-[Test-Coverage.md](docs/Test-Coverage.md).
+Latest reported validation on 2026-12-02: the SQL integration run passed
+**19/19** in **5.3 seconds**, and the full suite passed **226/226** in
+**8.0 seconds**; both builds succeeded. See
+[Test-Coverage.md](docs/Test-Coverage.md) for the SQL TRX and prior LocalDB
+resource-exhaustion failures. The full-suite result was supplied without a
+fresh full-suite TRX artifact in the repository.
 
 ## 9. AI-Assisted Engineering Approach
 
@@ -547,20 +547,20 @@ The following areas remain limitations or require further validation:
   chain tips.
 - Redaction does not erase values from historical SQL backups or transaction
   logs.
-- The SQL-backed concurrent-writer regression test is present, but a successful
-  run against SQL Server is still required; the latest SQL-enabled run failed
-  during LocalDB setup before that test could execute.
+- The SQL-backed concurrent-writer regression test passed in the latest
+  integration run; production-scale performance and availability remain
+  unverified.
 - Production Azure deployment.
 
 ## 13. Project Status
 
 | Scenario | Status |
 |---|---|
-| Scenario A – Core Audit Logging | Implemented; latest SQL-enabled suite blocked during LocalDB setup |
-| Scenario B – Retention, Redaction and Export | Implemented; latest SQL-enabled suite blocked during LocalDB setup |
-| Scenario C – Compliance Reporting | Implemented; latest SQL-enabled suite blocked during LocalDB setup |
+| Scenario A – Core Audit Logging | Implemented; latest reported full suite passed 226/226, including SQL 19/19 |
+| Scenario B – Retention, Redaction and Export | Implemented; latest reported full suite passed 226/226, including SQL 19/19 |
+| Scenario C – Compliance Reporting | Implemented; latest reported full suite passed 226/226, including SQL 19/19 |
 | Architecture Documentation | Prepared |
-| Automated Testing | Latest full run: 207 passed, 19 failed, 0 skipped; all 19 failures were SQL integration setup/login timeouts |
+| Automated Testing | Latest reported: full suite 226/226; SQL integration 19/19; both builds succeeded |
 | Azure Deployment | Planned |
 
 ## 14. Author and Ownership

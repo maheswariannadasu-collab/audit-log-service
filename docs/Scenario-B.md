@@ -115,10 +115,10 @@ those manual checks. They are not current automated validation evidence.
 ## Status and remaining limitations
 
 The retention, redaction, and export APIs and their regression tests are
-present. The latest SQL-enabled full-suite run failed all 19 SQL integration
-cases during LocalDB connection/fixture setup, before their assertions; an
-earlier run passed 16 SQL integration tests. Hash-only bundle proofs were
-verified in that historical run, but bundles are not digitally signed or
-externally anchored. Redaction does not erase historical values from SQL
-backups or transaction logs. See
-[Test-Coverage.md](Test-Coverage.md) for run evidence.
+present. The latest reported full suite passed 226/226 tests, including all
+19 SQL integration tests. Earlier LocalDB setup failures associated with
+resource exhaustion remain documented as historical evidence in
+[Test-Coverage.md](Test-Coverage.md). Hash-only bundle proofs were exercised
+by the tests, but bundles are not digitally signed or externally anchored.
+Redaction does not erase historical values from SQL backups or transaction
+logs.

@@ -21,9 +21,10 @@ change; they do not prove that AI authored every line in those files.
   inferred.
 - The full commit-history audit in Task 14 covers all commits from `d1f18a1`
   through `ead40b3` (`HEAD` on 2026-11-27).
-- Subsequent 2026-12-01 work is recorded in Tasks 21–27 below. The latest
-  repository commit inspected for this revision is `a2c00e0`; documentation
-  edits in Task 27 are uncommitted.
+- Subsequent 2026-12-01 work is recorded in Tasks 21–27 below. Task 27's
+  documentation changes were subsequently committed as `442f65a`. Task 28
+  records the 2026-12-02 validation-documentation update; those changes are
+  uncommitted. The latest repository commit inspected is `442f65a`.
 
 ## Repository baseline and attribution boundary
 
@@ -1078,11 +1079,45 @@ submission readiness can be confirmed.
 `docs/Test-Coverage.md`, `docs/Requirement-Test-Traceability.md`, and this
 file. No tests were run during this documentation-only step.
 
+### 28. Record latest passing test results
+
+**Date / commit:** 2026-12-02; repository HEAD inspected as `442f65a`.
+Documentation changes are uncommitted; no files were staged or committed.
+
+**Task request summary:** Update the existing project documentation with the
+latest SQL integration and full-suite results, while retaining earlier
+failures as historical evidence and avoiding source, test, or migration
+changes.
+
+**AI contribution:** Updated the README, AI usage log, test coverage report,
+requirement traceability, Scenario A/B/C documents, and attestation to
+distinguish the latest passing results from prior LocalDB setup failures. No
+application code, tests, or migrations were changed.
+
+**Verification evidence:** The supplied latest run summary reports that the
+SQL integration suite passed **19/19**, with **0 failed and 0 skipped**, in
+**5.3 seconds**, and the full suite passed **226/226**, with **0 failed and
+0 skipped**, in **8.0 seconds**; both builds succeeded. The SQL result is
+corroborated by
+[sql-integration-final.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/sql-integration-final/sql-integration-final.trx).
+A corresponding fresh full-suite TRX was not found in `TestResults`; the
+full-suite count and duration are therefore recorded from the supplied run
+summary. No tests were run during this documentation update.
+
+Earlier LocalDB failures, including the resource-related SQL errors 701/802
+and fixture connection/database-creation timeouts, remain documented as
+historical development evidence. The latest SQL run passed after LocalDB
+recovered; no particular recovery action is claimed.
+
+**Files changed:** `README.md`, `ATTESTATION.md`,
+`docs/AI-Usage-Log.md`, `docs/Test-Coverage.md`,
+`docs/Requirement-Test-Traceability.md`, and
+`docs/Scenario-A.md`, `docs/Scenario-B.md`, and `docs/Scenario-C.md`.
+
 ## Current pending validation
 
-- The SQL-enabled full suite must complete successfully. In particular, the
-  concurrent-writer regression test is present but did not execute in the
-  latest run because its LocalDB fixture failed during setup.
+- A fresh full-suite TRX was not found in the repository to independently
+  corroborate the supplied 226/226 run summary.
 - Historical production database snapshots and migration frontiers other
   than the synthetic pre-008 state have not been verified.
 - Production identity-provider integration and database-backed account

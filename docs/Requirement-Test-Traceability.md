@@ -2,15 +2,26 @@
 
 ## Evidence baseline
 
-Latest full .NET 10 run: **207 passed, 19 failed, 0 skipped** out of 226.
-All 19 SQL integration cases failed during LocalDB connection or fixture
-setup, before reaching their assertions. The build completed. The suite did
-not pass.
+Latest results supplied for 2026-12-02:
 
-- Latest full-suite TRX:
+- SQL Server integration: **19 passed, 0 failed, 0 skipped** in **5.3
+  seconds**; build succeeded. The fresh TRX,
+  [sql-integration-final.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/sql-integration-final/sql-integration-final.trx),
+  confirms all 19 passed.
+- Full suite: **226 passed, 0 failed, 0 skipped** in **8.0 seconds**; build
+  succeeded. This result is recorded from the supplied run summary; a
+  corresponding fresh full-suite TRX was not found in `TestResults`.
+
+The documentation update did not run tests. Earlier failed runs remain
+historical evidence:
+
+- Full-suite TRX: **207 passed, 19 failed, 0 skipped**:
   [full-suite-after.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/integrity-scan-final/full-suite-after.trx)
 - Separate SQL-filter TRX: **0 passed, 19 failed, 0 skipped**:
   [sql-integration-after.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/integrity-scan-final/sql-integration-after.trx)
+- SQL-only recovery attempt: **0 passed, 19 failed, 0 skipped** during
+  `CREATE DATABASE`:
+  [sql-integration-recovery.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/sql-integration-recovery-20261201/sql-integration-recovery.trx)
 - Focused integrity-service tests: **15 passed**:
   [integrity-service-focused.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/integrity-scan-final/integrity-service-focused.trx)
 - Historical successful full-suite TRX: **222 passed, 0 failed, 0 skipped**,
@@ -28,8 +39,9 @@ not prove coverage of an individual requirement. The coverage figures below
 come from the historical 222-test run, not the latest source revision.
 The requirement rows list tests present in the current source; the historical
 run predates some current SQL integration cases. Historical pass labels apply
-only to tests that were present in that run. No current SQL assertion pass is
-claimed because the latest SQL run failed during fixture setup.
+only to tests that were present in that run. The latest SQL TRX confirms all
+19 current SQL integration cases passed; the full-suite result is reported
+without a corresponding fresh TRX artifact.
 
 | Assembly | Line | Branch |
 |---|---:|---:|
@@ -50,21 +62,21 @@ claimed because the latest SQL run failed during fixture setup.
 | INTEGRITY-01 | Hash-chain verification and tamper detection, including redacted content | [AuditIntegrityServiceTests.cs](../AuditLog.Tests/AuditLog.Tests/AuditIntegrityServiceTests.cs): `VerifyAsync_AcceptsIntactChain`, `VerifyAsync_ReportsFirstRecordWithChangedPayload`, `VerifyAsync_ReportsPreviousHashMismatch`, `VerifyAsync_ReportsRecordHashMismatch`, `VerifyAsync_AcceptsRedactedPayloadWithOriginalChainHash`, `VerifyAsync_DetectsChangedRedactedPayload`, `VerifyAsync_DetectsRedactionTablePayloadTampering`, `VerifyAsync_ReportsLegacyRedactionAsUnverified`, `VerifyAsync_ReportsPartiallyVerifiedRedactions`, `VerifyAsync_DetectsChangedLegacyEventPayload`, `VerifyAsync_ReportsMalformedRedactionJsonAsInvalid`; [SqlServerApiIntegrationTests.cs](../AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs): `BothIntegrityRoutes_VerifySqlServerChain`, `IntegrityEndpoint_DetectsSqlServerPayloadTampering`, `IntegrityEndpoint_DetectsTamperingWithRedactedSqlPayload`, `IntegrityEndpoint_IdentifiesLegacyRedactionAsUnverified` | Passed in full run | API 64.83% / 39.36%; BLL 97.09% / 95.65%; DAL 92.02% / 82.22% | **Partially Covered**: current redaction hashes and table-payload tampering are checked; pre-004 redacted content remains explicitly unverified because no historical hash exists. |
 | COMPLY-01 | Account-scoped compliance reporting, date filtering, pagination | [ComplianceReportServiceTests.cs](../AuditLog.Tests/AuditLog.Tests/ComplianceReportServiceTests.cs): `GetAccountAccessReportAsync_FiltersByAccountAndMapsResults`, `GetAccountAccessReportAsync_MapsEmptyPageAndNormalizesDateBounds`; [ApiControllerTests.cs](../AuditLog.Tests/AuditLog.Tests/ApiControllerTests.cs): `GetAccountAccessReport_ReturnsReport`; [SqlServerApiIntegrationTests.cs](../AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs): `ComplianceReport_FiltersAccountDateRangeAndPagination` | Passed in full run | API 64.83% / 39.36%; BLL 97.09% / 95.65%; DAL 92.02% / 82.22% | **Covered** for tested SQL-backed report filters and paging. |
 | DB-01 | SQL persistence and schema migrations | [SqlServerApiIntegrationTests.cs](../AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs): `CreateReadAndFilterEvents_PersistThroughSqlServer`, `OwnershipMigration_IsIdempotentAndBackfillsOnlyDefinitiveOwnership`, `OwnershipMigration_UpgradesHistoricalDatabaseWithoutLosingEvents`; fixture applies `001`, `002`, `003`, `004`, `006`, `007`, and `008` to disposable databases | Passed in full run; historical upgrade test passed | DAL 92.02% / 82.22% | **Partially Covered**: the new test upgrades a synthetic populated schema through `007` to `008` and verifies preservation, definitive ownership backfill, and account-scoped reads. The assignment explicitly requires the ownership schema migration; this historical-upgrade regression is additional quality assurance. It does not establish compatibility with production snapshots or other schema frontiers. |
-| TEST-01 | Unit/integration suite execution and coverage evidence | [SqlServerApiIntegrationTests.cs](../AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs) (19 SQL integration methods); latest and historical runs linked above | Historical: 222/222, SQL 16/16. Latest: 207/226; SQL 0/19 successful | Historical overall: 79.40% / 61.78% | **Partially covered**: automated coverage exists, but the latest full run is not green and the latest SQL tests failed during setup. |
+| TEST-01 | Unit/integration suite execution and coverage evidence | [SqlServerApiIntegrationTests.cs](../AuditLog.Tests/AuditLog.Tests/SqlServerApiIntegrationTests.cs) (19 SQL integration methods); latest and historical runs linked above | Historical: 222/222, SQL 16/16. Latest reported full suite: 226/226; latest SQL TRX: 19/19 | Historical overall: 79.40% / 61.78% | **Covered for the reported run outcome**: automated suite and SQL execution passed; the full-suite TRX artifact is not present for independent result-file verification. Coverage figures remain historical. |
 | EVID-01 | Owner attestation and AI-use evidence | No automated test applies. Documentary evidence: [ATTESTATION.md](../ATTESTATION.md) and [AI-Usage-Log.md](AI-Usage-Log.md) | Documentation review; owner approval still pending | Not applicable | **Partially Covered**: the AI log records available evidence; the attestation still requires owner review/confirmation for the current revision. |
 
 ## Remaining gaps
 
 - The migration test uses synthetic rows in a disposable database; it does
   not verify an actual historical production snapshot or upgrade paths from
-  other schema frontiers. The concurrent-writer test is present but has not
-  completed successfully in the latest SQL-enabled run. Production
-  identity-provider integration and production account-directory mapping are
-  also unverified.
+  other schema frontiers. The concurrent-writer regression passed in the
+  latest SQL run, but production-scale concurrency has not been validated.
+  Production identity-provider integration and production account-directory
+  mapping are also unverified.
 - Legacy redaction content without a stored hash is intentionally reported as
   unverified; integrity of that historical redacted representation cannot be
   established from current database evidence.
-- The AI usage log records this run. The attestation was not modified and
+- The AI usage log and attestation record the latest results. The attestation
   remains subject to project-owner review and confirmation.
 - Coverage figures are assembly aggregates. They should not be interpreted as
   per-requirement proof or as validation of untested edge cases.
