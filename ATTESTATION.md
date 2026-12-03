@@ -1,11 +1,34 @@
 # AI Assistance and Project Attestation
 
-**Evidence revision updated:** 2026-12-02
+## Repository and revision information
+
+- **Repository name:** audit-log-service
+- **Repository URL:** https://github.com/maheswariannadasu-collab/audit-log-service
+- **Current branch:** `main`
+- **Implementation and test evidence revision:** `1a1bfffc6842f00bb2e331fb0633216cb68c2435`
+- **Current documentation revision:** `d2e0a81dc50eeb925d2301e4b1a00fe4c81db6d8`
+- **Final attestation revision:** Pending documentation commit
+- **Archive SHA-256 digest:** Not applicable; no archive is supplied for this
+  task.
+
+The repository name and URL are recorded from Git remote information.
+Commit `1a1bfffc6842f00bb2e331fb0633216cb68c2435` is the implementation and
+test-evidence revision. Commit `d2e0a81dc50eeb925d2301e4b1a00fe4c81db6d8`
+is a documentation-only revision that clarifies export-chain proof scope and
+limitations.
+
+## Candidate and assignment details
+
+- **Full name:** Annadasu Umamaheswari
+- **Email address:** [maheswari.annadasu@gmail.com](mailto:maheswari.annadasu@gmail.com)
+- **Assignment title:** Build an AI-Assisted Software Engineering System — Audit Log Service
+- **Project start date:** 25-11-2026
+- **Actual submission date:** 03-12-2026
 
 This revision refreshes implementation and validation evidence from repository
 source, Git history, TRX results, and Cobertura. It was prepared with AI
-assistance and has not been reviewed or approved by the project owner. The
-historical owner signature below is unchanged and does not attest to this
+assistance. The project-owner attestation below records owner review status;
+the historical owner signature is unchanged and does not attest to this
 revision.
 
 ## AI assistance disclosure
@@ -19,6 +42,10 @@ This document uses repository evidence and does not claim that AI independently
 approved the implementation. The project owner remains responsible for
 reviewing the code and deciding whether it is ready for submission or
 deployment.
+
+## Required individual-work attestation
+
+“I, Annadasu Umamaheswari, attest that this submission is my own individual work, completed on my own machine and accounts, and that it honestly reflects my development process and use of AI.”
 
 ## Scenario implementation and test evidence
 
@@ -57,7 +84,7 @@ coverage report below is from that earlier run; no coverage report was
 collected during the latest full run or after the subsequent integrity
 streaming change.
 
-The historical [Cobertura report](AuditLog.Tests/AuditLog.Tests/TestResults/meaningful-bll-coverage-20261201-2120/67e26600-a908-4071-9647-44c3f9ea8332/coverage.cobertura.xml)
+The historical [Cobertura report](AuditLog.Tests/AuditLog.Tests/TestResults/479ad7af-1833-4e9d-8fd0-5557e5e32bc7/coverage.cobertura.xml)
 contains these aggregate figures:
 
 | Assembly | Line coverage | Branch coverage |
@@ -82,24 +109,31 @@ available in [Test-Coverage.md](docs/Test-Coverage.md) and
   authorization; the local implementation uses claim-based account assignment.
 - Production deployment and operational validation.
 
-## Current project-owner confirmation
+## Engineering verification
 
-- **Confirmation:** The project owner confirms that all endpoints and
-  functionality are working as expected.
-- **Date:** 2026-12-02
-- **Signature:** A.Umamaheswari
+- **Full .NET 10 suite:** 226/226 passed, 0 failed, 0 skipped, in 8.0 seconds.
+- **SQL Server integration suite:** 19/19 passed, 0 failed, 0 skipped, in 5.3 seconds.
+- **Build status:** The recorded test evidence reports a successful build.
+- **SQL evidence:** [sql-integration-final.trx](AuditLog.Tests/AuditLog.Tests/TestResults/sql-integration-final/sql-integration-final.trx) confirms 19/19 passing SQL integration tests.
+- **Historical coverage:** Aggregate and assembly coverage figures in this attestation are from an earlier run and are not evidence of the latest test run or production readiness.
+
+Engineering verification establishes only the recorded implementation and test results. It does not establish project-owner review, approval, or acceptance of a revision.
+
+## Project-owner attestation
+
+- **Project owner:** Annadasu Umamaheswari
+- **Email address:** [maheswari.annadasu@gmail.com](mailto:maheswari.annadasu@gmail.com)
+- **Review status:** Reviewed and approved by project owner for implementation revision `1a1bfffc6842f00bb2e331fb0633216cb68c2435` and current documentation revision `d2e0a81dc50eeb925d2301e4b1a00fe4c81db6d8`.
+- **Review date:** 03-12-2026
+- **Owner signature:** Umamaheswari A
+
 
 ## Historical project-owner confirmation
 
-The confirmation below is retained as a historical record. Its date and
-signature predate this evidence revision and do not signify owner review or
-approval of the 2026-12-02 implementation and test results.
+The historical confirmation below predates the current documentation and submission revision. It is retained for historical reference and does not independently constitute approval of subsequent implementation, test results, or documentation changes.
 
 - **Project owner:** Annadasu Umamaheswari
-- **Project owner mail:** maheswari.annadasu@gmail.com
 - **Project :** Audit Log Service
 - **Git Hub Repo Link:** (https://github.com/maheswariannadasu-collab/audit-log-service)
 - **Date:** 25-11-2026
 - **Signature:** A.Umamaheswari
-
-
