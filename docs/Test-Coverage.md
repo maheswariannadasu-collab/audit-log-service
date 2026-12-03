@@ -2,19 +2,34 @@
 
 ## Latest automated test results
 
-The latest results supplied for 2026-12-02 are:
+The fresh 2026-12-03 Release run at implementation revision
+`0167dc231a2870ab4a20e671bd1dec87c8384c18` used SQL Server integration
+enabled and produced:
 
 | Run | Total | Passed | Failed | Skipped | Duration | Build |
 |---|---:|---:|---:|---:|---:|---|
-| SQL Server integration | 19 | 19 | 0 | 0 | 5.3 seconds | Succeeded |
-| Full test suite | 226 | 226 | 0 | 0 | 8.0 seconds | Succeeded |
+| Full Release suite with SQL Server integration | 226 | 226 | 0 | 0 | 4 seconds | Succeeded |
 
-The SQL integration TRX is
-[sql-integration-final.trx](../AuditLog.Tests/AuditLog.Tests/TestResults/sql-integration-final/sql-integration-final.trx);
-it confirms 19 passed, 0 failed, and 0 not executed. The full-suite result is
-recorded from the supplied run summary; a corresponding fresh full-suite TRX
-was not present in `TestResults` when this documentation was updated. No tests
-were run during this documentation update.
+The TRX is
+[full-suite-final-with-sql-coverage.trx](../TestResults/final-evidence-coverage-20261203/full-suite-final-with-sql-coverage.trx);
+it confirms 226 passed, 0 failed, 0 skipped, and 226 executed. The Cobertura
+report is
+[coverage.cobertura.xml](../TestResults/final-evidence-coverage-20261203/bdd1525c-b17d-430b-a4fd-a30df99f8816/coverage.cobertura.xml).
+
+Fresh aggregate and assembly coverage:
+
+| Assembly | Line coverage | Branch coverage |
+|---|---:|---:|
+| All instrumented assemblies | 84.34% (2,172 / 2,575) | 62.34% (510 / 818) |
+| AuditLog.API | 73.40% | 40.66% |
+| AuditLog.BLL | 97.82% | 95.65% |
+| AuditLog.DAL | 92.67% | 82.06% |
+
+These figures apply to the fresh 2026-12-03 run and do not establish
+production readiness. The earlier 2026-12-02 19/19 SQL and 226/226 full-suite
+results, including their 5.3-second and 8.0-second durations, remain historical
+evidence. No tests or coverage collection are claimed for this documentation
+update.
 
 Earlier failed runs remain useful development evidence. The 2026-12-01
 full-suite TRX recorded **207 passed, 19 failed, 0 skipped**:
@@ -26,8 +41,8 @@ failed all 19 cases at `CREATE DATABASE`.
 
 LocalDB's error log from those attempts recorded buffer allocation failures
 and SQL errors 701/802, consistent with resource exhaustion. Later read-only
-checks connected to `master`, and the latest SQL integration run passed after
-LocalDB recovered. No specific recovery action is attributed here.
+checks connected to `master`, and the 2026-12-02 SQL integration run passed
+after LocalDB recovered. No specific recovery action is attributed here.
 
 The earlier Copilot-controlled 222/222 full-suite run, including 16 SQL
 tests, remains historical evidence and is described below.
@@ -71,7 +86,7 @@ dotnet test AuditLog.Tests\AuditLog.Tests\AuditLog.Tests.csproj
 
 Both variables are required to run the SQL Server integration tests. Do not
 point the admin connection at a production or shared development instance.
-The historical 16/16 run and the latest 19/19 run used the opt-in
+The historical 16/16 and 19/19 runs used the opt-in
 configuration against disposable LocalDB databases. No production database
 was used.
 
@@ -106,7 +121,7 @@ uses the real API and SQL repositories. It covers:
   definitive `ACCOUNT` ownership backfill, preservation of event IDs/payloads/
   hashes, and denial of account-scoped reads for unassigned events.
 
-The latest SQL run passed against the fixture's disposable LocalDB database.
+The 2026-12-02 SQL run passed against the fixture's disposable LocalDB database.
 Earlier failed attempts were associated with LocalDB resource exhaustion and
 occurred during connection or database setup. These runs do not represent a
 migration against an application, shared-development, or production database.
@@ -114,9 +129,9 @@ migration against an application, shared-development, or production database.
 ## Latest collected coverage (historical)
 
 The report below was collected during the historical successful 222-test
-full-suite run, including 16 SQL Server integration tests. No coverage report
-was collected during the later 226-test run or after the subsequent integrity
-streaming change.
+full-suite run, including 16 SQL Server integration tests. It is retained as
+historical evidence; fresh 84.34%/62.34% coverage appears in the current
+results above.
 
 | Assembly | Line coverage | Branch coverage |
 |---|---:|---:|
