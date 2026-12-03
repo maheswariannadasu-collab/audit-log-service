@@ -67,10 +67,18 @@ appropriate key management.
 
 The bundle has two collections:
 
-- `events`: matching event data and its content, redacted-content (when
-  applicable), previous, and record hashes.
-- `chainProof`: hash-only rows for the chain from its beginning through the
-  latest matching event. It contains no payloads for nonmatching events.
+- `events`: event data restricted to the authorized account and the requested
+  actor, resource, and date filters. Each item includes its content,
+  redacted-content (when applicable), previous, and record hashes.
+- `chainProof`: hash-only rows for the global chain prefix from genesis through
+  the latest matching exported event.
+
+The proof prefix may include hash and ID metadata for unrelated or
+cross-account records that occur before the latest matching event. It does not
+contain payloads or event data for those unrelated records. This is an
+intentional global-chain design limitation, not an account-authorization or
+payload-disclosure defect: the `events` collection remains account- and
+filter-scoped.
 
 A recipient can validate the proof in ascending ID order by starting with
 `genesisHash`, checking each `previousHash` against the previous record hash,

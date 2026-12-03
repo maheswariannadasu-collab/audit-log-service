@@ -145,6 +145,9 @@ requirement-specific coverage percentages.
 - Legacy redaction content with a null stored hash remains readable but cannot
   be independently verified; no historical hashes are inferred or backfilled.
 - The export proof is recomputed in tests, but bundles are not digitally
-  signed or externally anchored.
+  signed or externally anchored. Exported event data is account- and
+  filter-scoped, while the proof is a hash/ID-only global chain prefix through
+  the latest matching event. Unrelated or cross-account records may contribute
+  hash/ID metadata to that prefix, but no unrelated payloads are included.
 - Shared claim-based account assignment does not provide a production
   database-backed account lookup or external identity-provider validation.
