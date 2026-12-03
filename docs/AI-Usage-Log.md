@@ -1114,6 +1114,70 @@ recovered; no particular recovery action is claimed.
 `docs/Requirement-Test-Traceability.md`, and
 `docs/Scenario-A.md`, `docs/Scenario-B.md`, and `docs/Scenario-C.md`.
 
+### 29. Clarify export-chain proof scope
+
+**Date / commit:** 2026-12-03;
+`d2e0a81dc50eeb925d2301e4b1a00fe4c81db6d8`,
+docs: clarify export chain proof scope and limitations.
+
+**Task request summary:** Clarify the account/filter scope of exported event
+data and the global-chain semantics of export bundle proof metadata without
+changing the export format or implementation.
+
+**AI contribution:** Reconciled
+[Scenario-B.md](Scenario-B.md),
+[Requirement-Test-Traceability.md](Requirement-Test-Traceability.md), and
+[Test-Coverage.md](Test-Coverage.md). The documentation now distinguishes
+exported event payload scoping from the hash/ID-only global chain prefix,
+explains that unrelated or cross-account records may contribute proof metadata
+but no payloads, preserves the independent recomputation algorithm, and retains
+the unsigned/unanchored limitation.
+
+**Engineer decisions:** The SQL and hash-chain behavior was retained. The
+global proof prefix was documented as an intentional design limitation rather
+than an account-authorization or data-disclosure defect. No application code or
+tests were changed.
+
+**Verification evidence:** The existing
+`ExportEndpoints_ReturnFilteredDataAndVerifiableChainProof` and
+`AccountAuthorization_ScopesReadsExportsAndRedactionInSqlServer` SQL
+integration tests remain the supporting evidence. The recorded 226/226
+full-suite and 19/19 SQL integration results and historical coverage
+qualifications remain unchanged.
+
+**Files changed:** `docs/Scenario-B.md`,
+`docs/Requirement-Test-Traceability.md`, and `docs/Test-Coverage.md`.
+
+### 30. Finalize project attestation and submission metadata
+
+**Date / commit:** 2026-12-03;
+`aa72c64ae49331c969efb83d10f33a2b91f2bf84`,
+docs: finalize project attestation and submission metadata.
+
+**Task request summary:** Finalize the repository metadata, candidate details,
+dates, individual-work declaration, and project-owner attestation in the root
+ATTESTATION.md.
+
+**AI contribution:** Updated only
+[ATTESTATION.md](../ATTESTATION.md) to consolidate the candidate and assignment
+details, distinguish implementation evidence, documentation revision, and final
+attestation status, preserve historical owner confirmation and coverage/test
+evidence, and record the owner review/signature fields supplied for the
+documented revisions.
+
+**Engineer decisions:** The implementation revision
+`1a1bfffc6842f00bb2e331fb0633216cb68c2435` and documentation revision
+`d2e0a81dc50eeb925d2301e4b1a00fe4c81db6d8` are identified separately. The
+historical owner signature remains explicitly distinct from later approval.
+No application code or tests were changed.
+
+**Verification evidence:** No tests were rerun for this documentation-only
+commit. Existing evidence links, 226/226 and 19/19 results, the corrected
+historical Cobertura report, and the AI disclosure remain repository evidence;
+they are not newly executed validation.
+
+**Files changed:** `ATTESTATION.md`.
+
 ## Current pending validation
 
 - A fresh full-suite TRX was not found in the repository to independently
@@ -1123,8 +1187,9 @@ recovered; no particular recovery action is claimed.
 - Production identity-provider integration and database-backed account
   authorization remain outside the local assignment implementation.
 - Production deployment and operational validation remain outstanding.
-- Project-owner review and confirmation of the current attestation remain
-  outstanding.
+- Final attestation commit
+  `aa72c64ae49331c969efb83d10f33a2b91f2bf84` records the current project-owner
+  attestation fields supplied for the implementation and documentation revisions.
 - The original assignment document is not present in the repository; confirm
   whether it is supplied separately for final requirement-by-requirement
   verification.
