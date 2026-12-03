@@ -1178,10 +1178,38 @@ they are not newly executed validation.
 
 **Files changed:** `ATTESTATION.md`.
 
+### 31. Commit fresh test and coverage evidence
+
+**Date / commit:** 2026-12-03;
+`65afe5dc15ffb100c4e2b4796a36c549841b653a`,
+docs: update final test and coverage evidence.
+
+**Developer action:** Committed the three TRX test-result files under
+`TestResults/`, the fresh Cobertura coverage reports, and the corresponding
+documentation updates to [ATTESTATION.md](../ATTESTATION.md) and
+[Test-Coverage.md](Test-Coverage.md). Commit authorship is the repository
+record for this developer action; it does not establish that AI authored the
+commit or executed the tests.
+
+**Evidence:** The committed 2026-12-03 SQL-enabled Release run passed
+**226/226**, with 0 failed and 0 skipped. The fresh Cobertura report recorded
+**84.34% line coverage** and **62.34% branch coverage**.
+
+**AI contribution:** AI-assisted analysis and documentation reconciliation
+distinguished the fresh evidence from historical test and coverage runs and
+preserved the existing limitations and historical-owner-confirmation
+disclaimers.
+
+**Files changed:** `TestResults/final-evidence-20261203/`,
+`TestResults/final-evidence-with-sql-20261203/`,
+`TestResults/final-evidence-coverage-20261203/`,
+`ATTESTATION.md`, and `docs/Test-Coverage.md`.
+
 ## Current pending validation
 
-- A fresh full-suite TRX was not found in the repository to independently
-  corroborate the supplied 226/226 run summary.
+- The fresh 2026-12-03 SQL-enabled Release TRX confirms 226/226 passing
+  tests. The full-suite result and fresh Cobertura evidence are committed
+  repository artifacts.
 - Historical production database snapshots and migration frontiers other
   than the synthetic pre-008 state have not been verified.
 - Production identity-provider integration and database-backed account
